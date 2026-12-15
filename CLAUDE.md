@@ -9,7 +9,8 @@ Réécriture en Laravel de la première version en PHP natif. On en reprend les 
 
 ## À lire au début de chaque session
 
-1. `docs/ETAT.md` — où en est le projet, décisions en attente, journal (importé ci-dessous).
+1. `docs/ETAT.md` — décisions en attente et journal (importé ci-dessous).
+   `docs/AVANCEMENT.md` — tâches à faire / faites par lot, d'après PD-001 (à lire avant de choisir une tâche).
 2. `docs/regles.md` — règles obligatoires (importées ci-dessous).
 3. Selon la tâche : `docs/architecture.md` (où va le code), `DESIGN.md` (interface),
    `docs/specs.md` (index des documents fonctionnels et de leurs identifiants).
@@ -44,7 +45,8 @@ php artisan route:list  # routes par espace
   règles et ses scénarios de test ; écrire les tests REC/AUT concernés.
 - **Ne pas créer de page ni de migration métier** tant que le lot 0 n'est pas validé
   (modèle de données, maquettes, permissions).
-- **Fin de session** : mettre à jour `docs/ETAT.md` (commande `/fin-de-session`).
+- **Fin de session** : mettre à jour `docs/AVANCEMENT.md` (cases, statuts, indicateurs) et `docs/ETAT.md`
+  (décisions, journal) avec la commande `/fin-de-session`. Le vault Obsidian lit ces mêmes fichiers.
 - Répondre en français.
 
 ## Permissions

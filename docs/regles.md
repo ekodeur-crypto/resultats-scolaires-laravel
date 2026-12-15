@@ -68,5 +68,6 @@ Elles s'appliquent à toute personne et à tout agent (Claude ou autre) qui modi
 
 ## 10. Mémoire du projet
 
-- `docs/ETAT.md` est mis à jour **à la fin de chaque session de travail** : ce qui est fait, ce qui est en cours, ce qui bloque, les décisions prises.
+- **Une seule source de suivi : le dépôt.** `docs/AVANCEMENT.md` (tâches par lot, d'après PD-001) et `docs/ETAT.md` (décisions, journal) sont mis à jour **à la fin de chaque session**. On ne tient pas de liste parallèle ailleurs (le vault Obsidian pointe vers ces fichiers).
+- Une case n'est cochée que lorsque c'est vrai : exigence → critères d'acceptation vérifiés ; scénario → test qui passe ; lot → conditions PD-001 § 8.1.
 - Une décision d'architecture = un fichier dans `docs/decisions/` (on n'en réécrit pas un ancien : on le remplace par un nouveau).

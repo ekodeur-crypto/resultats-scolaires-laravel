@@ -20,7 +20,8 @@ composer test
 
 | Fichier | Contenu |
 |---|---|
-| [`docs/ETAT.md`](docs/ETAT.md) | Avancement, décisions en attente, journal |
+| [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md) | Tâches à faire / faites par lot (d'après PD-001) |
+| [`docs/ETAT.md`](docs/ETAT.md) | Décisions en attente, journal |
 | [`docs/regles.md`](docs/regles.md) | Règles de développement (obligatoires) |
 | [`docs/architecture.md`](docs/architecture.md) | Organisation du code et des espaces |
 | [`docs/specs.md`](docs/specs.md) | Documents fonctionnels 01–06 et identifiants |
