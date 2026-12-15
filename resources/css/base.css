@@ -1,0 +1,54 @@
+/*
+ * STYLES DE BASE — appliqués à toute l'application, uniquement à partir des tokens.
+ */
+@layer base {
+    html {
+        color-scheme: light;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background-color: var(--color-surface-muted);
+        color: var(--color-text);
+        font-family: var(--font-sans);
+        font-size: 0.875rem;   /* 14 px : taille courante des écrans (voir DESIGN.md § 3) */
+        line-height: 1.43;     /* 20 px */
+        -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+        color: var(--color-brand-600);
+        text-decoration: none;
+    }
+
+    a:hover {
+        color: var(--color-brand-700);
+    }
+
+    /* Focus clavier toujours visible (accessibilité) */
+    :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    /* Cases à cocher et boutons radio aux couleurs de la marque */
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-brand-600);
+    }
+
+    /* Chiffres alignés dans les tableaux de notes et les moyennes */
+    table,
+    .chiffres {
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}

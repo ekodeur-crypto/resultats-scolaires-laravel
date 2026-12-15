@@ -1,0 +1,1 @@
+Moteur de calcul M10 (moyennes, arrondis, classements, ex æquo). PHP pur : AUCUNE dépendance à Eloquent, à la requête HTTP ni à la base. Entrées et sorties = objets simples. Testé dans tests/Unit/Calcul.

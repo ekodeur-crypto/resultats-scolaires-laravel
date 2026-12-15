@@ -1,0 +1,72 @@
+/*
+ * TOKENS DE DESIGN — source unique des couleurs, typographies, rayons et ombres.
+ * Documentation : DESIGN.md. Décision : docs/decisions/0002.
+ *
+ * Valeurs relevées dans les maquettes du canevas Claude Design
+ * « CSA Anne et Albert · Identité et moodboards » (palette tirée du logo).
+ *
+ * Tailwind 4 transforme chaque variable du bloc @theme en classes utilitaires :
+ *   --color-brand-600  →  bg-brand-600, text-brand-600, border-brand-600…
+ *
+ * Personnalisation par l'établissement (F-CFG-001) : les classes Tailwind lisent
+ * ces variables, donc redéfinir --color-brand-* sur <html> suffit, sans recompiler.
+ */
+
+@theme {
+    /* --- Typographie --------------------------------------------------- */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    /* --- Marque : les bleus du logo -------------------------------------- */
+    --color-brand-50:  #F5F7FA;   /* = fond de page (blanc froid) */
+    --color-brand-100: #DCEBFA;   /* fond de l'élément actif du menu */
+    --color-brand-200: #DCE8F5;   /* bleu pâle : surfaces de mise en avant */
+    --color-brand-400: #1689D4;   /* bleu dynamique : icônes, illustrations — PAS de texte blanc dessus (3,8:1) */
+    --color-brand-600: #1265B5;   /* actions : boutons principaux, liens, barres de progression — texte blanc 5,9:1 */
+    --color-brand-700: #104895;   /* bleu institutionnel : texte actif du menu, avatars, survol — texte blanc 8,8:1 */
+
+    /* --- Encre : neutres ------------------------------------------------- */
+    --color-ink-50:  #F5F7FA;     /* fond de page */
+    --color-ink-100: #EEF1F5;     /* badge neutre, zones en retrait */
+    --color-ink-200: #E5E9EF;     /* bordures de cartes, séparateurs, pistes de progression */
+    --color-ink-300: #C9D1DC;     /* bordure des champs de formulaire */
+    --color-ink-500: #6B7380;     /* intitulés de section, chevrons — 4,8:1 sur blanc SEULEMENT */
+    --color-ink-700: #454B55;     /* texte secondaire — 8,8:1 sur blanc */
+    --color-ink-950: #080808;     /* texte principal — 20:1 sur blanc */
+
+    /* --- Sémantique : surfaces et texte ---------------------------------- */
+    --color-surface:        #FFFFFF;                 /* cartes, champs, barre latérale, barre haute */
+    --color-surface-muted:  var(--color-ink-50);     /* fond de page */
+    --color-surface-sunken: var(--color-ink-100);    /* zones en retrait */
+    --color-line:           var(--color-ink-200);    /* bordures */
+    --color-line-field:     var(--color-ink-300);    /* bordures de champ */
+    --color-text:           var(--color-ink-950);
+    --color-text-muted:     var(--color-ink-700);
+    --color-text-subtle:    var(--color-ink-500);    /* uniquement sur fond blanc */
+    --color-focus:          var(--color-brand-600);
+
+    /* --- Sémantique : états (texte foncé sur fond doux) ------------------ */
+    --color-succes:      #197C4A;   /* 4,6:1 sur son fond doux */
+    --color-succes-doux: #E6F4EC;
+    --color-alerte:      #A95906;   /* 4,6:1 sur son fond doux */
+    --color-alerte-doux: #FDF1E0;
+    --color-danger:      #C62828;   /* 4,9:1 sur son fond doux, texte blanc 5,6:1 */
+    --color-danger-doux: #FDECEC;
+    --color-info:        var(--color-brand-700);   /* 7,3:1 sur son fond doux */
+    --color-info-doux:   var(--color-brand-100);
+
+    /* --- Rayons ---------------------------------------------------------- */
+    --radius-sm: 6px;     /* petit bouton intégré à un champ */
+    --radius-md: 8px;     /* boutons, champs, éléments de menu (valeur par défaut) */
+    --radius-lg: 12px;    /* cartes, sections, alertes */
+    /* badges et avatars : rounded-full */
+
+    /* --- Ombres : les cartes n'en ont pas (bordure seule) ---------------- */
+    --shadow-flotte: 0 12px 32px rgb(8 8 8 / 0.18);   /* menus déroulants, modales */
+
+    /* --- Chiffres mis en avant (tableau de bord, moyennes) --------------- */
+    --text-chiffre: 2rem;                 /* 32 px */
+    --text-chiffre--line-height: 2.5rem;  /* 40 px */
+    --text-chiffre--letter-spacing: -0.02em;
+    --text-chiffre--font-weight: 600;
+}
