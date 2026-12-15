@@ -1,0 +1,7 @@
+/*
+ * COMPOSANTS — classes partagées par les composants Blade de resources/views/components/ui.
+ * Vide pour l'instant : on ajoute une classe ici seulement quand un composant Blade
+ * ne peut pas s'écrire avec les utilitaires Tailwind et les tokens.
+ */
+@layer components {
+}

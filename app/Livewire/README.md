@@ -1,0 +1,1 @@
+Composants Livewire (écrans interactifs), un sous-dossier par espace puis par module. Minces : ils valident, appellent `$this->authorize()` (Policy) à chaque action, puis une Action de `app/Actions`. Vues dans `resources/views/livewire/<espace>/`.
