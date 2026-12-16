@@ -22,6 +22,19 @@ final class DonneesDemo
         ];
     }
 
+    /**
+     * Examens proposés dans le sélecteur de la page Notes (maquette 8).
+     *
+     * @return array<string, string> identifiant => libellé
+     */
+    public static function examens(): array
+    {
+        return [
+            'examen-t1' => 'Examen trimestriel · Trimestre 1',
+            'devoir-2-t1' => 'Devoir 2 · Trimestre 1',
+        ];
+    }
+
     /** @return list<array<string, mixed>> */
     public static function classes(): array
     {

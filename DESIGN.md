@@ -114,34 +114,57 @@ Graisses : 400 texte, 500 libellés et éléments actifs, 600 titres et boutons.
 - Rayons : `rounded-md` 8 px (boutons, champs, menu : **par défaut**), `rounded-lg` 12 px (cartes, sections, alertes), `rounded-sm` 6 px (petit bouton intégré à un champ), `rounded-full` (badges, avatars).
 - Ombres : **les cartes n'en ont pas**, elles ont une bordure `line`. Seule ombre : `shadow-flotte` pour ce qui flotte (menus, modales).
 
-## 5. Composants (à construire dans `resources/views/components/ui`)
+## 5. Composants (`resources/views/components/ui`)
 
-Liste de départ, dans l'ordre où les lots en auront besoin. Aucun n'est encore codé.
+Chaque fichier commence par un commentaire d'usage. Les contrôles de formulaire sont **faits maison** : pas de `<select>` ni de `datetime-local` natifs (leur liste et leur calendrier ne se stylent pas). Les cases et radios restent de vrais `<input>`, seule leur apparence est redessinée.
 
-| Composant | Variantes | Lot |
+| Composant | Rôle | État |
 |---|---|---|
-| `x-ui.button` | primaire, secondaire (contour), discret, danger ; tailles md / sm ; état chargement | 1 |
-| `x-ui.field` (label + champ + aide + erreur) | texte, e-mail, mot de passe, date, select, case, nombre | 1 |
-| `x-ui.badge` | les 4 états + neutre, toujours avec libellé | 1 |
-| `x-ui.alert` | succès, alerte, danger, info ; rôle `status` / `alert` | 1 |
-| `x-ui.card` | avec titre, avec actions | 1 |
-| `x-ui.table` | en-tête collant, ligne cliquable, colonne de chiffres alignée à droite | 1 |
-| `x-ui.empty-state` | message + action | 1 |
-| `x-ui.confirm` | confirmation simple, confirmation avec saisie (libellé), avec motif obligatoire | 2 |
-| `x-ui.stat` | chiffre clé + libellé + précision | 1 / 10 |
-| `x-ui.grille-notes` | saisie au clavier, statut par cellule, anomalies signalées | 5 |
-| `x-ui.selecteur-enfant` | changer d'enfant (espace parent, F-PAR-004) | 9 |
+| `x-ui.button` | primaire, secondaire, discret, danger ; tailles md / sm ; lien si `href` | codé |
+| `x-ui.input` | champ d'une ligne ; `invalide` ; tailles md (40 px) / lg (56 px, mobile) | codé |
+| `x-ui.select` | liste déroulante (combobox ARIA, clavier, saisie de lettres) ; marche avec `wire:model` ; JS : `resources/js/composants/selecteur.js` | codé |
+| `x-ui.date-heure` | calendrier + heure, valeur `AAAA-MM-JJTHH:MM`, `min` ; JS : `resources/js/composants/date-heure.js` | codé |
+| `x-ui.checkbox` | case à cocher, avec ou sans libellé visible | codé |
+| `x-ui.radio` | rond + libellé, ou `pilule` (pastilles, saisie mobile) | codé |
+| `x-ui.badge` | les 4 états + neutre + verrouillé, toujours avec libellé | codé |
+| `x-ui.alert` | succès, alerte, danger, info ; rôle `status` / `alert` | codé |
+| `x-ui.card` | avec titre ; `ajuste` pour les tableaux | codé |
+| `x-ui.stat` | chiffre clé + libellé | codé |
+| `x-ui.progress` | barre de progression accessible | codé |
+| `x-ui.icon` | icônes au trait ; ajouter le tracé dans le fichier avant usage | codé |
+| `x-ui.entete-page` | haut de chaque écran : retour, titre, sous-titre, actions | codé |
+| `x-ui.dialogue` | confirmation modale (focus piégé, Échap) | codé |
+| `x-ui.field` (label + champ + aide + erreur) | regroupe libellé et message d'erreur | lot 1 |
+| `x-ui.table` | en-tête collant, ligne cliquable, colonne de chiffres | lot 1 |
+| `x-ui.empty-state` | message + action | lot 1 |
+| `x-ui.confirm` avec motif obligatoire | extension de `x-ui.dialogue` | lot 2 |
+| `x-ui.grille-notes` | saisie au clavier, statut par cellule | lot 5 |
+| `x-ui.selecteur-enfant` | changer d'enfant (espace parent, F-PAR-004) | lot 9 |
 
 Règle : un composant n'utilise **que** des tokens. Une couleur en dur dans une vue ou un composant est refusée en revue.
 
-## 6. Gabarits
+## 6. Gabarits et points d'entrée
+
+```
+layouts/app              document HTML commun (head, Vite, Livewire/Alpine, lien d'évitement)
+├── layouts/espace       coquille : barre latérale 240 px + barre haute 56 px + <main> p-8
+│   ├── layouts/administration   menu : Navigation::administration()
+│   └── layouts/enseignant       menu : Navigation::enseignant()
+└── layouts/acces        pleine page sans menu (choix de l'espace ; connexion au lot 1)
+layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe et le tiroir mobile)
+```
+
+- **`/`** (route `espaces`) : choix de l'espace. « Changer d'espace », en bas de chaque barre latérale, y ramène.
+- Les menus et la liste des espaces sont définis **une seule fois** dans `app/Support/Navigation.php`. Un lien sans route = écran pas encore construit : affiché désactivé.
+- Sous 1024 px, la barre latérale devient un tiroir ouvert par le bouton « Menu » de la barre haute.
+- Une page commence toujours par `x-ui.entete-page`, puis ses cartes avec `mt-6` entre les blocs.
 
 | Gabarit | Espace | Structure (d'après les maquettes) |
 |---|---|---|
-| `layouts.acces` | Connexion, mot de passe oublié, lien expiré | Carte centrée, logo et nom de l'établissement ; version mobile dédiée |
-| `layouts.administration` | Proviseur, administrateurs délégués | Barre latérale **blanche** de 240 px (logo, menu groupé : Résultats / Établissement / Administration, utilisateur et « Changer d'espace » en bas), barre haute de 56 px (année en cours), contenu `p-8` |
-| `layouts.enseignant` | Enseignant | Même structure, menu réduit à ses classes ; saisie aussi sur mobile |
-| `layouts.famille` | Élève, parent | Pensé mobile d'abord (390 px), contenu étroit, sélecteur d'enfant pour le parent |
+| `layouts.acces` | Choix de l'espace, connexion, mot de passe oublié | Logo en haut à gauche, contenu centré (520 px) |
+| `layouts.administration` | Proviseur, administrateurs délégués | Barre latérale **blanche** (logo, menu groupé Résultats / Établissement / Administration, utilisateur et « Changer d'espace »), barre haute (année en cours) |
+| `layouts.enseignant` | Enseignant | Même coquille, menu réduit à ses classes ; saisie aussi sur mobile |
+| `layouts.famille` | Élève, parent | À créer (lot 9) : mobile d'abord, sélecteur d'enfant pour le parent |
 
 Élément actif du menu : fond `brand-100`, texte `brand-700`, graisse 500, `aria-current="page"`.
 
@@ -160,3 +183,4 @@ Règle : un composant n'utilise **que** des tokens. Une couleur en dur dans une 
 |---|---|
 | 2026-12-15 | Fondations : tokens, base, correspondance des statuts. Palette provisoire. |
 | 2026-12-15 | Palette, typographie (Inter), rayons, ombres et gabarits relevés dans le canevas Claude Design. |
+| 2026-12-16 | Gabarits restructurés (app → espace → administration / enseignant, acces), menus centralisés, page de choix de l'espace sur `/`. Contrôles faits maison : sélecteur, date-heure, case, radio. |

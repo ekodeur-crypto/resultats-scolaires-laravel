@@ -1,32 +1,28 @@
 <?php
 
+use App\Http\Controllers\ChoixEspaceController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
 /*
-| Un fichier de routes par espace (voir docs/architecture.md).
-| Les préfixes d'URL et de nom de route séparent les espaces.
+|--------------------------------------------------------------------------
+| Points d'entrée de l'application
+|--------------------------------------------------------------------------
+|
+| « / » est la page de choix de l'espace : c'est là qu'on arrive (et, au lot 1, là qu'on
+| est redirigé après la connexion). Chaque espace a ensuite son fichier de routes, son
+| préfixe d'URL et son préfixe de nom (voir docs/architecture.md) :
+|
+|   /administration  administration.*  routes/espaces/administration.php  gabarit layouts::administration
+|   /enseignant      enseignant.*      routes/espaces/enseignant.php      gabarit layouts::enseignant
+|   /eleve           eleve.*           routes/espaces/eleve.php           (lot 9)
+|   /parent          parent.*          routes/espaces/parent.php          (lot 9)
+|
+| Les menus de ces espaces sont définis dans App\Support\Navigation.
+*/
+
+Route::get('/', ChoixEspaceController::class)->name('espaces');
 
 Route::prefix('administration')->name('administration.')->group(base_path('routes/espaces/administration.php'));
 Route::prefix('enseignant')->name('enseignant.')->group(base_path('routes/espaces/enseignant.php'));
 Route::prefix('eleve')->name('eleve.')->group(base_path('routes/espaces/eleve.php'));
 Route::prefix('parent')->name('parent.')->group(base_path('routes/espaces/parent.php'));
-*/
-Route::prefix('administration')->name('administration.')->group(function () {
-    require __DIR__.'/espaces/administration.php';
-});
-
-Route::prefix('enseignant')->name('enseignant.')->group(function () {
-    require __DIR__.'/espaces/enseignant.php';
-});
-
-Route::prefix('eleve')->name('eleve.')->group(function () {
-    require __DIR__.'/espaces/eleve.php';
-});
-
-Route::prefix('parent')->name('parent.')->group(function () {
-    require __DIR__.'/espaces/parent.php';
-});

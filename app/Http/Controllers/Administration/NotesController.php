@@ -16,7 +16,7 @@ class NotesController extends Controller
     public function index(): View
     {
         return view('espaces.administration.notes.index', [
-            'examen' => DonneesDemo::contexte()['examen'],
+            'examens' => DonneesDemo::examens(),
             'classes' => DonneesDemo::classes(),
         ]);
     }

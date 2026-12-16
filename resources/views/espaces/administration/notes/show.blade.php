@@ -1,21 +1,15 @@
+{{-- Détail des notes d'une classe (maquette 9). Gabarit : layouts::administration. --}}
 <x-layouts::administration :title="'Notes · '.$classe['nom']">
-    <a href="{{ route('administration.notes.index') }}" class="inline-flex items-center gap-1 text-[13px] text-text-muted hover:text-text">
-        <x-ui.icon nom="chevron-left" taille="size-3.5" />Notes
-    </a>
-
-    <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">{{ $classe['nom'] }}</h1>
-            <p class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-text-muted">
-                {{ $examen }} · {{ $classe['eleves'] }} élèves
-                <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
-            </p>
-        </div>
-        <div class="flex gap-2">
+    <x-ui.entete-page :titre="$classe['nom']" :retour="route('administration.notes.index')" retour-libelle="Notes">
+        <x-slot:sous-titre>
+            {{ $examen }} · {{ $classe['eleves'] }} élèves
+            <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
+        </x-slot:sous-titre>
+        <x-slot:actions>
             <x-ui.button variante="secondaire">Signaler une anomalie</x-ui.button>
             <x-ui.button>Valider les notes</x-ui.button>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-ui.entete-page>
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
         <table class="w-full text-sm">

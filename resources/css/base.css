@@ -37,6 +37,12 @@
         accent-color: var(--color-brand-600);
     }
 
+    /* Alpine : un élément marqué x-cloak reste caché tant qu'Alpine n'a pas démarré
+       (listes déroulantes, calendrier, tiroir du menu : pas de clignotement au chargement) */
+    [x-cloak] {
+        display: none !important;
+    }
+
     /* Chiffres alignés dans les tableaux de notes et les moyennes */
     table,
     .chiffres {

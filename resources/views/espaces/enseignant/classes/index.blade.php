@@ -1,11 +1,10 @@
+{{-- Mes classes : affectations de l'enseignant (maquette 12). Gabarit : layouts::enseignant. --}}
 <x-layouts::enseignant title="Mes classes">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Bonjour Marie</h1>
-            <p class="mt-1 text-[13px] text-brand-700">{{ $examen }}</p>
-        </div>
-        <x-ui.button :href="route('enseignant.saisie.index')">Continuer la saisie</x-ui.button>
-    </div>
+    <x-ui.entete-page titre="Bonjour Marie" :sous-titre="$examen">
+        <x-slot:actions>
+            <x-ui.button :href="route('enseignant.saisie.index')">Continuer la saisie</x-ui.button>
+        </x-slot:actions>
+    </x-ui.entete-page>
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
         <table class="w-full text-sm">
