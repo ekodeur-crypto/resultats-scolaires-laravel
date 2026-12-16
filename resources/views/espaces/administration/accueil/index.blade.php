@@ -1,0 +1,61 @@
+<x-layouts::administration title="Accueil">
+    @php
+        $aTraiter = [
+            ['2 classes soumises au contrôle', '5e A, 3e A', route('administration.notes.index')],
+            ['7 notes manquantes', '5e B, 4e A', route('administration.notes.index')],
+            ['2 classes prêtes à publier', '6e A, 6e B', route('administration.publication.index')],
+        ];
+        $avancement = [
+            ['Saisie', '97 %', 97],
+            ['Validation', '2 / 6 classes', 33],
+            ['Publication', '0 / 6 classes', 0],
+        ];
+    @endphp
+
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">Bonjour Marie</h1>
+            <p class="mt-1 text-[13px] text-brand-700">{{ $examen }}</p>
+        </div>
+        <x-ui.button :href="route('administration.notes.index')">Contrôler les notes</x-ui.button>
+    </div>
+
+    <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <x-ui.stat libelle="Élèves" valeur="222" />
+        <x-ui.stat libelle="Examen en cours" valeur="1" />
+        <x-ui.stat libelle="Saisies incomplètes" valeur="2" />
+        <x-ui.stat libelle="À valider" valeur="2" />
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <x-ui.card titre="À traiter" ajuste>
+            <ul class="border-t border-line">
+                @foreach ($aTraiter as [$titre, $detail, $lien])
+                    <li class="border-b border-line last:border-b-0">
+                        <a href="{{ $lien }}" class="flex min-h-16 items-center justify-between gap-4 px-5 text-text hover:bg-surface-muted hover:text-text">
+                            <span>
+                                <span class="block text-sm font-medium">{{ $titre }}</span>
+                                <span class="block text-[13px] text-text-muted">{{ $detail }}</span>
+                            </span>
+                            <x-ui.icon nom="chevron-right" class="text-text-subtle" />
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </x-ui.card>
+
+        <x-ui.card titre="Avancement" class="self-start">
+            <div class="space-y-4">
+                @foreach ($avancement as [$libelle, $texte, $pourcentage])
+                    <div>
+                        <div class="flex justify-between text-[13px]">
+                            <span>{{ $libelle }}</span>
+                            <span class="text-text-muted">{{ $texte }}</span>
+                        </div>
+                        <x-ui.progress :valeur="$pourcentage" :libelle="$libelle" class="mt-1.5" />
+                    </div>
+                @endforeach
+            </div>
+        </x-ui.card>
+    </div>
+</x-layouts::administration>

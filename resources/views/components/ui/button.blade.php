@@ -1,0 +1,17 @@
+{{-- Bouton ou lien-bouton (si href). Variantes : primaire, secondaire, discret, danger. Tailles : md, sm. --}}
+@props(['variante' => 'primaire', 'taille' => 'md', 'href' => null, 'type' => 'button'])
+@php
+    $couleurs = match ($variante) {
+        'secondaire' => 'border border-line-field bg-surface text-text hover:bg-surface-muted',
+        'discret' => 'border border-transparent bg-transparent text-brand-600 hover:bg-brand-100',
+        'danger' => 'border border-transparent bg-danger text-white hover:opacity-90',
+        default => 'border border-transparent bg-brand-600 text-white hover:bg-brand-700 hover:text-white',
+    };
+    $gabarit = $taille === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm';
+    $classes = "inline-flex items-center justify-center gap-2 rounded-md font-semibold disabled:cursor-not-allowed disabled:opacity-50 {$gabarit} {$couleurs}";
+@endphp
+@if ($href)
+    <a href="{{ $href }}" {{ $attributes->class($classes) }}>{{ $slot }}</a>
+@else
+    <button type="{{ $type }}" {{ $attributes->class($classes) }}>{{ $slot }}</button>
+@endif
