@@ -1,16 +1,14 @@
+{{-- Notes à contrôler, par classe (maquette 8). Gabarit : layouts::administration. --}}
 <x-layouts::administration title="Notes">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Notes</h1>
-            <p class="mt-1 text-[13px] text-brand-700">Suivez la saisie et le contrôle de chaque classe.</p>
-        </div>
-        <div>
-            <label for="examen" class="block text-[13px] text-text-muted">Examen</label>
-            <select id="examen" class="mt-1 h-11 w-full rounded-md border border-line-field bg-surface px-3 text-sm lg:w-72">
-                <option>{{ $examen }}</option>
-            </select>
-        </div>
-    </div>
+    <x-ui.entete-page titre="Notes" sous-titre="Suivez la saisie et le contrôle de chaque classe.">
+        <x-slot:actions>
+            {{-- MAQUETTE : changer d'examen ne recharge rien encore (lot 5 : composant Livewire) --}}
+            <div class="flex w-full flex-col gap-1 sm:w-72">
+                <label for="examen" class="text-[13px] font-medium text-text-muted">Examen</label>
+                <x-ui.select id="examen" name="examen" :options="$examens" :valeur="array_key_first($examens)" />
+            </div>
+        </x-slot:actions>
+    </x-ui.entete-page>
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
         <table class="w-full text-sm">

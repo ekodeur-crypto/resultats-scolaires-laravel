@@ -1,3 +1,4 @@
+{{-- Tableau de bord du proviseur (maquette 7). Gabarit : layouts::administration. --}}
 <x-layouts::administration title="Accueil">
     @php
         $aTraiter = [
@@ -12,13 +13,13 @@
         ];
     @endphp
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Bonjour Marie</h1>
-            <p class="mt-1 text-[13px] text-brand-700">{{ $examen }}</p>
-        </div>
-        <x-ui.button :href="route('administration.notes.index')">Contrôler les notes</x-ui.button>
-    </div>
+    <x-ui.entete-page titre="Bonjour Marie" :sous-titre="$examen">
+        <x-slot:actions>
+            <x-ui.button :href="route('administration.notes.index')">Contrôler les notes</x-ui.button>
+        </x-slot:actions>
+    </x-ui.entete-page>
+
+    {{-- Chiffres clés --}}
 
     <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <x-ui.stat libelle="Élèves" valeur="222" />
@@ -27,7 +28,8 @@
         <x-ui.stat libelle="À valider" valeur="2" />
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+    {{-- À traiter (liens vers les écrans concernés) et avancement de l'examen --}}
+    <div class="mt-6 grid gap-4 lg:grid-cols-[3fr_2fr]">
         <x-ui.card titre="À traiter" ajuste>
             <ul class="border-t border-line">
                 @foreach ($aTraiter as [$titre, $detail, $lien])

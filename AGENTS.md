@@ -11,7 +11,11 @@ Lire dans cet ordre :
 4. `DESIGN.md` — tokens et composants d'interface
 5. `docs/specs.md` — documents fonctionnels et identifiants (F-, RB-, SEC-, REC-, AUT-)
 
-En fin de session, mettre à jour `docs/ETAT.md`.
+Interface : gabarits et points d'entrée dans `DESIGN.md` § 6 ; menus dans `app/Support/Navigation.php` ;
+données des maquettes dans `app/Support/DonneesDemo*.php` ; pas de `<select>` ni de `datetime-local` natifs,
+utiliser `x-ui.select`, `x-ui.date-heure`, `x-ui.checkbox`, `x-ui.radio` (`docs/decisions/0007`).
+
+En fin de session, mettre à jour `docs/AVANCEMENT.md` et `docs/ETAT.md` (commande `/fin-de-session`).
 
 Le bloc de consignes à la fin de ce fichier est généré par Laravel Boost. Les règles du projet l'emportent sur ces consignes génériques.
 

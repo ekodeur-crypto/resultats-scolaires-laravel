@@ -24,20 +24,27 @@ app/
 └── Support/
     ├── Audit/               Journal d'audit M17
     ├── Autorisation/        Périmètres et délégations (au-dessus de Spatie, voir décision 0004)
-    └── Historique/          Anciennes valeurs, versions
+    ├── Historique/          Anciennes valeurs, versions
+    ├── Navigation.php       Espaces proposés et menus de chaque espace (source unique)
+    └── DonneesDemo*.php     Données des maquettes (lot 0), à supprimer quand les modèles existent
 database/
 ├── migrations/              Schéma (jamais modifier une migration partagée)
 ├── factories/  seeders/
 resources/
 ├── css/                     tokens.css → base.css → components.css (voir DESIGN.md)
+├── js/
+│   ├── app.js               Enregistre les composants Alpine (Alpine est fourni par Livewire)
+│   └── composants/          Logique des contrôles maison : selecteur.js, date-heure.js (décision 0007)
 └── views/
-    ├── layouts/             Un gabarit par espace
-    ├── components/ui/       Composants Blade réutilisables
+    ├── layouts/             app → espace → administration / enseignant ; acces (DESIGN.md § 6)
+    │   └── parts/           Barre latérale et lien de menu, partagés par la barre fixe et le tiroir mobile
+    ├── components/ui/       Composants Blade réutilisables (dont select, date-heure, checkbox, radio)
+    ├── espaces/acces/       Pages hors espace : choix de l'espace (puis connexion au lot 1)
     ├── espaces/<espace>/<module>/   Pages non interactives
     ├── livewire/<espace>/<module>/  Vues des composants Livewire
     └── documents/           Bulletins, relevés, PV (export PDF)
 routes/
-├── web.php                  Charge un fichier par espace
+├── web.php                  « / » (choix de l'espace) + un fichier par espace
 └── espaces/{administration,enseignant,eleve,parent}.php
 tests/
 ├── Unit/Calcul/             Moteur de calcul + jeu de cas de référence
@@ -91,6 +98,8 @@ Route (espace)  →  Controller ou composant Livewire (mince)  →  validation
 | Enseignant | `/enseignant` | `enseignant.*` | Enseignants |
 | Élève | `/eleve` | `eleve.*` | Élèves |
 | Parent | `/parent` | `parent.*` | Parents et tuteurs |
+
+**Point d'entrée** : `/` (route `espaces`, `ChoixEspaceController`) affiche le choix de l'espace ; au lot 1, la connexion y redirige. Le menu de chaque espace est défini dans `App\Support\Navigation` et affiché par son gabarit : une nouvelle page = sa route dans `routes/espaces/<espace>.php` + son lien dans `Navigation`.
 
 Le centre documentaire et le centre de pilotage (cartographie § 9) sont des sections de ces espaces, pas des espaces séparés.
 

@@ -128,7 +128,7 @@ class SaisirNotes extends Component
             'matiere' => $classe['matiere'],
             'bareme' => DonneesDemoEnseignant::bareme(),
             'eleves' => $eleves,
-            'statuts' => StatutNote::cases(),
+            'optionsStatut' => collect(StatutNote::cases())->mapWithKeys(fn (StatutNote $s) => [$s->value => $s->libelle()])->all(),
             'total' => $total,
             'notesSaisies' => $saisies,
             'manquantes' => $manquantes,
