@@ -5,7 +5,7 @@ Consignes pour tout agent de code travaillant sur ce dépôt.
 Les consignes complètes sont dans **`CLAUDE.md`** ; elles valent pour tous les agents.
 Lire dans cet ordre :
 
-1. `docs/ETAT.md` — état du projet et décisions en attente
+1. `docs/ETAT.md` — décisions en attente et journal ; `docs/AVANCEMENT.md` — tâches par lot
 2. `docs/regles.md` — règles obligatoires (sécurité, historique, notes, tests, git)
 3. `docs/architecture.md` — où placer le code
 4. `DESIGN.md` — tokens et composants d'interface

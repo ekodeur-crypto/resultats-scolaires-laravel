@@ -1,0 +1,492 @@
+---
+projet: Résultats scolaires CS2A
+source: PD-001 v1.0 (Plan de développement, Drive)
+mise_a_jour: 2026-12-15
+lot_en_cours: 0
+tags: [cs2a, avancement]
+---
+
+# Avancement — Résultats scolaires CS2A
+
+> [!info] Comment lire et tenir ce fichier
+> - Tiré du **plan de développement PD-001** (document 06 du Drive) : lots, exigences, scénarios et jalons y sont repris à l'identique.
+> - `- [ ]` à faire · `- [/]` en cours · `- [x]` fait. Une exigence n'est cochée que si ses critères d'acceptation (CF-001) sont vérifiés.
+> - Un lot n'est **terminé** que si ses 8 conditions de fin de lot (PD-001 § 8.1) sont réunies et ses scénarios REC/AUT passent.
+> - Mis à jour **à chaque fin de session** (commande `/fin-de-session`). Les décisions et le journal sont dans [[ETAT]].
+
+## Vue d'ensemble
+
+| Lot | Intitulé | Modules | Complexité | Statut |
+|---|---|---|---|---|
+| 0 | Cadrage et socle technique | Transversal | Moyenne | 🟡 en cours |
+| 1 | Socle de gouvernance et de sécurité | M01, M02, M17 | Élevée | ⚪ à faire |
+| 2 | Années scolaires et organisation pédagogique | M03, M04 | Moyenne | ⚪ à faire |
+| 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | ⚪ à faire |
+| 4 | Examens | M08 | Moyenne | ⚪ à faire |
+| 5 | Saisie et validation des notes | M09, M17 | Élevée | ⚪ à faire |
+| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | ⚪ à faire |
+| 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
+| 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
+| 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
+| 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
+| 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
+| 12 | Évolutions v1.1 (Should have) | — | Moyenne | ⚪ à faire |
+
+Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
+
+## Jalons
+
+- [ ] **J0** Cadrage validé — fin lot 0 : architecture, modèle de données et planning validés
+- [ ] **J1** Établissement configurable — fin lot 2 : une année scolaire et sa structure pédagogique existent
+- [ ] **J2** Année scolaire prête — fin lot 3 : élèves inscrits, parents associés, enseignants affectés
+- [ ] **J3** Premier examen calculé — fin lot 6 : notes saisies, validées, résultats calculés
+- [ ] **J4** Premiers résultats publiés — fin lot 9 : bulletins générés, publiés et consultés
+- [ ] **J5** Version 1.0 complète — fin lot 10 : toutes les exigences Must have livrées
+- [ ] **J6** Mise en production — fin lot 11 : recette globale prononcée par le proviseur
+
+## Indicateurs (PD-001 § 8.3)
+
+| Indicateur | Valeur |
+|---|---|
+| Exigences Must have livrées et validées | 0 / 94 |
+| Exigences Should have livrées | 0 / 20 |
+| Scénarios REC conformes | 0 / 26 |
+| Scénarios AUT conformes | 0 / 15 |
+| Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 0 |
+
+---
+
+## Lot 0 — Cadrage et socle technique 🟡
+
+Prérequis : documents 01 à 05 validés · Jalon : **J0**
+
+**Activités**
+- [/] Arbitrer les points à préciser qui conditionnent les premiers lots (voir « Points à préciser » plus bas)
+- [ ] Définir l'équipe de réalisation, les rôles et le rythme de travail
+- [x] Choisir l'architecture et les technologies — Laravel 13, Livewire 4, Spatie Permission, Tailwind 4 (`docs/decisions/0001` à `0006`)
+- [ ] Concevoir le modèle de données initial
+- [ ] Définir la liste définitive des permissions techniques à partir de MP-001
+- [x] Réaliser les maquettes des principaux écrans — canevas Claude Design (plus de 80 écrans)
+- [/] Mettre en place les environnements, l'intégration continue et les tests automatisés — tests en place ; CI et environnement de recette à faire
+- [ ] Estimer la durée de chaque lot
+
+**Livrables**
+- [x] Dossier d'architecture technique (`docs/architecture.md`, `docs/decisions/`)
+- [ ] Modèle de données initial
+- [ ] Liste des permissions techniques
+- [/] Maquettes des espaces administration, enseignant, élève et parent — faites, à faire valider
+- [ ] Environnements opérationnels (recette)
+- [ ] Planning détaillé avec durées estimées
+
+**Critères de validation**
+- [/] Les choix techniques sont documentés et validés — documentés
+- [ ] Le modèle de données sépare dossier permanent et inscription annuelle, et historise les configurations d'examens
+- [ ] Les maquettes sont validées par le proviseur ou son représentant
+- [ ] Un déploiement de test sur l'environnement de recette fonctionne
+
+**Socle déjà posé (hors liste PD-001)**
+- [x] Règles de développement, mémoire projet (`CLAUDE.md`, [[regles]], [[ETAT]])
+- [x] Tokens de design et `DESIGN.md` d'après le canevas
+- [x] Laravel Boost (MCP et consignes pour les agents)
+
+---
+
+## Lot 1 — Socle de gouvernance et de sécurité
+
+Modules : M01, M02, M17 · Prérequis : lot 0 validé
+
+**Exigences**
+- [ ] F-ADM-001 Initialisation de la plateforme
+- [ ] F-ADM-002 Comptes
+- [ ] F-ADM-003 Profils administratifs
+- [ ] F-ADM-004 Permissions
+- [ ] F-CFG-001 Identité de l'établissement
+- [ ] F-CFG-002 Configuration pédagogique
+- [ ] F-CFG-003 Règles de notation
+- [ ] F-CFG-004 Paramètres de calcul
+- [ ] F-AUD-001 Journal des connexions
+- [ ] F-AUD-003 Journal des modifications
+- [ ] F-AUD-006 Journal des permissions
+
+**Règles** : RB-ADM-001 à 007, RB-CFG-001 à 005, RB-AUD-001 à 004, SEC-001 à 008
+
+**Livrables**
+- [ ] Espace d'administration générale
+- [ ] Service d'autorisation centralisé (`app/Support/Autorisation`, décision 0004)
+- [ ] Journal d'audit et sa protection
+- [ ] Écrans de configuration de l'établissement
+
+**Scénarios**
+- [ ] REC-001 Création d'un établissement
+- [ ] REC-002 Création d'un profil administratif
+- [ ] AUT-009 Un administrateur délégué ne peut pas créer un autre administrateur
+- [ ] AUT-010 Un utilisateur désactivé ne peut plus effectuer d'opération
+- [ ] AUT-011 Une permission ne peut pas être modifiée sans délégation
+- [ ] Les opérations administratives apparaissent dans le journal d'audit
+
+---
+
+## Lot 2 — Années scolaires et organisation pédagogique
+
+Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
+
+**Exigences**
+- [ ] F-ANN-001 Création d'une année scolaire
+- [ ] F-ANN-002 Reprise de configuration
+- [ ] F-ANN-003 Activation
+- [ ] F-ANN-004 Consultation des années antérieures
+- [ ] F-PED-001 Niveaux
+- [ ] F-PED-002 Séries et filières
+- [ ] F-PED-003 Classes
+- [ ] F-PED-004 Matières
+- [ ] F-PED-005 Coefficients
+
+**Règles** : RB-ANN-001 à 004, RB-ANN-007, RB-PED-001 à 004
+
+**Livrables**
+- [ ] Cycle de vie des années scolaires (hors clôture)
+- [ ] Catalogue des matières et gestion des coefficients
+- [ ] Niveaux, séries, filières et classes
+
+**Scénarios**
+- [ ] REC-003 Création d'une année scolaire
+- [ ] REC-004 Reprise d'une configuration, nouvelle configuration indépendante
+- [ ] AUT-015 Consultation d'une ancienne année sans droit de modification automatique
+- [ ] Une modification de coefficient ne modifie pas les années antérieures
+
+---
+
+## Lot 3 — Élèves, parents et enseignants
+
+Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
+
+**Exigences**
+- [ ] F-ELE-001 Dossier permanent
+- [ ] F-ELE-002 Détection des doublons
+- [ ] F-ELE-003 Inscription annuelle
+- [ ] F-ELE-006 Changement de classe
+- [ ] F-ELE-007 Admission en cours d'année
+- [ ] F-ELE-008 Départ
+- [ ] F-ELE-010 Consultation du parcours
+- [ ] F-PAR-001 Dossiers parents
+- [ ] F-PAR-002 Association parent-élève
+- [ ] F-PAR-003 Comptes parents
+- [ ] F-PAR-004 Suivi de plusieurs enfants
+- [ ] F-ENS-001 Dossiers enseignants
+- [ ] F-ENS-002 Affectations
+- [ ] F-ENS-004 Remplacements
+- [ ] F-ENS-005 Contrôle des accès pédagogiques
+- [ ] F-ADM-005 Comptes élèves et parents
+
+**Règles** : RB-ELE-001 à 004, RB-ELE-007 à 009, RB-PAR-001 à 005, RB-ENS-001 à 006
+
+**Livrables**
+- [ ] Dossiers élèves et inscriptions annuelles
+- [ ] Parents et associations
+- [ ] Enseignants et affectations par classe et matière
+- [ ] Provisionnement des comptes élèves et parents
+
+**Scénarios**
+- [ ] REC-005 Création d'un élève
+- [ ] REC-006 Inscription annuelle liée à l'année et à la classe
+- [ ] REC-007 Changement de classe avec historique préservé
+- [ ] REC-009 Remplacement d'un enseignant, ancienne affectation conservée
+- [ ] AUT-001 Un enseignant ne peut pas consulter une classe non affectée
+
+---
+
+## Lot 4 — Examens
+
+Module : M08 · Prérequis : lot 3 validé
+
+**Exigences**
+- [ ] F-EXA-001 Types d'examens
+- [ ] F-EXA-002 Création
+- [ ] F-EXA-003 Sessions et épreuves
+- [ ] F-EXA-004 Participants
+- [ ] F-EXA-005 Rattrapages
+- [ ] F-EXA-006 Configuration historique
+- [ ] F-EXA-007 Absences
+
+**Règles** : RB-EXA-001 à 008, RB-PED-005
+
+**Livrables**
+- [ ] Catalogue des types et modèles d'examens
+- [ ] Création et configuration des examens
+- [ ] Sessions, épreuves et participants
+- [ ] Rattrapages et absences
+
+**Scénarios**
+- [ ] REC-010 Création d'un examen correctement configuré
+- [ ] REC-011 Examen multisessions, sessions et épreuves indépendantes
+- [ ] Une modification de la configuration générale ne modifie pas un examen déjà configuré
+
+---
+
+## Lot 5 — Saisie et validation des notes
+
+Modules : M09, M17 · Prérequis : lot 4 validé
+
+**Exigences**
+- [ ] F-NOT-001 Saisie
+- [ ] F-NOT-002 Validation des valeurs
+- [ ] F-NOT-003 Notes manquantes
+- [ ] F-NOT-004 Situations particulières
+- [ ] F-NOT-005 Appréciations
+- [ ] F-NOT-006 Contrôle administratif
+- [ ] F-NOT-007 Validation et verrouillage
+- [ ] F-NOT-008 Correction exceptionnelle
+- [ ] F-AUD-004 Journal des notes
+
+**Règles** : RB-NOT-001 à 013, SEC-004, SEC-005
+
+**Livrables**
+- [ ] Espace enseignant de saisie des notes
+- [ ] Contrôles automatiques et liste des anomalies
+- [ ] Écrans de contrôle, validation et verrouillage
+- [ ] Procédure de correction exceptionnelle tracée
+
+**Scénarios**
+- [ ] REC-012 Saisie de notes avec contrôle des valeurs
+- [ ] REC-013 Note manquante identifiée comme anomalie
+- [ ] REC-014 Absence à une épreuve, statut particulier conservé
+- [ ] AUT-002 Un enseignant peut saisir une note dans sa matière affectée
+- [ ] AUT-007 Un secrétaire ne peut pas modifier une note sans permission
+- [ ] AUT-008 Un censeur peut valider dans son périmètre avec permission déléguée
+- [ ] AUT-013 Un enseignant dont l'affectation est terminée ne peut plus saisir
+
+---
+
+## Lot 6 — Moteur de calcul des résultats ⚠️
+
+Module : M10 · Prérequis : lot 5 validé, **règles de calcul arrêtées** · Jalon : **J3**
+
+> [!warning] Lot le plus sensible de la v1.0
+> Une erreur de calcul touche directement bulletins et décisions. Le jeu de cas de référence doit couvrir les deux méthodes de moyenne générale, les coefficients, les absences, les arrondis et les ex æquo.
+
+**Exigences**
+- [ ] F-CAL-001 Conversion des notes
+- [ ] F-CAL-002 Moyennes par matière
+- [ ] F-CAL-003 Moyennes générales
+- [ ] F-CAL-004 Absences et statuts particuliers
+- [ ] F-CAL-005 Arrondi et troncature
+- [ ] F-CAL-006 Classements
+- [ ] F-CAL-007 Ex æquo
+- [ ] F-CAL-008 Consolidation périodique et annuelle
+
+**Règles** : RB-CAL-001 à 015, RB-NOT-002, RB-NOT-003
+
+**Livrables**
+- [ ] Moteur de calcul autonome et testé séparément (`app/Calcul`)
+- [ ] Jeu de cas de calcul de référence, validé par l'établissement
+- [ ] Écrans de consultation des résultats calculés
+- [ ] Conservation des paramètres utilisés avec chaque résultat
+
+**Scénarios**
+- [ ] REC-015 Calcul d'une moyenne selon la méthode configurée
+- [ ] REC-016 Rattrapage avec tentatives conservées
+- [ ] REC-017 Classement conforme aux règles
+- [ ] Résultats du jeu de cas de référence identiques aux calculs attendus
+
+---
+
+## Lot 7 — Délibérations et progression
+
+Modules : M11, M05 · Prérequis : lot 6 validé, **règles de progression arrêtées**
+
+**Exigences**
+- [ ] F-DEL-001 Préparation
+- [ ] F-DEL-002 Proposition automatique de décisions
+- [ ] F-DEL-003 Délibération directe
+- [ ] F-DEL-005 Validation des décisions
+- [ ] F-DEL-006 Progression scolaire
+- [ ] F-ELE-004 Promotions
+- [ ] F-ELE-005 Redoublements
+
+**Règles** : RB-DEL-001 à 008, RB-ELE-005, RB-ELE-006, RB-ANN-004
+
+**Livrables**
+- [ ] Dossiers de délibération
+- [ ] Propositions automatiques de décisions
+- [ ] Écrans de décision et de validation par le proviseur
+- [ ] Préparation des inscriptions de l'année suivante
+
+**Scénarios**
+- [ ] REC-008 Promotion validée et nouvelle inscription préparée
+- [ ] REC-018 Décisions historisées
+- [ ] Une proposition automatique n'est jamais appliquée sans validation humaine habilitée
+
+---
+
+## Lot 8 — Bulletins et documents
+
+Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarrer en parallèle du lot 7 pour F-DOC-002/003
+
+**Exigences**
+- [ ] F-DOC-001 Génération des bulletins
+- [ ] F-DOC-002 Relevés de notes
+- [ ] F-DOC-003 Listes pédagogiques
+- [ ] F-DOC-005 Exportation
+
+**Règles** : RB-DOC-001 à 007, SEC-010
+
+**Livrables**
+- [ ] Bulletin conforme au modèle retenu par l'établissement
+- [ ] Relevés individuels, listes de classe et classements
+- [ ] Exports PDF et Excel
+
+**Scénarios**
+- [ ] REC-019 Bulletin conforme au modèle
+- [ ] AUT-012 Un export hors périmètre est refusé
+- [ ] Un document généré correspond exactement aux résultats validés
+
+---
+
+## Lot 9 — Publication, consultation et notifications
+
+Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J4**
+
+**Exigences**
+- [ ] F-PUB-001 Préparation
+- [ ] F-PUB-002 Contrôle préalable
+- [ ] F-PUB-003 Publication immédiate
+- [ ] F-PUB-005 Gestion du périmètre
+- [ ] F-PUB-007 Historique des publications
+- [ ] F-COM-001 Notifications internes
+- [ ] F-COM-004 Gestion des déclencheurs
+- [ ] F-AUD-005 Journal des validations et publications
+- [ ] Espaces élève et parent (consultation)
+
+**Règles** : RB-PUB-001 à 004, RB-PUB-007 à 009, RB-COM-001 à 004, RB-COM-006, RB-ADM-006
+
+**Livrables**
+- [ ] Préparation et publication des résultats
+- [ ] Espace élève et espace parent
+- [ ] Notifications internes
+- [ ] Correction après publication avec gestion des versions
+
+**Scénarios**
+- [ ] REC-020 Seuls les résultats autorisés sont diffusés
+- [ ] REC-021 Un élève ne voit que ses propres résultats
+- [ ] REC-022 Un parent ne voit que les enfants associés
+- [ ] REC-023 Correction après publication, historique et versions conservés
+- [ ] AUT-003 Un enseignant ne peut pas publier de résultats
+- [ ] AUT-004 Un parent accède à ses enfants associés
+- [ ] AUT-005 Un parent n'accède à aucun autre élève
+- [ ] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève
+
+---
+
+## Lot 10 — Pilotage, archives et continuité
+
+Modules : M15, M16, M18, M03 · Prérequis : lot 9 validé, **durées de conservation arrêtées** · Jalon : **J5**
+
+**Exigences**
+- [ ] F-STA-001 Tableau de bord administratif
+- [ ] F-STA-002 Statistiques des résultats
+- [ ] F-ARC-001 Archivage par année
+- [ ] F-ARC-002 Conservation des examens
+- [ ] F-ARC-003 Conservation des résultats
+- [ ] F-ARC-004 Conservation des bulletins
+- [ ] F-ARC-005 Consultation des archives
+- [ ] F-ARC-006 Protection des archives
+- [ ] F-SAU-001 Sauvegardes automatiques
+- [ ] F-SAU-002 Sauvegardes critiques
+- [ ] F-SAU-003 Versions
+- [ ] F-SAU-004 Vérification d'intégrité
+- [ ] F-SAU-005 Restauration contrôlée
+- [ ] F-SAU-006 Stockage séparé
+- [ ] F-ANN-005 Clôture d'une année scolaire
+
+**Règles** : RB-STA-001 à 005, RB-ARC-001 à 006, RB-SAU-001 à 006, RB-ANN-005
+
+**Livrables**
+- [ ] Tableau de bord de la direction
+- [ ] Consultation des archives selon les permissions
+- [ ] Dispositif de sauvegarde et procédure de restauration documentée
+- [ ] Procédure de clôture de l'année scolaire
+
+**Scénarios**
+- [ ] REC-024 Données historiques accessibles selon les permissions
+- [ ] REC-025 Opérations sensibles traçables sur tous les modules
+- [ ] REC-026 Restauration selon la procédure autorisée
+- [ ] AUT-014 Un administrateur délégué ne peut pas restaurer une sauvegarde sans autorisation
+- [ ] Restauration complète testée sur l'environnement de recette
+
+---
+
+## Lot 11 — Recette globale et mise en service
+
+Prérequis : lots 1 à 10 validés · Jalon : **J6**
+
+**Activités**
+- [ ] Rejouer REC-001 à REC-026 et AUT-001 à AUT-015
+- [ ] Cycle complet sur données représentatives (année → examen → notes → calcul → délibération → bulletin → publication → archivage)
+- [ ] Vérifier performances et disponibilité
+- [ ] Reprise des données existantes (si retenue)
+- [ ] Formation des utilisateurs par profil
+- [ ] Déploiement en production et sauvegarde initiale
+
+**Livrables**
+- [ ] Procès-verbal de recette globale
+- [ ] Guides utilisateurs : proviseur, administrateur délégué, enseignant, élève, parent
+- [ ] Guide d'exploitation (sauvegarde et restauration)
+- [ ] Plateforme en production
+
+---
+
+## Lot 12 — Évolutions v1.1 (Should have)
+
+Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidats prioritaires : email/SMS, publication programmée, conseil de classe).
+
+- [ ] F-CFG-005
+- [ ] F-CFG-006
+- [ ] F-ANN-006 Réouverture exceptionnelle
+- [ ] F-PED-006
+- [ ] F-ELE-009
+- [ ] F-ENS-003
+- [ ] F-DEL-004 Conseil de classe
+- [ ] F-DOC-004 Procès-verbaux
+- [ ] F-DOC-006 Modèles
+- [ ] F-PUB-004 Publication programmée
+- [ ] F-PUB-006
+- [ ] F-COM-002 Email
+- [ ] F-COM-003 SMS
+- [ ] F-COM-005
+- [ ] F-STA-003
+- [ ] F-STA-004
+- [ ] F-STA-005
+- [ ] F-STA-006
+- [ ] F-AUD-002
+- [ ] F-AUD-007
+
+---
+
+## Points à préciser avec l'établissement (PD-001 § 10)
+
+À trancher avant le lot indiqué. Les choix techniques internes (bibliothèques, hébergement…) sont suivis dans [[ETAT]].
+
+- [ ] Composition de l'équipe, technologies et calendrier — *lot 0* (technologies : ✅ fait)
+- [ ] Critères de performance et de disponibilité — *lot 0*
+- [x] Mono-établissement ou multisite — *lot 0* → un seul établissement, migrable (décision 0003)
+- [ ] Liste définitive des permissions techniques et incompatibilités — *lot 1*
+- [ ] Profils administratifs réellement utilisés et règles de délégation — *lot 1*
+- [ ] Récupération des comptes et authentification renforcée — *lot 1*
+- [ ] Modalités d'association parents ↔ élèves — *lot 3*
+- [ ] Importation des données et résultats antérieurs — *lot 3*
+- [ ] Convocations, salles, épreuves pratiques et orales, rattrapages — *lot 4*
+- [ ] Matières non évaluées, dispenses et notes éliminatoires — *lot 5*
+- [ ] Moyennes trimestrielles, semestrielles, annuelles et pondérations — *lot 6*
+- [ ] Règles de classement et critères de départage — *lot 6*
+- [ ] Seuils de passage, redoublement, passage conditionnel — *lot 7*
+- [ ] Conseils de classe : composition, votes, PV, recours — *lot 7 ou 12*
+- [ ] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8*
+- [ ] Politique de notification — *lot 9*
+- [ ] Durées de conservation des données et des journaux — *lot 10*
+- [ ] Procédure de restauration après incident et responsabilités — *lot 10*
+
+## Anomalies
+
+| # | Lot | Gravité | Description | Statut |
+|---|---|---|---|---|
+| — | — | — | Aucune pour l'instant | — |

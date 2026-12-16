@@ -9,25 +9,8 @@
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
 
-### Fait
-- [x] Projet Laravel 13 initialisé (Tailwind 4, Vite).
-- [x] Lecture des documents 01 à 06.
-- [x] Architecture des dossiers posée (`docs/architecture.md`).
-- [x] Règles de développement (`docs/regles.md`) et mémoire (`CLAUDE.md`, ce fichier).
-- [x] Fondations du design : tokens, base CSS, `DESIGN.md`, avec la palette, la police (Inter) et les rayons **relevés dans le canevas Claude Design**.
-- [x] Spatie Permission installé (rôles et permissions) ; couche périmètres/délégations conçue (`docs/decisions/0004`).
-- [x] Laravel Boost installé (MCP + consignes + skills).
-- [x] Livewire 4 installé et configuré (composants à classe), vérifié par un test d'essai supprimé ensuite.
-
-### À faire pour terminer le lot 0
-- [ ] Trancher les décisions en attente ci-dessous.
-- [x] Moodboard et maquettes des parcours (canevas Claude Design, plus de 80 écrans).
-- [ ] Obtenir le logo **vectoriel à fond transparent** (SVG ou PDF) auprès de l'école ; l'actuel a un fond blanc.
-- [ ] Trancher la bordure des champs (contraste 1,5:1, voir `DESIGN.md` § 7).
-- [ ] Modèle de données initial (dossier permanent / inscription annuelle, examens historisés).
-- [ ] Liste définitive des permissions techniques (depuis MP-001).
-- [ ] Environnement de recette + intégration continue (tests automatiques à chaque push).
-- [ ] Estimation de la durée de chaque lot.
+La liste détaillée des tâches (lots, exigences, scénarios, jalons) est dans **[`AVANCEMENT.md`](AVANCEMENT.md)**.
+Ce fichier-ci garde les **décisions** et le **journal**.
 
 ## Décisions en attente
 
