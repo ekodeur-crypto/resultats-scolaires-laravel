@@ -49,6 +49,16 @@ php artisan route:list  # routes par espace
   (décisions, journal) avec la commande `/fin-de-session`. Le vault Obsidian lit ces mêmes fichiers.
 - Répondre en français.
 
+## Interface
+
+- Gabarits : `layouts/app` → `layouts/espace` → `administration` / `enseignant` ; `layouts/acces` sans menu
+  (schéma dans `DESIGN.md` § 6). Une page commence par `x-ui.entete-page`.
+- Point d'entrée `/` = choix de l'espace. Menus et espaces : `app/Support/Navigation.php` (une nouvelle page =
+  sa route + son lien là).
+- Pas de `<select>` ni de `datetime-local` natifs : `x-ui.select`, `x-ui.date-heure`, `x-ui.checkbox`,
+  `x-ui.radio` (`docs/decisions/0007`).
+- Données des maquettes : `app/Support/DonneesDemo.php` et `DonneesDemoEnseignant.php`, à supprimer avec les vrais modèles.
+
 ## Permissions
 
 Spatie (`HasRoles` sur `User`) pour les rôles et permissions `module.action`, et notre couche

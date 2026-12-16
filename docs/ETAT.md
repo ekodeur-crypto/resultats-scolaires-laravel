@@ -1,7 +1,7 @@
 # État du projet
 
 > Mémoire de travail du projet. À relire au début de chaque session, à mettre à jour à la fin.
-> Dernière mise à jour : 15 décembre 2026.
+> Dernière mise à jour : 16 décembre 2026.
 
 ## Où on en est
 
@@ -26,6 +26,7 @@ Tranchées :
 - **D1** : un seul établissement, migrable plus tard → `docs/decisions/0003`.
 - **D3** : Spatie + couche périmètres et délégations → `docs/decisions/0004`.
 - **D8** : Laravel Boost installé → `docs/decisions/0005`.
+- Contrôles de formulaire maison (pas de `<select>` ni `datetime-local` natifs) → `docs/decisions/0007`.
 
 Points fonctionnels encore ouverts dans les documents : voir PD-001 § 10 (règles de calcul annuel, bulletins, conseils de classe…).
 
@@ -35,3 +36,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 
 - **2026-12-15** — Mise en place des fondations : architecture, règles, mémoire, tokens de design. Aucune page ni migration métier.
 - **2026-12-15** — Tokens recalés sur le canevas Claude Design (bleu `#1265B5` / `#104895`, Inter, rayons 8/12). D1, D3, D8 tranchées ; Spatie et Boost installés. D2 tranchée : Livewire.
+- **2026-12-16** — Gabarits restructurés d'après le canevas (`layouts/app` → `espace` → administration / enseignant ; `acces`), menus centralisés dans `App\Support\Navigation`, choix de l'espace sur `/` (maquette 2). Composants ui : entete-page, select, date-heure, checkbox, radio, input, dialogue. Décision 0007. Branche `lot-0/gabarits`. Toujours sans auth ni Policy (SEC-001, SEC-002 : lot 1).

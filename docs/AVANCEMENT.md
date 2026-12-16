@@ -1,7 +1,7 @@
 ---
 projet: Résultats scolaires CS2A
 source: PD-001 v1.0 (Plan de développement, Drive)
-mise_a_jour: 2026-12-15
+mise_a_jour: 2026-12-16
 lot_en_cours: 0
 tags: [cs2a, avancement]
 ---
@@ -88,6 +88,9 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 - [x] Règles de développement, mémoire projet (`CLAUDE.md`, [[regles]], [[ETAT]])
 - [x] Tokens de design et `DESIGN.md` d'après le canevas
 - [x] Laravel Boost (MCP et consignes pour les agents)
+- [x] Gabarits d'interface : `layouts/app` → `espace` → administration / enseignant, `acces` ; menus centralisés (`App\Support\Navigation`) ; choix de l'espace sur `/` (DESIGN.md § 6)
+- [x] Contrôles de formulaire maison : sélecteur, date-heure, case, radio (`docs/decisions/0007`)
+- [/] Maquettes codées (données de démo) : accueil, notes, détail d'une classe, publication (administration) ; mes classes, saisie (enseignant) ; choix de l'espace
 
 ---
 
