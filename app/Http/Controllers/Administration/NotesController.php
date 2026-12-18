@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Administration;
 use App\Http\Controllers\Controller;
 use App\Support\DonneesDemo;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Suivi et contrôle des notes par classe (F-NOT-006, F-NOT-007). MAQUETTE : données de démonstration.
@@ -32,5 +33,18 @@ class NotesController extends Controller
             'matieres' => DonneesDemo::matieres(),
             'eleves' => DonneesDemo::eleves(),
         ]);
+    }
+
+        /**
+     * Valide les notes d'une classe (maquette 24). MAQUETTE : rien n'est enregistré.
+     * À faire au lot 6 : permission distincte « valider » (SEC-004), Action ValiderNotes en transaction,
+     * verrouillage de la saisie, moyennes calculées, journal d'audit (RB-AUD-002).
+     */
+    public function valider(string $classe): RedirectResponse
+    {
+        abort_if(DonneesDemo::classe($classe) === null, 404);
+
+        return redirect()->route('administration.notes.show', $classe)
+            ->with('statut', 'Notes validées (maquette : rien n’est enregistré).');
     }
 }

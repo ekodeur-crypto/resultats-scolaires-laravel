@@ -26,8 +26,8 @@ final class Navigation
         return [
             ['cle' => 'administration', 'titre' => 'Administration', 'description' => 'Gérer l’établissement', 'icone' => 'building', 'route' => 'administration.accueil'],
             ['cle' => 'enseignant', 'titre' => 'Espace enseignant', 'description' => 'Mes classes et mes notes', 'icone' => 'book-open', 'route' => 'enseignant.classes.index'],
-            ['cle' => 'parent', 'titre' => 'Espace parent', 'description' => 'Suivre les résultats de ses enfants', 'icone' => 'users', 'route' => null],
-            ['cle' => 'eleve', 'titre' => 'Espace élève', 'description' => 'Consulter ses résultats', 'icone' => 'user', 'route' => null],
+            ['cle' => 'parent', 'titre' => 'Espace parent', 'description' => 'Suivre les résultats de ses enfants', 'icone' => 'users', 'route' => 'parent.enfants'],
+            ['cle' => 'eleve', 'titre' => 'Espace élève', 'description' => 'Consulter ses résultats', 'icone' => 'user', 'route' => 'eleve.accueil'],
         ];
     }
 
@@ -41,20 +41,20 @@ final class Navigation
         return [
             ['titre' => null, 'liens' => [
                 self::lien('Accueil', 'home', 'administration.accueil'),
-                self::lien('Statistiques', 'chart'),
+                self::lien('Statistiques', 'chart', 'administration.statistiques'),
             ]],
             ['titre' => 'Résultats', 'liens' => [
-                self::lien('Examens', 'file-text'),
+                self::lien('Examens', 'file-text', 'administration.examens.index', 'administration.examens.*'),
                 self::lien('Notes', 'clipboard', 'administration.notes.index', 'administration.notes.*'),
-                self::lien('Délibérations', 'users'),
-                self::lien('Documents', 'file'),
-                self::lien('Publications', 'send', 'administration.publication.index', 'administration.publication.*'),
+                self::lien('Délibérations', 'users', 'administration.deliberations.index', 'administration.deliberations.*'),
+                self::lien('Documents', 'file', 'administration.documents.index'),
+                self::lien('Publications', 'send', 'administration.publication.historique', 'administration.publication.*'),
             ]],
             ['titre' => 'Établissement', 'liens' => [
-                self::lien('Élèves', 'user'),
-                self::lien('Enseignants', 'pencil'),
-                self::lien('Organisation', 'layers'),
-                self::lien('Années scolaires', 'calendar'),
+                self::lien('Élèves', 'user', 'administration.eleves.index', 'administration.eleves.*'),
+                self::lien('Enseignants', 'pencil', 'administration.enseignants.index'),
+                self::lien('Organisation', 'layers', 'administration.organisation.index'),
+                self::lien('Années scolaires', 'calendar', 'administration.annees.index', 'administration.annees.*'),
             ]],
             ['titre' => 'Administration', 'liens' => [
                 self::lien('Accès', 'key'),
@@ -76,6 +76,41 @@ final class Navigation
                 self::lien('Mes classes', 'layout', 'enseignant.classes.index'),
                 self::lien('Saisie des notes', 'clipboard', 'enseignant.saisie.index', 'enseignant.saisie.*'),
                 self::lien('Appréciations', 'pencil'),
+            ]],
+        ];
+    }
+
+        /**
+     * Barre d'onglets de l'espace élève (maquette 16), affichée en bas de l'écran.
+     * `pastille` : point d'alerte sur l'onglet (notifications non lues).
+     *
+     * @return list<array{titre: ?string, liens: list<array{libelle: string, icone: string, route: ?string, actif: ?string, pastille?: bool}>}>
+     */
+    public static function eleve(): array
+    {
+        return [
+            ['titre' => null, 'liens' => [
+                self::lien('Accueil', 'home', 'eleve.accueil'),
+                self::lien('Résultats', 'clipboard', 'eleve.resultats.index', 'eleve.resultats.*'),
+                self::lien('Historique', 'history'),
+                self::lien('Notifications', 'bell', 'eleve.notifications.index') + ['pastille' => DonneesDemoEleve::nonLues() > 0],
+            ]],
+        ];
+    }
+
+    /**
+     * Barre d'onglets de l'espace parent (maquette 21) : un seul groupe, affiché en bas de l'écran.
+     * Les liens « Résultats » et « Documents » ouvrent le premier enfant ; le sélecteur de la page change d'enfant.
+     *
+     * @return list<array{titre: ?string, liens: list<array{libelle: string, icone: string, route: ?string, actif: ?string}>}>
+     */
+    public static function parent(): array
+    {
+        return [
+            ['titre' => null, 'liens' => [
+                self::lien('Résultats', 'clipboard', 'parent.resultats'),
+                self::lien('Documents', 'file', 'parent.documents'),
+                self::lien('Notifications', 'bell'),
             ]],
         ];
     }

@@ -1,5 +1,6 @@
 {{-- Détail des notes d'une classe (maquette 9). Gabarit : layouts::administration. --}}
 <x-layouts::administration :title="'Notes · '.$classe['nom']">
+    <div x-data="{ valider: false }"></div>
     <x-ui.entete-page :titre="$classe['nom']" :retour="route('administration.notes.index')" retour-libelle="Notes">
         <x-slot:sous-titre>
             {{ $examen }} · {{ $classe['eleves'] }} élèves
@@ -7,9 +8,11 @@
         </x-slot:sous-titre>
         <x-slot:actions>
             <x-ui.button variante="secondaire">Signaler une anomalie</x-ui.button>
-            <x-ui.button>Valider les notes</x-ui.button>
+            <x-ui.button x-on:click="valider = true">Valider les notes</x-ui.button>
         </x-slot:actions>
     </x-ui.entete-page>
+
+    @if (session('statut')) + <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert> + @endif
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
         <table class="w-full text-sm">
@@ -49,4 +52,18 @@
         {{ count($eleves) }} élèves affichés sur {{ $classe['eleves'] }}. Abs. J. : absence justifiée · Disp. : dispensé.
         Ces statuts sont exclus de la moyenne (moyenne pondérée par les coefficients) selon les règles de l’examen.
     </p>
+
+        <template x-if="valider">
+            <x-ui.dialogue :titre="'Valider les notes de la '.$classe['nom'].' ?'" sur-annuler="valider = false">
+                {{ $classe['eleves'] }} élèves, {{ count($matieres) }} matières. Les enseignants ne pourront plus modifier ces notes et les moyennes seront calculées. Cette opération est enregistrée dans le journal d’audit.
+                <x-slot:actions>
+                    <x-ui.button variante="secondaire" x-on:click="valider = false">Annuler</x-ui.button>
+                    <form method="POST" action="{{ route('administration.notes.valider', $classe['slug']) }}">
+                        @csrf
+                        <x-ui.button type="submit">Valider</x-ui.button>
+                    </form>
+                </x-slot:actions>
+            </x-ui.dialogue>
+        </template>
+    </div>
 </x-layouts::administration>

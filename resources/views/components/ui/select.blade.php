@@ -9,7 +9,7 @@
     - `valeur`      valeur initiale si on n'utilise pas wire:model / x-model ;
     - `name`        ajoute un champ caché, pour un formulaire classique ;
     - `invalide`    bordure d'alerte (saisie à vérifier) ;
-    - `taille`      md (40 px, par défaut) ou sm (32 px).
+    md (40 px, par défaut), sm (32 px) ou lg (44 px, espaces élève et parent)
 
     Répartition des attributs : wire:model, x-model et class vont sur l'enveloppe (où vit la
     valeur) ; id, aria-*, disabled… vont sur le bouton, pour qu'un <label for> le désigne.
@@ -56,7 +56,8 @@
                 'flex w-full items-center justify-between gap-2 rounded-md border bg-surface px-3 text-left',
                 'disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-text-subtle',
                 'h-8 text-[13px]' => $taille === 'sm',
-                'h-10 text-sm' => $taille !== 'sm',
+                'h-11 text-sm' => $taille === 'lg',
+                'h-10 text-sm' => ! in_array($taille, ['sm', 'lg'], true),
                 'border-alerte' => $invalide,
                 'border-line-field hover:border-ink-500' => ! $invalide,
             ]) }}>
