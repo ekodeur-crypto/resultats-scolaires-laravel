@@ -57,9 +57,9 @@ final class Navigation
                 self::lien('Années scolaires', 'calendar', 'administration.annees.index', 'administration.annees.*'),
             ]],
             ['titre' => 'Administration', 'liens' => [
-                self::lien('Accès', 'key'),
-                self::lien('Configuration', 'settings'),
-                self::lien('Archives et audit', 'archive'),
+                self::lien('Accès', 'key', 'administration.acces.index', 'administration.acces.*'),
+                self::lien('Configuration', 'settings', 'administration.configuration.index', 'administration.configuration.*'),
+                self::lien('Archives et audit', 'archive', 'administration.archives.index'),
             ]],
         ];
     }

@@ -1,13 +1,20 @@
 <?php
 
+use App\Http\Controllers\Administration\AccesController;
 use App\Http\Controllers\Administration\AccueilController;
 use App\Http\Controllers\Administration\AnneesController;
+use App\Http\Controllers\Administration\ConfigurationController;
 use App\Http\Controllers\Administration\DeliberationsController;
 use App\Http\Controllers\Administration\ElevesController;
 use App\Http\Controllers\Administration\ExamensController;
 use App\Http\Controllers\Administration\NotesController;
 use App\Http\Controllers\Administration\StatistiquesController;
+use App\Livewire\Administration\Acces\CreerUtilisateur;
+use App\Livewire\Administration\Acces\GestionAcces;
+use App\Livewire\Administration\Acces\PermissionsProfil;
 use App\Livewire\Administration\Annees\CreerAnnee;
+use App\Livewire\Administration\Archives\GestionArchives;
+use App\Livewire\Administration\Configuration\GestionConfiguration;
 use App\Livewire\Administration\Deliberations\DeliberationClasse;
 use App\Livewire\Administration\Documents\ListeDocuments;
 use App\Livewire\Administration\Eleves\AssocierEnfants;
@@ -69,3 +76,13 @@ Route::get('/annees', [AnneesController::class, 'index'])->name('annees.index');
 Route::get('/annees/nouvelle', CreerAnnee::class)->name('annees.create');
 Route::get('/annees/promotions', [AnneesController::class, 'promotions'])->name('annees.promotions');
 Route::get('/annees/{annee}/cloture', [AnneesController::class, 'cloture'])->name('annees.cloture');
+
+Route::get('/acces', GestionAcces::class)->name('acces.index');
+Route::get('/acces/nouveau', CreerUtilisateur::class)->name('acces.create');
+Route::get('/acces/utilisateurs/{utilisateur}', [AccesController::class, 'show'])->name('acces.utilisateurs.show');
+Route::get('/acces/profils/{profil}/permissions', PermissionsProfil::class)->name('acces.profils.permissions');
+
+Route::get('/configuration', GestionConfiguration::class)->name('configuration.index');
+Route::get('/configuration/notifications/historique', [ConfigurationController::class, 'historiqueNotifications'])->name('configuration.notifications.historique');
+
+Route::get('/archives', GestionArchives::class)->name('archives.index');
