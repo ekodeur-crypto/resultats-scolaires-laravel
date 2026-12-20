@@ -60,6 +60,16 @@ final class DonneesDemoEleve
         ];
     }
 
+        /** @return list<array{titre: string, detail: string, etat: string}> */
+    public static function historique(): array
+    {
+        return [
+            ['titre' => '2026-2027 · Trimestre 1', 'detail' => '6e A · Moyenne 14,57 · Rang 5/38', 'etat' => 'En cours'],
+            ['titre' => '2025-2026', 'detail' => 'CM2 · Admis', 'etat' => 'Clôturée'],
+            ['titre' => '2024-2025', 'detail' => 'CM1 · Admis', 'etat' => 'Clôturée'],
+        ];
+    }
+
     public static function nonLues(): int
     {
         return count(array_filter(self::notifications(), fn (array $n): bool => ! $n['lue']));

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Enseignant\ClassesController;
+use App\Livewire\Enseignant\Appreciations\SaisirAppreciations;
 use App\Livewire\Enseignant\Notes\SaisirNotes;
 use Illuminate\Support\Facades\Route;
 
@@ -17,3 +18,5 @@ Route::get('/', ClassesController::class)->name('classes.index');
 
 Route::get('/saisie', fn () => redirect()->route('enseignant.saisie.show', '5e-b'))->name('saisie.index');
 Route::get('/saisie/{classe}', SaisirNotes::class)->name('saisie.show');
+
+Route::get('/appreciations', SaisirAppreciations::class)->name('appreciations.index');

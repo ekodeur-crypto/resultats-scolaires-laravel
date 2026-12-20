@@ -22,6 +22,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', ChoixEspaceController::class)->name('espaces');
 
+// MAQUETTES (lot 0) : remplacées par la vraie authentification au lot 1.
+Route::view('/connexion', 'auth.connexion')->name('connexion');
+Route::view('/connexion/erreur', 'auth.connexion', ['erreur' => true])->name('connexion.erreur');
+Route::view('/connexion/compte-desactive', 'auth.compte-desactive')->name('connexion.compte-desactive');
+Route::get('/acces-refuse', fn () => abort(403))->name('acces-refuse');
+
 Route::prefix('administration')->name('administration.')->group(base_path('routes/espaces/administration.php'));
 Route::prefix('enseignant')->name('enseignant.')->group(base_path('routes/espaces/enseignant.php'));
 Route::prefix('eleve')->name('eleve.')->group(base_path('routes/espaces/eleve.php'));

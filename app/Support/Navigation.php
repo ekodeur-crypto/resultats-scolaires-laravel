@@ -75,7 +75,7 @@ final class Navigation
             ['titre' => null, 'liens' => [
                 self::lien('Mes classes', 'layout', 'enseignant.classes.index'),
                 self::lien('Saisie des notes', 'clipboard', 'enseignant.saisie.index', 'enseignant.saisie.*'),
-                self::lien('Appréciations', 'pencil'),
+                self::lien('Appréciations', 'pencil', 'enseignant.appreciations.index'),
             ]],
         ];
     }
@@ -92,7 +92,7 @@ final class Navigation
             ['titre' => null, 'liens' => [
                 self::lien('Accueil', 'home', 'eleve.accueil'),
                 self::lien('Résultats', 'clipboard', 'eleve.resultats.index', 'eleve.resultats.*'),
-                self::lien('Historique', 'history'),
+                self::lien('Historique', 'history', 'eleve.historique'),
                 self::lien('Notifications', 'bell', 'eleve.notifications.index') + ['pastille' => DonneesDemoEleve::nonLues() > 0],
             ]],
         ];
@@ -110,7 +110,29 @@ final class Navigation
             ['titre' => null, 'liens' => [
                 self::lien('Résultats', 'clipboard', 'parent.resultats'),
                 self::lien('Documents', 'file', 'parent.documents'),
-                self::lien('Notifications', 'bell'),
+                self::lien('Notifications', 'bell', 'parent.notifications'),
+            ]],
+        ];
+    }
+
+        /**
+     * Menu réduit de l'administrateur délégué (maquette « Administrateur délégué · Accueil »).
+     * MAQUETTE : au lot 1, ce sera le menu Administration filtré par les permissions de l'utilisateur.
+     *
+     * @return list<array{titre: ?string, liens: list<array{libelle: string, icone: string, route: ?string, actif: ?string}>}>
+     */
+    public static function delegue(): array
+    {
+        return [
+            ['titre' => null, 'liens' => [
+                self::lien('Accueil', 'home', 'administration.delegue.accueil'),
+            ]],
+            ['titre' => 'Résultats', 'liens' => [
+                self::lien('Notes', 'clipboard', 'administration.notes.index', 'administration.notes.*'),
+                self::lien('Documents', 'file', 'administration.documents.index'),
+            ]],
+            ['titre' => 'Établissement', 'liens' => [
+                self::lien('Élèves', 'user', 'administration.eleves.index', 'administration.eleves.*'),
             ]],
         ];
     }

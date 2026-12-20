@@ -4,10 +4,12 @@ use App\Http\Controllers\Administration\AccesController;
 use App\Http\Controllers\Administration\AccueilController;
 use App\Http\Controllers\Administration\AnneesController;
 use App\Http\Controllers\Administration\ConfigurationController;
+use App\Http\Controllers\Administration\DelegueController;
 use App\Http\Controllers\Administration\DeliberationsController;
 use App\Http\Controllers\Administration\ElevesController;
 use App\Http\Controllers\Administration\ExamensController;
 use App\Http\Controllers\Administration\NotesController;
+use App\Http\Controllers\Administration\RattrapagesController;
 use App\Http\Controllers\Administration\StatistiquesController;
 use App\Livewire\Administration\Acces\CreerUtilisateur;
 use App\Livewire\Administration\Acces\GestionAcces;
@@ -43,6 +45,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', AccueilController::class)->name('accueil');
+Route::get('/delegue', DelegueController::class)->name('delegue.accueil');
 Route::get('/statistiques', StatistiquesController::class)->name('statistiques');
 
 Route::get('/examens', ListeExamens::class)->name('examens.index');
@@ -51,6 +54,7 @@ Route::get('/examens/{examen}', [ExamensController::class, 'show'])->name('exame
 
 Route::get('/notes', [NotesController::class, 'index'])->name('notes.index');
 Route::get('/notes/correction', CorrigerNote::class)->name('notes.correction');
+Route::get('/notes/rattrapages', [RattrapagesController::class, 'index'])->name('notes.rattrapages');
 Route::get('/notes/{classe}', [NotesController::class, 'show'])->name('notes.show');
 Route::post('/notes/{classe}/valider', [NotesController::class, 'valider'])->name('notes.valider');
 
@@ -85,4 +89,7 @@ Route::get('/acces/profils/{profil}/permissions', PermissionsProfil::class)->nam
 Route::get('/configuration', GestionConfiguration::class)->name('configuration.index');
 Route::get('/configuration/notifications/historique', [ConfigurationController::class, 'historiqueNotifications'])->name('configuration.notifications.historique');
 
-Route::get('/archives', GestionArchives::class)->name('archives.index');
+Route::get('/archives', GestionArchives::class)->name('archives.index');         
+
+
+ 

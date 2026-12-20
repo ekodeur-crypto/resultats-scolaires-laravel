@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Eleve\AccueilController;
+use App\Http\Controllers\Eleve\HistoriqueController;
 use App\Http\Controllers\Eleve\NotificationsController;
 use App\Http\Controllers\Eleve\ResultatsController;
 use Illuminate\Support\Facades\Route;
@@ -19,5 +20,7 @@ Route::get('/', AccueilController::class)->name('accueil');
 
 Route::get('/resultats', [ResultatsController::class, 'index'])->name('resultats.index');
 Route::get('/resultats/bulletin', [ResultatsController::class, 'bulletin'])->name('resultats.bulletin');
+
+Route::get('/historique', HistoriqueController::class)->name('historique');
 
 Route::get('/notifications', NotificationsController::class)->name('notifications.index');

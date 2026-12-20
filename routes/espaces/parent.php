@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Parent\DocumentsController;
 use App\Http\Controllers\Parent\EnfantsController;
+use App\Http\Controllers\Parent\NotificationsController;
 use App\Http\Controllers\Parent\ResultatsController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,3 +20,4 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', EnfantsController::class)->name('enfants');
 Route::get('/resultats/{enfant?}', [ResultatsController::class, 'show'])->name('resultats');
 Route::get('/documents/{enfant?}', [DocumentsController::class, 'show'])->name('documents');
+Route::get('/notifications', NotificationsController::class)->name('notifications');

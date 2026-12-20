@@ -14,7 +14,7 @@ final class DonneesDemoParent
     {
         return [
             'annee' => '2026-2027',
-            'utilisateur' => ['nom' => 'Parent Agbeko', 'initiales' => 'PA', 'role' => 'Parent'],
+            'utilisateur' => ['nom' => 'Agbeko Mensah', 'initiales' => 'AM', 'role' => 'Parent'],
         ];
     }
 
@@ -46,4 +46,15 @@ final class DonneesDemoParent
             ['titre' => 'Relevé de notes · Trimestre 1', 'detail' => 'PDF · Version 1 · 12 déc. 2026'],
         ];
     }
+
+        /** @return list<array{titre: string, texte: string, date: string, lue: bool}> */
+    public static function notifications(): array
+    {
+        return [
+            ['titre' => 'Résultats de Kofi publiés', 'texte' => 'Trimestre 1 · 6e A', 'date' => '12 déc.', 'lue' => false],
+            ['titre' => 'Bulletin de Kofi disponible', 'texte' => 'Trimestre 1', 'date' => '12 déc.', 'lue' => true],
+            ['titre' => 'Résultats d’Ama', 'texte' => 'Pas encore publiés', 'date' => '10 déc.', 'lue' => true],
+        ];
+    }
+
 }
