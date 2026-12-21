@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ChoixEspaceController;
+use App\Http\Controllers\ConnexionController;
+use App\Http\Controllers\MotDePasseOublieController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 | est redirigé après la connexion). Chaque espace a ensuite son fichier de routes, son
 | préfixe d'URL et son préfixe de nom (voir docs/architecture.md) :
 |
+|   /connexion        connexion, mot-de-passe.*  (maquettes : pas encore d'authentification, lot 1)
 |   /administration  administration.*  routes/espaces/administration.php  gabarit layouts::administration
 |   /enseignant      enseignant.*      routes/espaces/enseignant.php      gabarit layouts::enseignant
 |   /eleve           eleve.*           routes/espaces/eleve.php           (lot 9)
@@ -22,8 +25,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', ChoixEspaceController::class)->name('espaces');
 
+Route::get('/connexion', [ConnexionController::class, 'create'])->name('connexion');
+Route::post('/connexion', [ConnexionController::class, 'store'])->name('connexion.store');
+
+Route::get('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'create'])->name('mot-de-passe.oublie');
+Route::post('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'store'])->name('mot-de-passe.envoyer');
+Route::get('/mot-de-passe-oublie/envoye', [MotDePasseOublieController::class, 'envoye'])->name('mot-de-passe.envoye');
+
 // MAQUETTES (lot 0) : remplacées par la vraie authentification au lot 1.
-Route::view('/connexion', 'auth.connexion')->name('connexion');
 Route::view('/connexion/erreur', 'auth.connexion', ['erreur' => true])->name('connexion.erreur');
 Route::view('/connexion/compte-desactive', 'auth.compte-desactive')->name('connexion.compte-desactive');
 Route::get('/acces-refuse', fn () => abort(403))->name('acces-refuse');

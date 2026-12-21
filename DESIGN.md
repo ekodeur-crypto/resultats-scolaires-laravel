@@ -150,7 +150,8 @@ layouts/app              document HTML commun (head, Vite, Livewire/Alpine, lien
 ├── layouts/espace       coquille : barre latérale 240 px + barre haute 56 px + <main> p-8
 │   ├── layouts/administration   menu : Navigation::administration()
 │   └── layouts/enseignant       menu : Navigation::enseignant()
-└── layouts/acces        pleine page sans menu (choix de l'espace ; connexion au lot 1)
+├── layouts/acces        pleine page sans menu (choix de l'espace)
+└── layouts/connexion    logo centré + carte blanche (connexion, mot de passe oublié, lien envoyé)
 layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe et le tiroir mobile)
 ```
 
@@ -161,7 +162,8 @@ layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe 
 
 | Gabarit | Espace | Structure (d'après les maquettes) |
 |---|---|---|
-| `layouts.acces` | Choix de l'espace, connexion, mot de passe oublié | Logo en haut à gauche, contenu centré (520 px) |
+| `layouts.acces` | Choix de l'espace | Logo en haut à gauche, contenu centré (520 px) |
+| `layouts.connexion` | Connexion, mot de passe oublié, lien envoyé | Logo centré au-dessus d'une carte blanche (440 px) ; sur téléphone la carte prend toute la largeur |
 | `layouts.administration` | Proviseur, administrateurs délégués | Barre latérale **blanche** (logo, menu groupé Résultats / Établissement / Administration, utilisateur et « Changer d'espace »), barre haute (année en cours) |
 | `layouts.enseignant` | Enseignant | Même coquille, menu réduit à ses classes ; saisie aussi sur mobile |
 | `layouts.famille` | Élève, parent | À créer (lot 9) : mobile d'abord, sélecteur d'enfant pour le parent |

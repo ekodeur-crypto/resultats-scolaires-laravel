@@ -90,7 +90,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 - [x] Laravel Boost (MCP et consignes pour les agents)
 - [x] Gabarits d'interface : `layouts/app` → `espace` → administration / enseignant, `acces` ; menus centralisés (`App\Support\Navigation`) ; choix de l'espace sur `/` (DESIGN.md § 6)
 - [x] Contrôles de formulaire maison : sélecteur, date-heure, case, radio (`docs/decisions/0007`)
-- [/] Maquettes codées (données de démo) : accueil, notes, détail d'une classe, publication (administration) ; mes classes, saisie (enseignant) ; choix de l'espace
+- [/] Maquettes codées (données de démo) : accueil, notes, détail d'une classe, publication (administration) ; mes classes, saisie (enseignant) ; choix de l'espace ; connexion, mot de passe oublié, lien envoyé (sans authentification réelle : lot 1)
 
 ---
 
