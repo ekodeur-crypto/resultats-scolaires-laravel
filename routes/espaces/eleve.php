@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Route;
 | Routes de l'espace élève (chargées par routes/web.php, préfixe /eleve).
 | routes/web.php exige déjà un compte connecté, actif, et le rôle de l'espace.
 |
-| MAQUETTES : les pages affichent encore des données de démonstration, sans Policy.
-| Chaque route doit recevoir la sienne avant toute donnée réelle (SEC-002).
+| MAQUETTES : les pages affichent encore des données de démonstration.
+| Une nouvelle route s'ajoute aussi à PermissionsPages, sinon elle est refusée (SEC-001, SEC-002).
 | Aucune route ne porte d'identifiant d'élève : l'élève ne voit que ses propres résultats publiés (SEC-003).
 */
 

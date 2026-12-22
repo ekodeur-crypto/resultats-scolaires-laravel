@@ -17,4 +17,24 @@ enum StatutCompte: string
             self::Suspendu => 'Suspendu',
         };
     }
+
+    /** Variante de <x-ui.badge> (DESIGN.md § 2.4). */
+    public function etat(): string
+    {
+        return match ($this) {
+            self::Actif => 'succes',
+            self::Desactive => 'neutre',
+            self::Suspendu => 'alerte',
+        };
+    }
+
+    /** Icône de <x-ui.icon> : le statut ne repose jamais sur la couleur seule. */
+    public function icone(): string
+    {
+        return match ($this) {
+            self::Actif => 'check-circle',
+            self::Desactive => 'lock',
+            self::Suspendu => 'alert',
+        };
+    }
 }

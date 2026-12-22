@@ -3,12 +3,21 @@
 namespace Tests\Feature\Livewire\Administration\Eleves;
 
 use App\Livewire\Administration\Eleves\AssocierEnfants;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Association parent-élève (F-PAR-002, SEC-003). */
 class AssocierEnfantsTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('proviseur');
+    }
+
     public function test_search_lists_every_matching_student_not_yet_associated(): void
     {
         Livewire::test(AssocierEnfants::class, ['parent' => 'dogbe-kossi'])

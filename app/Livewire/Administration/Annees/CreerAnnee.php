@@ -28,6 +28,8 @@ class CreerAnnee extends Component
 
     public function creer(): void
     {
+        $this->authorize('annees.creer');
+
         $this->validate([
             'nom' => ['required', 'regex:/^\d{4}-\d{4}$/'],
             'debut' => ['required', 'date'],

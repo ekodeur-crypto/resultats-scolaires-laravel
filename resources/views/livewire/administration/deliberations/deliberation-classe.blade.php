@@ -3,7 +3,9 @@
     <x-ui.entete-page :titre="$deliberation['nom'].' · Délibération'" :sous-titre="'Année '.$annee.' · '.$deliberation['eleves'].' élèves'"
                       :retour="route('administration.deliberations.index')" retour-libelle="Délibérations">
         <x-slot:actions>
-            <x-ui.button wire:click="validerLesDecisions">Valider les décisions</x-ui.button>
+            @can('deliberations.valider')
+                <x-ui.button wire:click="validerLesDecisions">Valider les décisions</x-ui.button>
+            @endcan
         </x-slot:actions>
     </x-ui.entete-page>
 

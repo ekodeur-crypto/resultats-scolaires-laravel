@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Administration\AccesController;
 use App\Http\Controllers\Administration\AccueilController;
 use App\Http\Controllers\Administration\AnneesController;
 use App\Http\Controllers\Administration\ConfigurationController;
@@ -12,7 +11,9 @@ use App\Http\Controllers\Administration\NotesController;
 use App\Http\Controllers\Administration\RattrapagesController;
 use App\Http\Controllers\Administration\StatistiquesController;
 use App\Livewire\Administration\Acces\CreerUtilisateur;
+use App\Livewire\Administration\Acces\FicheUtilisateur;
 use App\Livewire\Administration\Acces\GestionAcces;
+use App\Livewire\Administration\Acces\ModifierUtilisateur;
 use App\Livewire\Administration\Acces\PermissionsProfil;
 use App\Livewire\Administration\Annees\CreerAnnee;
 use App\Livewire\Administration\Archives\GestionArchives;
@@ -37,8 +38,8 @@ use Illuminate\Support\Facades\Route;
 | Routes de l'espace administration (chargées par routes/web.php, préfixe /administration).
 | routes/web.php exige déjà un compte connecté, actif, et le rôle de l'espace.
 |
-| MAQUETTES : les pages affichent encore des données de démonstration, sans Policy.
-| Chaque route doit recevoir la sienne avant toute donnée réelle (SEC-002).
+| MAQUETTES : les pages affichent encore des données de démonstration.
+| Une nouvelle route s'ajoute aussi à PermissionsPages, sinon elle est refusée (SEC-001, SEC-002).
 |
 | Ordre : une route fixe (/examens/nouveau) se déclare AVANT la route à paramètre (/examens/{examen}).
 */
@@ -82,7 +83,8 @@ Route::get('/annees/{annee}/cloture', [AnneesController::class, 'cloture'])->nam
 
 Route::get('/acces', GestionAcces::class)->name('acces.index');
 Route::get('/acces/nouveau', CreerUtilisateur::class)->name('acces.create');
-Route::get('/acces/utilisateurs/{utilisateur}', [AccesController::class, 'show'])->name('acces.utilisateurs.show');
+Route::get('/acces/utilisateurs/{utilisateur}', FicheUtilisateur::class)->whereNumber('utilisateur')->name('acces.utilisateurs.show');
+Route::get('/acces/utilisateurs/{utilisateur}/modifier', ModifierUtilisateur::class)->whereNumber('utilisateur')->name('acces.utilisateurs.edit');
 Route::get('/acces/profils/{profil}/permissions', PermissionsProfil::class)->name('acces.profils.permissions');
 
 Route::get('/configuration', GestionConfiguration::class)->name('configuration.index');

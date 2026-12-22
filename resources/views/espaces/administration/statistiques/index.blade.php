@@ -2,7 +2,9 @@
 <x-layouts::administration title="Statistiques">
     <x-ui.entete-page titre="Statistiques" :sous-titre="$statistiques['sous_titre']">
         <x-slot:actions>
-            <x-ui.button variante="secondaire" bientot><x-ui.icon nom="download" />Exporter le rapport</x-ui.button>
+            @can('statistiques.exporter')
+                <x-ui.button variante="secondaire" bientot><x-ui.icon nom="download" />Exporter le rapport</x-ui.button>
+            @endcan
         </x-slot:actions>
     </x-ui.entete-page>
 

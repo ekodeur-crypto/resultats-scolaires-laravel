@@ -11,17 +11,6 @@ namespace App\Support;
  */
 final class DonneesDemoDelegue
 {
-    /** @return array{annee: string, prenom: string, fonction: string, utilisateur: array{nom: string, initiales: string, role: string}} */
-    public static function contexte(): array
-    {
-        return [
-            'annee' => '2026-2027',
-            'prenom' => 'Esso',
-            'fonction' => 'Censeur',
-            'utilisateur' => ['nom' => 'Esso T.', 'initiales' => 'ET', 'role' => 'Administrateur délégué'],
-        ];
-    }
-
     /** @return list<array{libelle: string, valeur: int}> */
     public static function chiffres(): array
     {
@@ -30,11 +19,5 @@ final class DonneesDemoDelegue
             ['libelle' => 'Dossiers incomplets', 'valeur' => 3],
             ['libelle' => 'Bulletins à générer', 'valeur' => 4],
         ];
-    }
-
-    /** @return list<string> */
-    public static function permissions(): array
-    {
-        return ['Consulter les notes', 'Gérer les élèves', 'Générer les documents'];
     }
 }

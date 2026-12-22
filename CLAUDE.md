@@ -54,7 +54,7 @@ php artisan route:list  # routes par espace
 - Gabarits : `layouts/app` → `layouts/espace` → `administration` / `enseignant` ; `layouts/acces` sans menu
   (schéma dans `DESIGN.md` § 6). Une page commence par `x-ui.entete-page`.
 - Point d'entrée `/` = choix de l'espace. Menus et espaces : `app/Support/Navigation.php` (une nouvelle page =
-  sa route + son lien là).
+  sa route + sa ligne dans `Autorisation/PermissionsPages` + son lien là).
 - Pas de `<select>`, `date` ni `datetime-local` natifs : `x-ui.select`, `x-ui.date`, `x-ui.date-heure`, `x-ui.checkbox`,
   `x-ui.radio` (`docs/decisions/0007`). Un champ passe par `x-ui.field`, un tableau par `x-ui.table`.
 - Livewire 4 : `wire:model.live.blur` pour prévenir le serveur au départ du champ (`.blur` seul n'envoie rien).
@@ -63,8 +63,9 @@ php artisan route:list  # routes par espace
 ## Permissions
 
 Spatie (`HasRoles` sur `User`) pour les rôles et permissions `module.action`, et notre couche
-`app/Support/Autorisation` pour les périmètres et délégations. Toujours passer par
-`Autorisation::peut()` depuis une Policy (voir `docs/decisions/0004`).
+`app/Support/Autorisation` pour les périmètres et délégations. Tout passe par
+`Autorisation::peut()` : `$this->authorize('module.action')` dans chaque action, une ligne par page dans
+`PermissionsPages`, `@can` et `@page` dans les vues (voir `docs/decisions/0004` et `0009`).
 
 ## Laravel Boost
 

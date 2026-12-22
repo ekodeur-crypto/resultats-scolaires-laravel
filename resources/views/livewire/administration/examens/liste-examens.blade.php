@@ -2,7 +2,9 @@
 <div>
     <x-ui.entete-page titre="Examens" :sous-titre="'Année '.$annee">
         <x-slot:actions>
-            <x-ui.button :href="route('administration.examens.create')"><x-ui.icon nom="plus" />Nouvel examen</x-ui.button>
+            @page('administration.examens.create')
+                <x-ui.button :href="route('administration.examens.create')"><x-ui.icon nom="plus" />Nouvel examen</x-ui.button>
+            @endpage
         </x-slot:actions>
     </x-ui.entete-page>
 

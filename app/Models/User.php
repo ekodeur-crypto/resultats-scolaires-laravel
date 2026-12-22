@@ -79,6 +79,12 @@ class User extends Authenticatable
         return $this->hasMany(Delegation::class, 'delegant_id');
     }
 
+    /** Compte de l'administration : proviseur, administrateur délégué ou profil administratif. */
+    public function estAdministratif(): bool
+    {
+        return $this->roles->pluck('name')->diff(['enseignant', 'eleve', 'parent'])->isNotEmpty();
+    }
+
     public function estActif(): bool
     {
         return $this->statut === StatutCompte::Actif;

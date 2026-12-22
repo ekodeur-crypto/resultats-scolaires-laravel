@@ -1,6 +1,6 @@
-{{-- Accueil de l'administrateur délégué (maquette « Administrateur délégué · Accueil »). Gabarit : layouts::delegue. --}}
-<x-layouts::delegue title="Accueil">
-    <x-ui.entete-page :titre="'Bonjour '.$contexte['prenom']" :sous-titre="$contexte['fonction'].' · droits délégués par le proviseur'" />
+{{-- Accueil de l'administrateur délégué (maquette « Administrateur délégué · Accueil »). Gabarit : layouts::administration, menu filtré par les droits. --}}
+<x-layouts::administration title="Accueil">
+    <x-ui.entete-page :titre="'Bonjour '.$prenom" :sous-titre="$fonction" />
 
     <div class="mt-6 grid gap-4 sm:grid-cols-3">
         @foreach ($chiffres as $chiffre)
@@ -16,9 +16,11 @@
             @endforeach
         </ul>
 
+        @if (auth()->user()->cannot('publications.publier') && auth()->user()->cannot('deliberations.valider'))
         <x-ui.alert etat="info" class="mt-4 flex items-center gap-2">
             <x-ui.icon nom="clock" />
             Vous ne pouvez pas publier les résultats ni valider les délibérations. Ces actions restent au proviseur.
         </x-ui.alert>
+        @endif
     </x-ui.card>
-</x-layouts::delegue>
+</x-layouts::administration>

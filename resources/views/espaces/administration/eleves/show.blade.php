@@ -4,8 +4,12 @@
 <x-layouts::administration :title="$eleve['nom']">
     <x-ui.entete-page :titre="$eleve['nom']" :sous-titre="'Matricule '.$eleve['matricule'].' · '.$eleve['classe']" :retour="route('administration.eleves.index')" retour-libelle="Élèves">
         <x-slot:actions>
-            <x-ui.button variante="secondaire" :href="route('administration.eleves.classe', $eleve['slug'])">Changer de classe</x-ui.button>
-            <x-ui.button variante="secondaire" bientot>Modifier</x-ui.button>
+            @page('administration.eleves.classe')
+                <x-ui.button variante="secondaire" :href="route('administration.eleves.classe', $eleve['slug'])">Changer de classe</x-ui.button>
+            @endpage
+            @can('eleves.modifier')
+                <x-ui.button variante="secondaire" bientot>Modifier</x-ui.button>
+            @endcan
         </x-slot:actions>
     </x-ui.entete-page>
 

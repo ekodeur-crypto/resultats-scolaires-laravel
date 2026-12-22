@@ -11,7 +11,7 @@
 
 <x-layouts::famille
     :title="$title"
-    :menu="\App\Support\Navigation::parent()"
+    :menu="\App\Support\Navigation::pour(auth()->user(), \App\Support\Navigation::parent())"
     :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'parent')"
 >
     {{ $slot }}

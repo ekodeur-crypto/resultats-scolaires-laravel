@@ -3,7 +3,9 @@
     @if ($onglet === 'enseignants')
         <x-ui.entete-page titre="Enseignants" sous-titre="18 enseignants">
             <x-slot:actions>
-                <x-ui.button bientot><x-ui.icon nom="plus" />Nouvel enseignant</x-ui.button>
+                @can('enseignants.creer')
+                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouvel enseignant</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'affectations')

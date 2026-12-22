@@ -3,6 +3,7 @@
 namespace App\Livewire\Administration\Archives;
 
 use App\Enums\EtatSauvegarde;
+use App\Livewire\Concerns\OngletsProteges;
 use App\Support\DonneesDemoArchives;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -26,6 +27,8 @@ use Livewire\Component;
 #[Title('Archives et audit')]
 class GestionArchives extends Component
 {
+    use OngletsProteges;
+
     #[Url(as: 'onglet')]
     public string $onglet = 'archives';
 
@@ -40,21 +43,20 @@ class GestionArchives extends Component
 
     public string $motDePasse = '';
 
-    public function mount(): void
+    /** @return array<string, array{string, string}> */
+    private function ongletsPossibles(): array
     {
-        if (! array_key_exists($this->onglet, $this->onglets())) {
-            $this->onglet = 'archives';
-        }
-    }
-
-    /** @return array<string, string> */
-    private function onglets(): array
-    {
-        return ['archives' => 'Archives', 'journal' => 'Journal d’audit', 'sauvegardes' => 'Sauvegardes'];
+        return [
+            'archives' => ['Archives', 'archives.consulter'],
+            'journal' => ['Journal d’audit', 'audit.consulter'],
+            'sauvegardes' => ['Sauvegardes', 'sauvegardes.consulter'],
+        ];
     }
 
     public function ouvrirRestauration(string $id): void
     {
+        $this->authorize('sauvegardes.restaurer');
+
         $sauvegarde = DonneesDemoArchives::sauvegardes()[$id] ?? null;
 
         if ($sauvegarde !== null && $sauvegarde['etat'] === EtatSauvegarde::Reussie) {
@@ -73,6 +75,8 @@ class GestionArchives extends Component
 
     public function restaurer(): void
     {
+        $this->authorize('sauvegardes.restaurer');
+
         $this->validate(
             ['motDePasse' => ['required']],
             ['motDePasse.required' => 'Saisissez votre mot de passe pour confirmer votre identité.'],
@@ -86,12 +90,16 @@ class GestionArchives extends Component
 
     public function creerSauvegarde(): void
     {
+        $this->authorize('sauvegardes.declencher');
+
         // TODO lot 10 : Action CreerSauvegarde (file d'attente, audit).
         session()->flash('statut', 'Sauvegarde demandée (maquette : rien n’est créé).');
     }
 
     public function render(): View
     {
+        $this->cadrerOnglet();
+
         $journal = array_values(array_filter(
             DonneesDemoArchives::journal(),
             fn (array $l): bool => ($this->recherche === '' || mb_stripos($l['action'], $this->recherche) !== false || mb_stripos($l['objet'], $this->recherche) !== false || mb_stripos($l['utilisateur'], $this->recherche) !== false)

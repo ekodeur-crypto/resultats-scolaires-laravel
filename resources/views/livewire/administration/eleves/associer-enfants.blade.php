@@ -22,7 +22,9 @@
                                 <td class="px-3 py-3">{{ $ligne['classe'] }}</td>
                                 <td class="px-3 py-3">{{ $ligne['lien'] }}</td>
                                 <td class="px-4 py-3 text-right">
-                                    <x-ui.button variante="discret" taille="sm" wire:click="retirer('{{ $ligne['eleve'] }}')">Retirer<span class="sr-only"> {{ $ligne['nom'] }}</span></x-ui.button>
+                                    @can('parents.dissocier')
+                                        <x-ui.button variante="discret" taille="sm" wire:click="retirer('{{ $ligne['eleve'] }}')">Retirer<span class="sr-only"> {{ $ligne['nom'] }}</span></x-ui.button>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach

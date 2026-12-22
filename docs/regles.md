@@ -62,7 +62,7 @@ Elles s'appliquent à toute personne et à tout agent (Claude ou autre) qui modi
 
 ## 9. Git
 
-- Une branche par lot ou par fonctionnalité : `lot-1/permissions`, `fix/...`. Jamais de travail direct sur `main`.
+- Une seule branche de travail à la fois, avec une seule PR vers `main` : pas de nouvelle branche à chaque étape. Jamais de travail direct sur `main`.
 - Messages de commit en français, à l'impératif, avec les références : `Ajoute la validation des notes (F-NOT-007, RB-NOT-010)`.
 - Pas de secret dans le dépôt (`.env` n'est jamais commité).
 

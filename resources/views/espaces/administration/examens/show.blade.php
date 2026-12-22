@@ -6,8 +6,12 @@
             <x-ui.badge :etat="$examen['etat']->etat()" :icone="$examen['etat']->icone()">{{ $examen['etat']->libelle() }}</x-ui.badge>
         </x-slot:sous-titre>
         <x-slot:actions>
-            <x-ui.button variante="secondaire" bientot>Participants</x-ui.button>
-            <x-ui.button variante="secondaire" bientot>Modifier</x-ui.button>
+            @can('examens.definir_participants')
+                <x-ui.button variante="secondaire" bientot>Participants</x-ui.button>
+            @endcan
+            @can('examens.modifier')
+                <x-ui.button variante="secondaire" bientot>Modifier</x-ui.button>
+            @endcan
         </x-slot:actions>
     </x-ui.entete-page>
 

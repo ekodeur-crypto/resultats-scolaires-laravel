@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\User;
+use App\Support\Autorisation\PermissionsPages;
+
 /**
  * Source unique des points d'entrée de l'interface : les espaces (page « Choisir votre espace »)
  * et le menu de la barre latérale de chaque espace. Les gabarits lisent ces tableaux ; aucune
@@ -10,9 +13,8 @@ namespace App\Support;
  * Un lien sans `route` correspond à un écran du canevas pas encore construit : il s'affiche,
  * mais désactivé (voir layouts/parts/lien-menu). Dès qu'un écran existe, on renseigne sa route.
  *
- * MAQUETTE (lot 0) : tous les espaces et tous les liens sont visibles. Au lot 1, chaque lien
- * sera filtré par les permissions de l'utilisateur (Autorisation::peut()). Masquer un lien
- * ne protège rien : la Policy de la route reste obligatoire (SEC-002).
+ * Chaque menu ne garde que les pages que le compte connecté peut ouvrir (PermissionsPages). Masquer
+ * un lien ne protège rien : la route refait le même contrôle (SEC-002).
  */
 final class Navigation
 {
@@ -40,7 +42,7 @@ final class Navigation
     {
         return [
             ['titre' => null, 'liens' => [
-                self::lien('Accueil', 'home', 'administration.accueil'),
+                self::lien('Accueil', 'home', 'administration.accueil', 'administration*accueil'),
                 self::lien('Statistiques', 'chart', 'administration.statistiques'),
             ]],
             ['titre' => 'Résultats', 'liens' => [
@@ -116,25 +118,22 @@ final class Navigation
     }
 
     /**
-     * Menu réduit de l'administrateur délégué (maquette « Administrateur délégué · Accueil »).
-     * MAQUETTE : au lot 1, ce sera le menu Administration filtré par les permissions de l'utilisateur.
+     * Retire les pages interdites à ce compte, puis les groupes vides.
      *
-     * @return list<array{titre: ?string, liens: list<array{libelle: string, icone: string, route: ?string, actif: ?string}>}>
+     * @param  list<array{titre: ?string, liens: list<array<string, mixed>>}>  $menu
+     * @return list<array{titre: ?string, liens: list<array<string, mixed>>}>
      */
-    public static function delegue(): array
+    public static function pour(User $compte, array $menu): array
     {
-        return [
-            ['titre' => null, 'liens' => [
-                self::lien('Accueil', 'home', 'administration.delegue.accueil'),
-            ]],
-            ['titre' => 'Résultats', 'liens' => [
-                self::lien('Notes', 'clipboard', 'administration.notes.index', 'administration.notes.*'),
-                self::lien('Documents', 'file', 'administration.documents.index'),
-            ]],
-            ['titre' => 'Établissement', 'liens' => [
-                self::lien('Élèves', 'user', 'administration.eleves.index', 'administration.eleves.*'),
-            ]],
-        ];
+        $permis = array_map(fn (array $groupe): array => [
+            'titre' => $groupe['titre'],
+            'liens' => array_values(array_filter(
+                $groupe['liens'],
+                fn (array $lien): bool => $lien['route'] === null || PermissionsPages::autorise($compte, $lien['route']),
+            )),
+        ], $menu);
+
+        return array_values(array_filter($permis, fn (array $groupe): bool => $groupe['liens'] !== []));
     }
 
     /**

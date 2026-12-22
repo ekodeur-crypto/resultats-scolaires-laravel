@@ -9,12 +9,27 @@ namespace App\Support\Autorisation;
  *
  * Les cinq lettres suivent l'ordre de PROFILS. Seuls A et P sont donnés d'office :
  * A autorisé dans son périmètre, P limité à ses propres données, C seulement par octroi explicite
- * (refus par défaut, SEC-001), N non autorisé.
+ * (refus par défaut, SEC-001), N non autorisé. Exception : CONSULTATIONS_ENSEIGNANT (décision 0009).
  */
 final class MatricePermissions
 {
     /** Rôles de référence (MP-001 § 1.2). */
     public const PROFILS = ['proviseur', 'administrateur_delegue', 'enseignant', 'eleve', 'parent'];
+
+    /** Lignes « C » données d'office aux enseignants, dans la limite de leurs affectations (décision 0009). */
+    public const CONSULTATIONS_ENSEIGNANT = [
+        'eleves.consulter',
+        'eleves.consulter_historique',
+        'inscriptions.consulter',
+        'examens.consulter',
+        'examens.consulter_resultats',
+        'resultats.consulter',
+        'resultats.consulter_classements',
+        'documents.consulter_bulletins',
+        'publications.consulter',
+        'statistiques.consulter_classe',
+        'statistiques.consulter_matiere',
+    ];
 
     private const MATRICE = [
         // Administration générale (MP-001 § 3.1)
@@ -199,6 +214,11 @@ final class MatricePermissions
         return array_map(fn (array $ligne): string => $ligne[0], self::MATRICE);
     }
 
+    public static function existe(string $permission): bool
+    {
+        return isset(self::MATRICE[$permission]);
+    }
+
     /** Lettre de la matrice (A, C, P ou N) pour un profil de référence. */
     public static function niveau(string $permission, string $profil): string
     {
@@ -210,7 +230,8 @@ final class MatricePermissions
     {
         return array_values(array_filter(
             array_keys(self::MATRICE),
-            fn (string $permission): bool => in_array(self::niveau($permission, $profil), ['A', 'P'], true),
+            fn (string $permission): bool => in_array(self::niveau($permission, $profil), ['A', 'P'], true)
+                || ($profil === 'enseignant' && in_array($permission, self::CONSULTATIONS_ENSEIGNANT, true)),
         ));
     }
 }

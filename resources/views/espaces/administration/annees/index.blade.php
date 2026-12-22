@@ -2,8 +2,12 @@
 <x-layouts::administration title="Années scolaires">
     <x-ui.entete-page titre="Années scolaires">
         <x-slot:actions>
-            <x-ui.button variante="secondaire" :href="route('administration.annees.cloture', '2026-2027')">Clôturer l’année</x-ui.button>
-            <x-ui.button :href="route('administration.annees.create')"><x-ui.icon nom="plus" />Nouvelle année</x-ui.button>
+            @page('administration.annees.cloture')
+                <x-ui.button variante="secondaire" :href="route('administration.annees.cloture', '2026-2027')">Clôturer l’année</x-ui.button>
+            @endpage
+            @page('administration.annees.create')
+                <x-ui.button :href="route('administration.annees.create')"><x-ui.icon nom="plus" />Nouvelle année</x-ui.button>
+            @endpage
         </x-slot:actions>
     </x-ui.entete-page>
 

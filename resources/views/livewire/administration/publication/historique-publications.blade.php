@@ -2,7 +2,9 @@
 <div>
     <x-ui.entete-page titre="Publications" sous-titre="Historique des publications">
         <x-slot:actions>
-            <x-ui.button :href="route('administration.publication.index')"><x-ui.icon nom="plus" />Nouvelle publication</x-ui.button>
+            @page('administration.publication.index')
+                <x-ui.button :href="route('administration.publication.index')"><x-ui.icon nom="plus" />Nouvelle publication</x-ui.button>
+            @endpage
         </x-slot:actions>
     </x-ui.entete-page>
 
@@ -31,9 +33,13 @@
                     </td>
                     <td class="px-5 py-3.5 text-right">
                         @if ($etat === \App\Enums\EtatPublication::Publiee)
-                            <x-ui.button variante="discret" taille="sm" wire:click="ouvrirSuspension('{{ $id }}')">Suspendre<span class="sr-only"> la publication « {{ $publication['perimetre'] }} »</span></x-ui.button>
+                            @can('publications.suspendre')
+                                <x-ui.button variante="discret" taille="sm" wire:click="ouvrirSuspension('{{ $id }}')">Suspendre<span class="sr-only"> la publication « {{ $publication['perimetre'] }} »</span></x-ui.button>
+                            @endcan
                         @else
-                            <x-ui.button variante="discret" taille="sm" wire:click="reprendre('{{ $id }}')">Reprendre<span class="sr-only"> la publication « {{ $publication['perimetre'] }} »</span></x-ui.button>
+                            @can('publications.publier')
+                                <x-ui.button variante="discret" taille="sm" wire:click="reprendre('{{ $id }}')">Reprendre<span class="sr-only"> la publication « {{ $publication['perimetre'] }} »</span></x-ui.button>
+                            @endcan
                         @endif
                     </td>
                 </tr>

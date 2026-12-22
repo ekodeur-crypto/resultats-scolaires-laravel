@@ -4,6 +4,7 @@ namespace Tests\Feature\Interface;
 
 use App\Livewire\Administration\Annees\CreerAnnee;
 use App\Livewire\Administration\Eleves\CreerEleve;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -11,6 +12,14 @@ use Tests\TestCase;
 /** Composants de formulaire partagés (DESIGN.md § 5 et 7, décision 0007). */
 class ComposantsFormulaireTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('proviseur');
+    }
+
     public function test_field_in_error_points_to_its_message(): void
     {
         Livewire::test(CreerAnnee::class)

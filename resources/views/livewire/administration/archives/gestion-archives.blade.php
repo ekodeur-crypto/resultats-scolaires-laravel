@@ -3,7 +3,9 @@
     @if ($onglet === 'sauvegardes')
         <x-ui.entete-page titre="Archives et audit" :sous-titre="$sousTitres[$onglet]">
             <x-slot:actions>
-                <x-ui.button wire:click="creerSauvegarde">Créer une sauvegarde</x-ui.button>
+                @can('sauvegardes.declencher')
+                    <x-ui.button wire:click="creerSauvegarde">Créer une sauvegarde</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'journal')
@@ -109,7 +111,9 @@
                         </td>
                         <td class="px-5 py-3.5 text-right">
                             @if ($sauvegarde['etat'] === \App\Enums\EtatSauvegarde::Reussie)
-                                <x-ui.button variante="discret" taille="sm" wire:click="ouvrirRestauration('{{ $id }}')">Restaurer<span class="sr-only"> la sauvegarde du {{ $sauvegarde['date'] }}</span></x-ui.button>
+                                @can('sauvegardes.restaurer')
+                                    <x-ui.button variante="discret" taille="sm" wire:click="ouvrirRestauration('{{ $id }}')">Restaurer<span class="sr-only"> la sauvegarde du {{ $sauvegarde['date'] }}</span></x-ui.button>
+                                @endcan
                             @else
                                 <span class="text-text-muted" aria-label="Restauration impossible : la sauvegarde a échoué">—</span>
                             @endif

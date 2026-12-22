@@ -3,13 +3,17 @@
     @if ($onglet === 'eleves')
         <x-ui.entete-page titre="Élèves" :sous-titre="$totalEleves.' élèves · Année '.$annee">
             <x-slot:actions>
-                <x-ui.button :href="route('administration.eleves.create')"><x-ui.icon nom="plus" />Nouvel élève</x-ui.button>
+                @page('administration.eleves.create')
+                    <x-ui.button :href="route('administration.eleves.create')"><x-ui.icon nom="plus" />Nouvel élève</x-ui.button>
+                @endpage
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'parents')
         <x-ui.entete-page titre="Parents" sous-titre="Responsables associés aux élèves">
             <x-slot:actions>
-                <x-ui.button bientot><x-ui.icon nom="plus" />Nouveau parent</x-ui.button>
+                @can('parents.creer')
+                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouveau parent</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @else
@@ -89,9 +93,11 @@
                         <td class="px-3 py-3.5">{{ $parent['nombre'] }}</td>
                         <td class="px-3 py-3.5">{{ $parent['contact'] }}</td>
                         <td class="px-5 py-3.5 text-right">
-                            <a href="{{ route('administration.eleves.parents.enfants', $parent['slug']) }}" class="text-[13px] font-medium">
-                                Ouvrir<span class="sr-only"> {{ $parent['nom'] }}</span>
-                            </a>
+                            @page('administration.eleves.parents.enfants')
+                                <a href="{{ route('administration.eleves.parents.enfants', $parent['slug']) }}" class="text-[13px] font-medium">
+                                    Ouvrir<span class="sr-only"> {{ $parent['nom'] }}</span>
+                                </a>
+                            @endpage
                         </td>
                     </tr>
                 @empty
@@ -123,7 +129,9 @@
                             <x-ui.badge :etat="$inscription['etat']->etat()" :icone="$inscription['etat']->icone()">{{ $inscription['etat']->libelle() }}</x-ui.badge>
                         </td>
                         <td class="px-5 py-3.5 text-right">
-                            <x-ui.button variante="discret" taille="sm" bientot>Examiner<span class="sr-only"> la demande de {{ $inscription['candidat'] }}</span></x-ui.button>
+                            @can('inscriptions.valider')
+                                <x-ui.button variante="discret" taille="sm" bientot>Examiner<span class="sr-only"> la demande de {{ $inscription['candidat'] }}</span></x-ui.button>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

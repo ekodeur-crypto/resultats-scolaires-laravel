@@ -32,7 +32,9 @@
         </x-ui.card>
 
         <div class="mt-6 flex justify-end">
-            <x-ui.button wire:click="enregistrerEtablissement">Enregistrer</x-ui.button>
+            @can('configuration.modifier_identite')
+                <x-ui.button wire:click="enregistrerEtablissement">Enregistrer</x-ui.button>
+            @endcan
         </div>
 
     {{-- CALCUL --}}
@@ -80,7 +82,9 @@
         </div>
 
         <div class="mt-6 flex justify-end">
-            <x-ui.button wire:click="enregistrerCalcul">Enregistrer</x-ui.button>
+            @can('configuration.configurer_calcul')
+                <x-ui.button wire:click="enregistrerCalcul">Enregistrer</x-ui.button>
+            @endcan
         </div>
 
     {{-- BULLETIN --}}
@@ -109,7 +113,9 @@
         <div class="mt-6 flex justify-end gap-3">
             {{-- TODO lot 8 : aperçu du bulletin avec le modèle choisi (génération PDF, décision D5). --}}
             <x-ui.button variante="secondaire" bientot>Aperçu</x-ui.button>
-            <x-ui.button wire:click="enregistrerBulletin">Enregistrer</x-ui.button>
+            @can('configuration.configurer_bulletins')
+                <x-ui.button wire:click="enregistrerBulletin">Enregistrer</x-ui.button>
+            @endcan
         </div>
 
     {{-- NOTIFICATIONS --}}
@@ -142,8 +148,12 @@
         </x-ui.alert>
 
         <div class="mt-6 flex justify-end gap-3">
-            <x-ui.button variante="secondaire" :href="route('administration.configuration.notifications.historique')">Historique des envois</x-ui.button>
-            <x-ui.button wire:click="enregistrerNotifications">Enregistrer</x-ui.button>
+            @page('administration.configuration.notifications.historique')
+                <x-ui.button variante="secondaire" :href="route('administration.configuration.notifications.historique')">Historique des envois</x-ui.button>
+            @endpage
+            @can('notifications.configurer')
+                <x-ui.button wire:click="enregistrerNotifications">Enregistrer</x-ui.button>
+            @endcan
         </div>
     @endif
 </div>

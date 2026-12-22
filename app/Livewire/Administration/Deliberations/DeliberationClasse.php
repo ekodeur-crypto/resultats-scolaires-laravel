@@ -47,6 +47,8 @@ class DeliberationClasse extends Component
 
     public function validerLesDecisions(): void
     {
+        $this->authorize('deliberations.valider');
+
         // Une propriété publique vient du navigateur : on part des élèves de la classe, pas des clés reçues (SEC-003).
         $regles = [];
         foreach (DonneesDemoResultats::elevesDeliberation() as $id => $eleve) {

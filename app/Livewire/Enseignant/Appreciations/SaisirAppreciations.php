@@ -32,6 +32,8 @@ class SaisirAppreciations extends Component
 
     public function enregistrer(): void
     {
+        $this->authorize('notes.saisir');
+
         $this->validate([
             'appreciations.*' => ['nullable', 'string', 'max:255'],
         ], [

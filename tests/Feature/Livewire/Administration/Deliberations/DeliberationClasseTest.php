@@ -4,12 +4,21 @@ namespace Tests\Feature\Livewire\Administration\Deliberations;
 
 use App\Enums\DecisionDeliberation;
 use App\Livewire\Administration\Deliberations\DeliberationClasse;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Délibération d'une classe : un motif pour toute décision différente de la proposition (règles § 3). */
 class DeliberationClasseTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('proviseur');
+    }
+
     public function test_decision_different_from_the_proposal_is_refused_without_a_reason(): void
     {
         Livewire::test(DeliberationClasse::class, ['classe' => '6e-a'])

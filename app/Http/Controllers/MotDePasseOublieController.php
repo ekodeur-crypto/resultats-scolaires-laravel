@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatutCompte;
 use App\Http\Requests\Acces\MotDePasseOublieRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 
 /**
- * Mot de passe oublié (maquettes 3 « formulaire » et 4 « lien envoyé »).
- *
- * MAQUETTE (lot 0) : aucun e-mail n'est envoyé. Lot 1 : broker de réinitialisation de Laravel ;
- * la réponse restera la même que le compte existe ou non (on ne révèle pas quels comptes existent).
- * La politique de récupération des comptes reste à préciser (CF-001 § 7.5) : aucune durée de
- * validité du lien n'est affichée en attendant.
+ * Mot de passe oublié (maquettes 3 « formulaire » et 4 « lien envoyé »), pour les comptes qui ont un courriel.
+ * La réponse est la même que le compte existe ou non : on ne révèle pas quels comptes existent.
  */
 class MotDePasseOublieController extends Controller
 {
@@ -26,7 +24,12 @@ class MotDePasseOublieController extends Controller
 
     public function store(MotDePasseOublieRequest $request): RedirectResponse
     {
-        $request->session()->put(self::CLE_SESSION, $request->validated('email'));
+        $email = $request->validated('email');
+
+        // Après la réponse : sa durée ne trahit pas l'existence du compte, et une panne d'envoi non plus.
+        defer(fn () => Password::sendResetLink(['email' => $email, 'statut' => StatutCompte::Actif->value]));
+
+        $request->session()->put(self::CLE_SESSION, $email);
 
         return redirect()->route('mot-de-passe.envoye');
     }

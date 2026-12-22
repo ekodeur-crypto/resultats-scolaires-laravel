@@ -85,6 +85,8 @@ class SaisirNotes extends Component
 
     public function ouvrirConfirmation(): void
     {
+        $this->authorize('notes.soumettre');
+
         if ($this->soumise) {
             return;
         }
@@ -100,6 +102,8 @@ class SaisirNotes extends Component
 
     public function soumettre(): void
     {
+        $this->authorize('notes.soumettre');
+
         if ($this->soumise) {
             return;
         }

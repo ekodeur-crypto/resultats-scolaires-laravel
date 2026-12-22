@@ -3,24 +3,32 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Http\Controllers\Controller;
+use App\Support\Autorisation\Espaces;
+use App\Support\Autorisation\MatricePermissions;
 use App\Support\DonneesDemoDelegue;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
- * Accueil de l'administrateur délégué (maquette « Administrateur délégué · Accueil »).
- * MAQUETTE : données de démonstration, menu réduit (Navigation::delegue()).
- * Au lot 1, il n'y aura pas d'espace séparé : l'accueil et le menu de l'espace Administration seront filtrés
- * par les permissions de l'utilisateur (Autorisation::peut()). Masquer un lien ne protège rien : chaque route
- * garde sa Policy (SEC-001, SEC-002).
+ * Accueil de l'administrateur délégué (maquette « Administrateur délégué · Accueil »), dans l'espace
+ * Administration. Les permissions affichées sont les vraies ; les chiffres sont des données de démonstration.
  */
 class DelegueController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
+        $compte = $request->user();
+
         return view('espaces.administration.delegue.accueil', [
-            'contexte' => DonneesDemoDelegue::contexte(),
+            'prenom' => Str::before($compte->name, ' '),
+            'fonction' => Espaces::identite($compte, 'administration')['role'],
             'chiffres' => DonneesDemoDelegue::chiffres(),
-            'permissions' => DonneesDemoDelegue::permissions(),
+            'permissions' => array_values(array_filter(
+                MatricePermissions::descriptions(),
+                fn (string $permission): bool => $compte->can($permission),
+                ARRAY_FILTER_USE_KEY,
+            )),
         ]);
     }
 }

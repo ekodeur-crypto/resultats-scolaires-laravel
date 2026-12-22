@@ -2,32 +2,36 @@
 <div>
     <x-ui.entete-page titre="Nouvel utilisateur" :retour="route('administration.acces.index')" retour-libelle="Utilisateurs" />
 
-    <x-ui.statut />
+    @if ($cree)
+        <x-ui.alert etat="succes" class="mt-6">Le compte de {{ $cree['nom'] }} est créé.</x-ui.alert>
+        <x-ui.acces-provisoire :identifiant="$cree['identifiant']" :mot-de-passe="$cree['motDePasse']" class="mt-4" />
 
-    <x-ui.card titre="Compte" class="mt-6">
-        <div class="grid gap-4 sm:grid-cols-2">
-            <x-ui.field pour="nom" libelle="Nom complet">
-                <x-ui.input id="nom" wire:model="nom" autocomplete="name" class="w-full" />
-            </x-ui.field>
-            <x-ui.field pour="courriel" libelle="Courriel">
-                <x-ui.input id="courriel" type="email" wire:model="courriel" autocomplete="email" class="w-full" />
-            </x-ui.field>
-            <x-ui.field pour="profil" libelle="Profil">
-                <x-ui.select id="profil" :options="$profils" wire:model="profil" />
-            </x-ui.field>
-            <x-ui.field pour="telephone" libelle="Téléphone">
-                <x-ui.input id="telephone" type="tel" inputmode="tel" placeholder="+228" wire:model="telephone" autocomplete="tel" class="w-full" />
-            </x-ui.field>
+        <div class="mt-6 flex flex-wrap justify-end gap-3">
+            <x-ui.button variante="secondaire" wire:click="autre">Créer un autre compte</x-ui.button>
+            @page('administration.acces.utilisateurs.show')
+                <x-ui.button :href="route('administration.acces.utilisateurs.show', $cree['id'])">Ouvrir le compte</x-ui.button>
+            @endpage
         </div>
-    </x-ui.card>
+    @else
+        <form wire:submit="creer" novalidate>
+            <x-ui.card titre="Compte" class="mt-6">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    @include('livewire.administration.acces.champs-compte')
+                    <x-ui.field pour="profil" libelle="Profil">
+                        <x-ui.select id="profil" :options="$profils" wire:model="profil" />
+                    </x-ui.field>
+                </div>
+            </x-ui.card>
 
-    <x-ui.alert etat="info" class="mt-4 flex items-center gap-2">
-        <x-ui.icon nom="clock" />
-        Le compte est créé sans mot de passe. L’utilisateur reçoit une invitation pour définir le sien.
-    </x-ui.alert>
+            <x-ui.alert etat="info" class="mt-4 flex items-center gap-2">
+                <x-ui.icon nom="key" />
+                Un mot de passe provisoire s’affichera après la création, à remettre à la personne.
+            </x-ui.alert>
 
-    <div class="mt-6 flex justify-end gap-3">
-        <x-ui.button variante="secondaire" :href="route('administration.acces.index')">Annuler</x-ui.button>
-        <x-ui.button wire:click="creer">Créer et inviter</x-ui.button>
-    </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <x-ui.button variante="secondaire" :href="route('administration.acces.index')">Annuler</x-ui.button>
+                <x-ui.button type="submit">Créer le compte</x-ui.button>
+            </div>
+        </form>
+    @endif
 </div>

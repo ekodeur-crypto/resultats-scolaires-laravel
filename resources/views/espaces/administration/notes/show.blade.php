@@ -8,8 +8,12 @@
                 <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
             </x-slot:sous-titre>
             <x-slot:actions>
-                <x-ui.button variante="secondaire" bientot>Signaler une anomalie</x-ui.button>
-                <x-ui.button x-on:click="valider = true">Valider les notes</x-ui.button>
+                @can('notes.signaler_anomalie')
+                    <x-ui.button variante="secondaire" bientot>Signaler une anomalie</x-ui.button>
+                @endcan
+                @can('notes.valider')
+                    <x-ui.button x-on:click="valider = true">Valider les notes</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
 
@@ -51,17 +55,19 @@
             Ces statuts sont exclus de la moyenne (moyenne pondérée par les coefficients) selon les règles de l’examen.
         </p>
 
-        <template x-if="valider">
-            <x-ui.dialogue :titre="'Valider les notes de la '.$classe['nom'].' ?'" sur-annuler="valider = false">
-                {{ $classe['eleves'] }} élèves, {{ count($matieres) }} matières. Les enseignants ne pourront plus modifier ces notes et les moyennes seront calculées. Cette opération est enregistrée dans le journal d’audit.
-                <x-slot:actions>
-                    <x-ui.button variante="secondaire" x-on:click="valider = false">Annuler</x-ui.button>
-                    <form method="POST" action="{{ route('administration.notes.valider', $classe['slug']) }}">
-                        @csrf
-                        <x-ui.button type="submit">Valider</x-ui.button>
-                    </form>
-                </x-slot:actions>
-            </x-ui.dialogue>
-        </template>
+        @can('notes.valider')
+            <template x-if="valider">
+                <x-ui.dialogue :titre="'Valider les notes de la '.$classe['nom'].' ?'" sur-annuler="valider = false">
+                    {{ $classe['eleves'] }} élèves, {{ count($matieres) }} matières. Les enseignants ne pourront plus modifier ces notes et les moyennes seront calculées. Cette opération est enregistrée dans le journal d’audit.
+                    <x-slot:actions>
+                        <x-ui.button variante="secondaire" x-on:click="valider = false">Annuler</x-ui.button>
+                        <form method="POST" action="{{ route('administration.notes.valider', $classe['slug']) }}">
+                            @csrf
+                            <x-ui.button type="submit">Valider</x-ui.button>
+                        </form>
+                    </x-slot:actions>
+                </x-ui.dialogue>
+            </template>
+        @endcan
     </div>
 </x-layouts::administration>

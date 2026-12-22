@@ -37,6 +37,8 @@ class CreerEleve extends Component
 
     public function enregistrer(): void
     {
+        $this->authorize('eleves.creer');
+
         $this->validate([
             'nom' => ['required', 'string', 'max:80'],
             'prenoms' => ['required', 'string', 'max:120'],

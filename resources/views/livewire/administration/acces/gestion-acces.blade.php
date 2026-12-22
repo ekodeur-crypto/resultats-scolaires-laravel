@@ -3,13 +3,17 @@
     @if ($onglet === 'utilisateurs')
         <x-ui.entete-page titre="Accès" sous-titre="Comptes de l’établissement">
             <x-slot:actions>
-                <x-ui.button :href="route('administration.acces.create')"><x-ui.icon nom="plus" />Nouvel utilisateur</x-ui.button>
+                @page('administration.acces.create')
+                    <x-ui.button :href="route('administration.acces.create')"><x-ui.icon nom="plus" />Nouvel utilisateur</x-ui.button>
+                @endpage
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'profils')
         <x-ui.entete-page titre="Profils" sous-titre="Droits par profil">
             <x-slot:actions>
-                <x-ui.button bientot><x-ui.icon nom="plus" />Nouveau profil</x-ui.button>
+                @can('profils.creer')
+                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouveau profil</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @else
@@ -41,32 +45,44 @@
                 <x-slot:entete>
                     <th scope="col" class="px-5 py-3">Nom</th>
                     <th scope="col" class="px-3 py-3">Profil</th>
+                    <th scope="col" class="px-3 py-3">Identifiant</th>
                     <th scope="col" class="px-3 py-3">Courriel</th>
                     <th scope="col" class="px-3 py-3">État</th>
                     <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
                 </x-slot:entete>
 
                 @forelse ($utilisateurs as $utilisateur)
-                    <tr wire:key="utilisateur-{{ $utilisateur['slug'] }}" class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $utilisateur['nom'] }}</th>
-                        <td class="px-3 py-3.5">{{ $utilisateur['libelle'] }}</td>
-                        <td class="px-3 py-3.5">{{ $utilisateur['courriel'] }}</td>
+                    <tr wire:key="utilisateur-{{ $utilisateur->id }}" class="border-t border-line">
+                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $utilisateur->name }}</th>
+                        <td class="px-3 py-3.5">{{ \App\Support\Autorisation\Espaces::profils($utilisateur) }}</td>
+                        <td class="px-3 py-3.5">{{ $utilisateur->identifiant }}</td>
+                        <td class="px-3 py-3.5">{{ $utilisateur->email ?? '—' }}</td>
                         <td class="px-3 py-3.5">
-                            <x-ui.badge :etat="$utilisateur['etat']->etat()" :icone="$utilisateur['etat']->icone()">{{ $utilisateur['etat']->libelle() }}</x-ui.badge>
+                            <x-ui.badge :etat="$utilisateur->statut->etat()" :icone="$utilisateur->statut->icone()">{{ $utilisateur->statut->libelle() }}</x-ui.badge>
                         </td>
                         <td class="px-5 py-3.5 text-right">
-                            <a href="{{ route('administration.acces.utilisateurs.show', $utilisateur['slug']) }}" class="text-[13px] font-medium">
-                                Ouvrir<span class="sr-only"> le compte de {{ $utilisateur['nom'] }}</span>
+                            <a href="{{ route('administration.acces.utilisateurs.show', $utilisateur) }}" class="text-[13px] font-medium">
+                                Ouvrir<span class="sr-only"> le compte de {{ $utilisateur->name }}</span>
                             </a>
                         </td>
                     </tr>
                 @empty
                     <tr class="border-t border-line">
-                        <td colspan="5" class="px-5 py-8 text-center text-text-muted">Aucun utilisateur ne correspond à votre recherche.</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-text-muted">Aucun utilisateur ne correspond à votre recherche.</td>
                     </tr>
                 @endforelse
             </x-ui.table>
         </x-ui.card>
+
+        @if ($utilisateurs->hasPages())
+            <nav aria-label="Pages" class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-[13px] text-text-muted">Page {{ $utilisateurs->currentPage() }} sur {{ $utilisateurs->lastPage() }} · {{ $utilisateurs->total() }} comptes</p>
+                <div class="flex gap-2">
+                    <x-ui.button variante="secondaire" taille="sm" wire:click="previousPage" :disabled="$utilisateurs->onFirstPage()">Précédent</x-ui.button>
+                    <x-ui.button variante="secondaire" taille="sm" wire:click="nextPage" :disabled="! $utilisateurs->hasMorePages()">Suivant</x-ui.button>
+                </div>
+            </nav>
+        @endif
 
     {{-- PROFILS --}}
     @elseif ($onglet === 'profils')
