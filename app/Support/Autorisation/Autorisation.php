@@ -7,6 +7,7 @@ use App\Models\Perimetre;
 use App\Models\ProfilAdministratif;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -93,6 +94,21 @@ final class Autorisation
         }
 
         return $portees;
+    }
+
+    /**
+     * Exige la permission sur tout l'établissement : ce qui vaut pour toute l'école (configuration, catalogue) ne se
+     * change pas avec un droit limité à une classe ou à un niveau (SEC-003). Relu en base, pas depuis l'instance reçue.
+     *
+     * @throws AuthorizationException
+     */
+    public static function exigerPartout(User $compte, string $permission): void
+    {
+        $actuel = User::query()->findOrFail($compte->getKey());
+
+        if (! array_any(self::portees($actuel, $permission), fn (Portee $portee): bool => $portee->totale())) {
+            throw new AuthorizationException('Vous n’avez pas ce droit sur tout l’établissement.');
+        }
     }
 
     /**

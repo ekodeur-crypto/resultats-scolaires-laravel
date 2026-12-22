@@ -17,7 +17,9 @@ Le back des profils, permissions complémentaires et délégations est fait (F-A
 
 **Méthode depuis le 22 décembre** : le back se fait et se teste sans être branché aux écrans ; tout se fait sur une seule branche (`lot-1/profils-delegations`) et une seule PR vers `main`.
 
-**Prochaine étape : la configuration de l'établissement** (F-CFG-001 à F-CFG-004), côté back.
+Le back de la configuration est fait (F-CFG-001 à F-CFG-004) : identité, catalogue pédagogique, barèmes, règles de notation et de calcul.
+
+**Prochaine étape : la consultation des journaux** (F-AUD-001, F-AUD-003, F-AUD-006), côté back, pour finir le back du lot 1.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -36,6 +38,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
 | D13 | Un droit marqué « N » (créer un administrateur, clôturer une année, valider une décision finale…) ne peut pas être délégué : à confirmer | MP-001 § 3 le ferme, RB-ADM-004 parle de délégation explicite | Lot 1 |
 | D14 | Si une personne perd un droit ou son compte, les délégations qu'elle a accordées continuent jusqu'à leur fin ou leur révocation : à confirmer | Aucun document ne le dit | Lot 1 |
+| D15 | Règles à saisir pour de vrai : absence injustifiée, non évalué, arrondi, critères de départage | Le système les enregistre, mais aucun document ne donne les valeurs | Lot 6 |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
@@ -68,3 +71,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Gestion des comptes : création avec mot de passe provisoire montré une seule fois (MCD Q2, pas d'invitation par courriel), modification, activation, désactivation, suspension, réinitialisation, première connexion, mot de passe oublié par courriel, lien expiré. Chaque opération est au journal. Agir sur un compte d'administration demande aussi le droit d'en créer un ; le dernier proviseur actif ne peut pas être coupé. AUT-009 conforme. D12 ouverte. Même branche.
 - **2026-12-22** — Back des profils, permissions complémentaires et délégations, sans toucher aux écrans : Actions dans `Administration/Profils` et `Administration/Droits`, règles communes dans `Autorisation\Transmission` (on ne transmet que ses propres droits, dans son périmètre et sa durée ; pas de redélégation ; jamais ses propres droits). Six profils modèles posés sans droits. AUT-011 conforme. D13 et D14 ouvertes. Branche `lot-1/profils-delegations`.
 - **2026-12-22** — Suivi mis à jour (indicateurs : 1 exigence, 3 scénarios AUT). Une seule branche et une seule PR à partir de maintenant ; règle § 9 ajustée.
+- **2026-12-22** — PR n° 7 ouverte (lot 1, vers `main`), elle reçoit la suite. Back de la configuration, sans toucher aux écrans : Actions dans `Configuration` et `Pedagogie`. Les règles de notation et de calcul se préparent puis se valident ; une version validée se fige et reste dans l'historique. Un barème utilisé garde ses valeurs. Ces opérations demandent un droit sur tout l'établissement (`Autorisation::exigerPartout`). `Manques::liste()` dit ce qui manque avant de calculer (RB-CFG-004). D15 ouverte.

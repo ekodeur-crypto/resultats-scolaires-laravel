@@ -37,7 +37,7 @@ tags: [cs2a, avancement]
 | Partie | Où on en est |
 |---|---|
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
-| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back) faits ; restent la configuration et les écrans des journaux |
+| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back) faits ; reste le branchement et les écrans des journaux |
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
 | Back, lots 4 à 10 | À faire |
@@ -119,16 +119,16 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 Modules : M01, M02, M17 · Prérequis : lot 0 validé
 
 **Exigences**
-- [/] F-ADM-001 Initialisation de la plateforme — premier proviseur créé par `php artisan plateforme:creer-proviseur` ; reste l'identité de l'établissement
+- [/] F-ADM-001 Initialisation de la plateforme — premier proviseur créé par `php artisan plateforme:creer-proviseur` ; identité de l'établissement : back fait (`ModifierIdentite`) ; reste à brancher l'écran
 - [x] F-ADM-002 Comptes — création, consultation, modification, activation, désactivation, suspension, réinitialisation, mot de passe provisoire et oublié, avec audit (`ComptesTest`, `MotDePasseTest`) ; comptes élève et parent au lot 3 (F-ADM-005)
 - [/] F-ADM-003 Profils administratifs — back fait et testé (`ProfilsTest`) : créer, dupliquer, modifier, préparer puis appliquer les droits, désactiver, attribuer, retirer ; six modèles sans droits (D10) ; reste à brancher les écrans
 - [/] F-ADM-004 Permissions — contrôle des pages, des actions et des périmètres fait (décision 0009) ; permissions complémentaires et délégations : back fait et testé (`PermissionsEtDelegationsTest`) ; reste à brancher les écrans
-- [ ] F-CFG-001 Identité de l'établissement
-- [ ] F-CFG-002 Configuration pédagogique
-- [ ] F-CFG-003 Règles de notation
-- [ ] F-CFG-004 Paramètres de calcul
+- [/] F-CFG-001 Identité de l'établissement — back fait et testé (`ConfigurationTest`) : nom, coordonnées, couleurs, logo ; reste à brancher l'écran
+- [/] F-CFG-002 Configuration pédagogique — back fait et testé : cycles, niveaux, séries, filières, classes, matières, séries par niveau ; reste à brancher l'écran
+- [/] F-CFG-003 Règles de notation — back fait et testé : barèmes, base commune, absences, dispenses, versions validées ; reste à brancher l'écran
+- [/] F-CFG-004 Paramètres de calcul — back fait et testé : moyennes, arrondi ou troncature, départage, ex æquo, versions validées ; coefficients par matière au lot 2, par évaluation au lot 4 ; reste à brancher l'écran
 - [/] F-AUD-001 Journal des connexions — écrit (réussite, échec, blocage, déconnexion) ; reste l'écran
-- [ ] F-AUD-003 Journal des modifications
+- [/] F-AUD-003 Journal des modifications — écrit par chaque opération du lot 1 ; reste l'écran
 - [/] F-AUD-006 Journal des permissions — écrit par chaque opération sur les profils, permissions et délégations ; reste l'écran
 
 **Règles** : RB-ADM-001 à 007, RB-CFG-001 à 005, RB-AUD-001 à 004, SEC-001 à 008
@@ -140,7 +140,7 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 - [ ] Écrans de configuration de l'établissement
 
 **Scénarios**
-- [ ] REC-001 Création d'un établissement
+- [/] REC-001 Création d'un établissement — conforme côté back (`ConfigurationTest`) ; à rejouer depuis l'écran
 - [/] REC-002 Création d'un profil administratif — conforme côté back (`ProfilsTest`) ; à rejouer depuis l'écran
 - [x] AUT-009 Un administrateur délégué ne peut pas créer un autre administrateur — `PagesEtActionsTest`, avec la vraie création de compte
 - [x] AUT-010 Un utilisateur désactivé ne peut plus effectuer d'opération — `Aut010CompteDesactiveTest`
@@ -158,10 +158,10 @@ Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 - [ ] F-ANN-002 Reprise de configuration
 - [ ] F-ANN-003 Activation
 - [ ] F-ANN-004 Consultation des années antérieures
-- [ ] F-PED-001 Niveaux
-- [ ] F-PED-002 Séries et filières
-- [ ] F-PED-003 Classes
-- [ ] F-PED-004 Matières
+- [/] F-PED-001 Niveaux — catalogue : back fait (F-CFG-002)
+- [/] F-PED-002 Séries et filières — catalogue : back fait (F-CFG-002)
+- [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; reste l'ouverture par année
+- [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; reste l'enseignement par année
 - [ ] F-PED-005 Coefficients
 
 **Règles** : RB-ANN-001 à 004, RB-ANN-007, RB-PED-001 à 004
