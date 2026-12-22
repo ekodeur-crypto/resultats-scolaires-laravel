@@ -3,7 +3,9 @@
     <x-ui.entete-page titre="Rattrapages" :sous-titre="$examen" :retour="route('administration.notes.index')" retour-libelle="Notes">
         <x-slot:actions>
             {{-- TODO lot 4 : formulaire de planification (non maquetté). --}}
-            <x-ui.button bientot>Planifier un rattrapage</x-ui.button>
+            @can('examens.creer_rattrapage')
+                <x-ui.button bientot>Planifier un rattrapage</x-ui.button>
+            @endcan
         </x-slot:actions>
     </x-ui.entete-page>
 

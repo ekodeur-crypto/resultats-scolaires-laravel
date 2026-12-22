@@ -37,6 +37,8 @@ class CorrigerNote extends Component
 
     public function enregistrer(): void
     {
+        $this->authorize('notes.corriger');
+
         $this->validate([
             'nouvelleValeur' => ['required', new NoteSurBareme(DonneesDemoResultats::correction()['bareme'])],
             'motif' => ['required', 'string', 'min:3'],

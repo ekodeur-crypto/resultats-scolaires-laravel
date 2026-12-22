@@ -39,6 +39,8 @@ class HistoriquePublications extends Component
 
     public function ouvrirSuspension(string $id): void
     {
+        $this->authorize('publications.suspendre');
+
         if (($this->etats[$id] ?? null) === EtatPublication::Publiee->value) {
             $this->suspensionId = $id;
             $this->motif = '';
@@ -55,6 +57,8 @@ class HistoriquePublications extends Component
 
     public function suspendre(): void
     {
+        $this->authorize('publications.suspendre');
+
         $this->validate(
             ['motif' => ['required', 'string', 'min:3']],
             ['motif.required' => 'Le motif est obligatoire pour suspendre une publication.', 'motif.min' => 'Expliquez la raison de la suspension.'],
@@ -70,6 +74,8 @@ class HistoriquePublications extends Component
 
     public function reprendre(string $id): void
     {
+        $this->authorize('publications.publier');
+
         if (($this->etats[$id] ?? null) === EtatPublication::Suspendue->value) {
             $this->etats[$id] = EtatPublication::Publiee->value;
             session()->flash('statut', 'Publication reprise (maquette : rien n’est enregistré).');

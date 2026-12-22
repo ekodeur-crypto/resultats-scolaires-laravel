@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Administration\Enseignants;
 
+use App\Livewire\Concerns\OngletsProteges;
 use App\Support\DonneesDemoEtablissement;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -19,6 +20,8 @@ use Livewire\Component;
 #[Title('Enseignants')]
 class GestionEnseignants extends Component
 {
+    use OngletsProteges;
+
     #[Url(as: 'onglet')]
     public string $onglet = 'enseignants';
 
@@ -34,21 +37,20 @@ class GestionEnseignants extends Component
 
     public string $fin = '2026-12-20';
 
-    public function mount(): void
+    /** @return array<string, array{string, string}> */
+    private function ongletsPossibles(): array
     {
-        if (! array_key_exists($this->onglet, $this->onglets())) {
-            $this->onglet = 'enseignants';
-        }
-    }
-
-    /** @return array<string, string> */
-    private function onglets(): array
-    {
-        return ['enseignants' => 'Enseignants', 'affectations' => 'Affectations', 'remplacements' => 'Remplacements'];
+        return [
+            'enseignants' => ['Enseignants', 'enseignants.consulter'],
+            'affectations' => ['Affectations', 'affectations.consulter_toutes'],
+            'remplacements' => ['Remplacements', 'affectations.remplacer'],
+        ];
     }
 
     public function enregistrerRemplacement(): void
     {
+        $this->authorize('affectations.remplacer');
+
         $this->validate([
             'absent' => ['required', 'in:'.implode(',', array_keys(DonneesDemoEtablissement::enseignantsChoix()))],
             'remplacant' => ['required', 'different:absent', 'in:'.implode(',', array_keys(DonneesDemoEtablissement::enseignantsChoix()))],
@@ -74,6 +76,8 @@ class GestionEnseignants extends Component
 
     public function render(): View
     {
+        $this->cadrerOnglet();
+
         $enseignants = array_values(array_filter(
             DonneesDemoEtablissement::enseignants(),
             fn (array $e): bool => $this->recherche === '' || mb_stripos($e['nom'], $this->recherche) !== false,

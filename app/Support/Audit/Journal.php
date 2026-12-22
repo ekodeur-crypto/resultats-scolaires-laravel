@@ -7,6 +7,7 @@ use App\Enums\ResultatOperation;
 use App\Models\JournalAudit;
 use App\Models\JournalConnexion;
 use App\Models\User;
+use App\Support\Autorisation\MatricePermissions;
 
 /** Écrit les journaux (RB-AUD-001, RB-AUD-002, F-AUD-001). Ne jamais y mettre un mot de passe. */
 final class Journal
@@ -34,6 +35,18 @@ final class Journal
             'motif' => $motif,
             'resultat' => $resultat,
         ]);
+    }
+
+    /** Libellé d'une opération : celui de la permission exercée, sinon celui d'une opération propre au journal. */
+    public static function libelle(string $operation): string
+    {
+        return MatricePermissions::descriptions()[$operation] ?? match ($operation) {
+            'utilisateurs.activer' => 'Activer un compte',
+            'utilisateurs.suspendre' => 'Suspendre un compte',
+            'utilisateurs.choisir_mot_de_passe' => 'Choisir son mot de passe',
+            'utilisateurs.creer_proviseur' => 'Créer le premier proviseur',
+            default => $operation,
+        };
     }
 
     public static function connexion(EvenementConnexion $evenement, string $identifiant, ?User $compte, ?string $ip): JournalConnexion

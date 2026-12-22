@@ -33,6 +33,8 @@ class DemanderCorrection extends Component
 
     public function envoyer(): void
     {
+        $this->authorize('archives.corriger');
+
         $this->validate([
             'nouvelleValeur' => ['required', new NoteSurBareme(DonneesDemoResultats::correction()['bareme'])],
             'motif' => ['required', 'string', 'min:3'],

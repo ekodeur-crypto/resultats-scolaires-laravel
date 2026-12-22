@@ -2,7 +2,6 @@
     Lien envoyé (maquette 4 · desktop et mobile).
 
     Le message ne dit jamais si l'adresse correspond à un compte : on ne révèle pas quels comptes existent.
-    Aucune durée de validité n'est annoncée tant que la politique de récupération des comptes n'est pas définie.
 
     @var string  $email  adresse saisie à l'étape précédente
 --}}

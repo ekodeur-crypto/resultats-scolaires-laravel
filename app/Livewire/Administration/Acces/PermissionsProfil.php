@@ -40,6 +40,8 @@ class PermissionsProfil extends Component
 
     public function enregistrer(): void
     {
+        $this->authorize('profils.modifier');
+
         $this->validate([
             'portee' => ['required', 'in:existants,futurs'],
         ], [

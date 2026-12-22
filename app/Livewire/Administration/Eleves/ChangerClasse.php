@@ -37,6 +37,8 @@ class ChangerClasse extends Component
 
     public function confirmer(): void
     {
+        $this->authorize('eleves.changer_classe');
+
         $this->validate([
             'classe' => ['required', 'in:'.implode(',', array_keys($this->classesPossibles()))],
             'dateEffet' => ['required', 'date'],

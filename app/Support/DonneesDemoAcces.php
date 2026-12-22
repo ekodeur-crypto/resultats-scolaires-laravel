@@ -2,11 +2,9 @@
 
 namespace App\Support;
 
-use App\Enums\EtatUtilisateur;
-
 /**
- * DONNÉES DE MAQUETTE de la gestion des accès : utilisateurs, profils, permissions, délégations
- * (maquettes « Utilisateurs » à « Délégations ») — à supprimer avec les vrais modèles (lot 1).
+ * DONNÉES DE MAQUETTE de la gestion des accès : profils, permissions, délégations
+ * (maquettes « Profils » à « Délégations ») — à supprimer avec les vrais modèles (lot 1).
  * Courriels, téléphones et dates sont fictifs.
  *
  * Les profils et les permissions sont ceux de la maquette ; la liste réelle (actions, modèles de
@@ -14,61 +12,6 @@ use App\Enums\EtatUtilisateur;
  */
 final class DonneesDemoAcces
 {
-    /** @return array<string, string> clé => libellé de base du profil */
-    public static function profils(): array
-    {
-        return ['proviseur' => 'Proviseur', 'delegue' => 'Administrateur délégué', 'enseignant' => 'Enseignant', 'parent' => 'Parent', 'eleve' => 'Élève'];
-    }
-
-    /** Profils que l'on peut attribuer à un nouveau compte depuis la maquette. @return array<string, string> */
-    public static function profilsAttribuables(): array
-    {
-        return ['delegue' => 'Administrateur délégué', 'enseignant' => 'Enseignant'];
-    }
-
-    /** @return list<array{slug: string, nom: string, profil: string, libelle: string, courriel: string, etat: EtatUtilisateur}> */
-    public static function utilisateurs(): array
-    {
-        return [
-            ['slug' => 'marie', 'nom' => 'Marie D.', 'profil' => 'proviseur', 'libelle' => 'Proviseur', 'courriel' => 'marie@cs2a.tg', 'etat' => EtatUtilisateur::Actif],
-            ['slug' => 'esso', 'nom' => 'Esso T.', 'profil' => 'delegue', 'libelle' => 'Administrateur délégué (Censeur)', 'courriel' => 'esso@cs2a.tg', 'etat' => EtatUtilisateur::Actif],
-            ['slug' => 'komi', 'nom' => 'Komi A.', 'profil' => 'enseignant', 'libelle' => 'Enseignant', 'courriel' => 'komi@cs2a.tg', 'etat' => EtatUtilisateur::Actif],
-            ['slug' => 'afi', 'nom' => 'Afi T.', 'profil' => 'enseignant', 'libelle' => 'Enseignant', 'courriel' => 'afi@cs2a.tg', 'etat' => EtatUtilisateur::Actif],
-            ['slug' => 'yaovi', 'nom' => 'Yaovi S.', 'profil' => 'enseignant', 'libelle' => 'Enseignant', 'courriel' => 'yaovi@cs2a.tg', 'etat' => EtatUtilisateur::Desactive],
-        ];
-    }
-
-    /**
-     * Détail d'un compte. Seul Esso T. a un détail complet dans la maquette : les autres affichent « — ».
-     *
-     * @return array{utilisateur: array<string, mixed>, telephone: string, cree: string, connexion: string, espaces: string, permissions: list<string>, actions: list<array{date: string, action: string}>}|null
-     */
-    public static function detail(string $slug): ?array
-    {
-        $utilisateur = collect(self::utilisateurs())->firstWhere('slug', $slug);
-        if ($utilisateur === null) {
-            return null;
-        }
-
-        if ($slug !== 'esso') {
-            return ['utilisateur' => $utilisateur, 'telephone' => '—', 'cree' => '—', 'connexion' => '—', 'espaces' => '—', 'permissions' => [], 'actions' => []];
-        }
-
-        return [
-            'utilisateur' => $utilisateur,
-            'telephone' => '+228 90 12 34 56',
-            'cree' => '02 sept. 2026',
-            'connexion' => '14 déc. 2026 · 08:42',
-            'espaces' => 'Administration',
-            'permissions' => ['Consulter les notes', 'Gérer les élèves', 'Générer des documents', 'Consulter les statistiques'],
-            'actions' => [
-                ['date' => '14 déc. 2026 · 08:42', 'action' => 'Connexion'],
-                ['date' => '13 déc. 2026 · 16:10', 'action' => 'Génération des bulletins · 6e B'],
-                ['date' => '12 déc. 2026 · 11:02', 'action' => 'Consultation des statistiques'],
-            ],
-        ];
-    }
-
     /** @return list<array{cle: string, nom: string, description: string, utilisateurs: int}> */
     public static function listeProfils(): array
     {

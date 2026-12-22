@@ -10,14 +10,13 @@ use Illuminate\Http\Request;
 
 /**
  * Tableau de bord du proviseur (F-STA-001). MAQUETTE : données de démonstration.
- * Avant les vraies données : une Policy (SEC-002).
  */
 class AccueilController extends Controller
 {
     public function __invoke(Request $request): View|RedirectResponse
     {
-        // Un administrateur délégué a son propre accueil, sans les chiffres réservés au proviseur.
-        if (! $request->user()->hasRole('proviseur')) {
+        // Sans le tableau de bord global (MP-001 § 3.14), on arrive sur l'accueil de l'administrateur délégué.
+        if ($request->user()->cannot('statistiques.consulter_tableau_bord')) {
             return redirect()->route('administration.delegue.accueil');
         }
 

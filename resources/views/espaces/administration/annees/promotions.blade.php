@@ -3,7 +3,9 @@
     <x-ui.entete-page titre="Promotions" sous-titre="Passage vers 2027-2028">
         <x-slot:actions>
             {{-- TODO lot 7 : Action AppliquerPromotions (permission dédiée, transaction, audit) ; la confirmation n'est pas maquettée. --}}
-            <x-ui.button bientot>Appliquer les promotions</x-ui.button>
+            @can('annees.preparer')
+                <x-ui.button bientot>Appliquer les promotions</x-ui.button>
+            @endcan
         </x-slot:actions>
     </x-ui.entete-page>
 

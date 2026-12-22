@@ -9,9 +9,11 @@
 
 Le modèle de données des lots 1 à 3 est en place : tables, modèles, rôles et 141 permissions (décision 0008). Les écrans ne l'utilisent pas encore.
 
-**Lot 1 commencé** : la connexion est réelle et chaque espace demande un compte actif avec le bon rôle. Les pages elles-mêmes affichent encore des données de démo et n'ont pas de Policy.
+**Lot 1 en cours** : la connexion est réelle, chaque page et chaque action demandent leur permission (décision 0009). Les pages affichent encore des données de démo.
 
-**Prochaine étape : `Autorisation::peut()`** (permission, périmètre, délégation), puis une Policy par page, puis la gestion des comptes.
+La gestion des comptes est réelle (F-ADM-002), mots de passe provisoire et oublié compris.
+
+**Prochaine étape : les profils administratifs et les délégations** (F-ADM-003, F-ADM-004), puis la configuration de l'établissement et les écrans des journaux.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -26,11 +28,12 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D4 | Bibliothèque de calcul décimal exact (ex. `brick/math`) | Pas de float dans les notes (règles § 4) | Lot 5 |
 | D5 | Génération PDF des bulletins (DomPDF, Browsershot…) | Mise en page des bulletins | Lot 8 |
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
-| D9 | Droits « C » des enseignants (consulter un dossier élève, un examen, un résultat…) : donnés d'office dans la limite de leurs affectations, ou accordés un par un ? Aujourd'hui : aucun n'est donné | Un enseignant n'a que 9 permissions | Lot 1 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
+| D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **D9** : consultations liées à leurs classes données d'office aux enseignants, le reste accordé un par un → `docs/decisions/0009`.
 - **Modèle de données** des lots 1 à 3, avec H1 à H9 et Q1 à Q7 du document 09 → `docs/decisions/0008`.
 - **D7** : reprise de l'identité seulement, pas des notes (Q6 du document 09).
 - **D2** : Livewire 4, composants à classe → `docs/decisions/0006`.
@@ -55,3 +58,5 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — PR n° 4 ouverte (`lot-0/revue-front` vers `main`). MCD (document 09) relu puis traduit en 11 migrations, 36 modèles, énumérations et factories ; 141 permissions tirées de MP-001. Décision 0008, D7 tranchée, D9 et D10 ouvertes. Schéma testé sur SQLite, MariaDB et MySQL. Branche `lot-0/modele-donnees`.
 - **2026-12-22** — PR n° 5 ouverte (modèle de données, vers `lot-0/revue-front`). Lot 1 commencé : connexion par identifiant, journal des connexions, blocage, déconnexion, comptes coupés à chaque requête (Livewire compris), espaces fermés par rôle, commande du premier proviseur, comptes de démo. AUT-010 conforme. Case « Ouvrir directement cet espace » et mention « Dernier utilisé » retirées : aucune donnée ne les porte. D11 ouverte. Branche `lot-1/connexion`.
 - **2026-12-22** — Tout le travail réuni dans `main` par les PR n° 4, n° 5 et la PR de `lot-1/connexion`. Tableau « Front et back » ajouté dans `AVANCEMENT.md`.
+- **2026-12-22** — Droits par page : `Autorisation::peut()` (compte actif, permission ou délégation, périmètre), une permission par page et par action, menus et boutons filtrés, gabarit `delegue` retiré. D9 tranchée, décision 0009. Refus d'AUT-009 et AUT-011 testés, scénarios à rejouer avec les vraies opérations. Branche `lot-1/droits-par-page`.
+- **2026-12-22** — Gestion des comptes : création avec mot de passe provisoire montré une seule fois (MCD Q2, pas d'invitation par courriel), modification, activation, désactivation, suspension, réinitialisation, première connexion, mot de passe oublié par courriel, lien expiré. Chaque opération est au journal. Agir sur un compte d'administration demande aussi le droit d'en créer un ; le dernier proviseur actif ne peut pas être coupé. AUT-009 conforme. D12 ouverte. Même branche.

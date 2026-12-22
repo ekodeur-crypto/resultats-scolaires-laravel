@@ -12,6 +12,8 @@
         <p class="text-sm text-text-muted">Accédez à votre espace.</p>
     </div>
 
+    <x-ui.statut />
+
     @if ($erreur)
         <x-ui.alert etat="danger" id="connexion-erreur" class="flex items-start gap-2">
             <x-ui.icon nom="alert" class="mt-0.5" />

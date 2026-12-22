@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Interface;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,7 +28,6 @@ class PagesTest extends TestCase
         'administration.eleves.show' => ['agbeko-kofi'],
         'administration.eleves.classe' => ['agbeko-kofi'],
         'administration.annees.cloture' => ['2026-2027'],
-        'administration.acces.utilisateurs.show' => ['afi'],
         'administration.acces.profils.permissions' => ['delegue'],
         'enseignant.saisie.show' => ['5e-b'],
     ];
@@ -46,8 +46,11 @@ class PagesTest extends TestCase
 
         $this->assertGreaterThan(40, $noms->count());
 
+        $compte = User::factory()->create();
+
         foreach ($noms as $nom) {
-            $reponse = $this->get(route($nom, self::PARAMETRES[$nom] ?? []));
+            $parametres = str_starts_with($nom, 'administration.acces.utilisateurs.') ? [$compte->id] : self::PARAMETRES[$nom] ?? [];
+            $reponse = $this->get(route($nom, $parametres));
 
             $this->assertSame(200, $reponse->getStatusCode(), "La page {$nom} ne s'ouvre pas.");
             $this->assertSame(1, substr_count($reponse->getContent(), '<h1'), "La page {$nom} doit avoir un seul <h1>.");

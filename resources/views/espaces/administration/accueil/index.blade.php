@@ -2,9 +2,9 @@
 <x-layouts::administration title="Accueil">
     @php
         $aTraiter = [
-            ['2 classes soumises au contrôle', '5e A, 3e A', route('administration.notes.index')],
-            ['7 notes manquantes', '5e B, 4e A', route('administration.notes.index')],
-            ['2 classes prêtes à publier', '6e A, 6e B', route('administration.publication.index')],
+            ['2 classes soumises au contrôle', '5e A, 3e A', 'administration.notes.index'],
+            ['7 notes manquantes', '5e B, 4e A', 'administration.notes.index'],
+            ['2 classes prêtes à publier', '6e A, 6e B', 'administration.publication.index'],
         ];
         $avancement = [
             ['Saisie', '97 %', 97],
@@ -13,9 +13,11 @@
         ];
     @endphp
 
-    <x-ui.entete-page titre="Bonjour Marie" :sous-titre="$examen">
+    <x-ui.entete-page :titre="'Bonjour '.\Illuminate\Support\Str::before(auth()->user()->name, ' ')" :sous-titre="$examen">
         <x-slot:actions>
-            <x-ui.button :href="route('administration.notes.index')">Contrôler les notes</x-ui.button>
+            @page('administration.notes.index')
+                <x-ui.button :href="route('administration.notes.index')">Contrôler les notes</x-ui.button>
+            @endpage
         </x-slot:actions>
     </x-ui.entete-page>
 
@@ -32,9 +34,10 @@
     <div class="mt-6 grid gap-4 lg:grid-cols-[3fr_2fr]">
         <x-ui.card titre="À traiter" ajuste>
             <ul class="border-t border-line">
-                @foreach ($aTraiter as [$titre, $detail, $lien])
+                @foreach ($aTraiter as [$titre, $detail, $page])
+                    @page($page)
                     <li class="border-b border-line last:border-b-0">
-                        <a href="{{ $lien }}" class="flex min-h-16 items-center justify-between gap-4 px-5 text-text hover:bg-surface-muted hover:text-text">
+                        <a href="{{ route($page) }}" class="flex min-h-16 items-center justify-between gap-4 px-5 text-text hover:bg-surface-muted hover:text-text">
                             <span>
                                 <span class="block text-sm font-medium">{{ $titre }}</span>
                                 <span class="block text-[13px] text-text-muted">{{ $detail }}</span>
@@ -42,6 +45,7 @@
                             <x-ui.icon nom="chevron-right" class="text-text-subtle" />
                         </a>
                     </li>
+                    @endpage
                 @endforeach
             </ul>
         </x-ui.card>

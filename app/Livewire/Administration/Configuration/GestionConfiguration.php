@@ -68,6 +68,8 @@ class GestionConfiguration extends Component
 
     public function enregistrerEtablissement(): void
     {
+        $this->authorize('configuration.modifier_identite');
+
         $this->validate([
             'etablissement.nom' => ['required', 'string', 'max:160'],
             'etablissement.sigle' => ['required', 'string', 'max:20'],
@@ -90,6 +92,8 @@ class GestionConfiguration extends Component
 
     public function enregistrerCalcul(): void
     {
+        $this->authorize('configuration.configurer_calcul');
+
         $regles = [];
         foreach (DonneesDemoConfiguration::optionsCalcul() as $champ => $options) {
             $regles['calcul.'.$champ] = ['required', 'in:'.implode(',', array_keys($options))];
@@ -102,6 +106,8 @@ class GestionConfiguration extends Component
 
     public function enregistrerBulletin(): void
     {
+        $this->authorize('configuration.configurer_bulletins');
+
         $this->validate([
             'intitule' => ['required', 'string', 'max:120'],
             'signataire' => ['required', 'string', 'max:120'],
@@ -118,6 +124,8 @@ class GestionConfiguration extends Component
 
     public function enregistrerNotifications(): void
     {
+        $this->authorize('notifications.configurer');
+
         $this->validate(['notifications.*.*' => ['boolean']]);
 
         $this->notifications = array_intersect_key($this->notifications, DonneesDemoConfiguration::notifications());

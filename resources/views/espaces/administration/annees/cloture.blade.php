@@ -34,6 +34,8 @@
     <div class="mt-6 flex justify-end gap-3">
         <x-ui.button variante="secondaire" :href="route('administration.annees.index')">Annuler</x-ui.button>
         {{-- TODO lot 10 : Action CloturerAnnee (permission dédiée SEC-004, transaction, audit RB-AUD-002). Désactivé tant qu'un point bloque. --}}
-        <x-ui.button :disabled="$bloquants > 0">Clôturer l’année</x-ui.button>
+        @can('annees.cloturer')
+            <x-ui.button :disabled="$bloquants > 0">Clôturer l’année</x-ui.button>
+        @endcan
     </div>
 </x-layouts::administration>

@@ -1,8 +1,6 @@
 {{--
     Mot de passe oublié (maquette 3 · desktop et mobile).
-
-    MAQUETTE (lot 0) : aucun e-mail n'est envoyé. Lot 1 : broker de réinitialisation de Laravel,
-    politique de récupération des comptes (CF-001 § 7.5, à préciser).
+    Un compte sans courriel passe par l'administration, qui réinitialise son accès.
 --}}
 <x-layouts::connexion title="Mot de passe oublié">
     <div class="flex flex-col gap-4">
@@ -12,7 +10,7 @@
 
         <div class="flex flex-col gap-1.5">
             <h1 class="text-2xl font-semibold tracking-tight">Mot de passe oublié</h1>
-            <p class="text-sm text-text-muted">Nous vous enverrons un lien par e-mail.</p>
+            <p class="text-sm text-text-muted">Nous vous enverrons un lien par e-mail. Sans adresse e-mail sur votre compte, contactez l’administration de l’établissement.</p>
         </div>
     </div>
 

@@ -14,7 +14,7 @@
 
 <x-layouts::espace
     :title="$title"
-    :menu="\App\Support\Navigation::administration()"
+    :menu="\App\Support\Navigation::pour(auth()->user(), \App\Support\Navigation::administration())"
     :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'administration')"
     :annee="$contexte['annee']"
 >

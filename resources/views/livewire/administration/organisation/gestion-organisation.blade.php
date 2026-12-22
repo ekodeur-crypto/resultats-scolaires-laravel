@@ -3,19 +3,25 @@
     @if ($onglet === 'classes')
         <x-ui.entete-page titre="Classes" :sous-titre="count($classes).' classes · Année '.$annee">
             <x-slot:actions>
-                <x-ui.button bientot><x-ui.icon nom="plus" />Nouvelle classe</x-ui.button>
+                @can('configuration.configurer_classes')
+                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouvelle classe</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'matieres')
         <x-ui.entete-page titre="Matières" sous-titre="Coefficients par défaut">
             <x-slot:actions>
-                <x-ui.button bientot><x-ui.icon nom="plus" />Nouvelle matière</x-ui.button>
+                @can('configuration.configurer_matieres')
+                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouvelle matière</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @else
         <x-ui.entete-page titre="Niveaux et séries" sous-titre="Structure pédagogique">
             <x-slot:actions>
-                <x-ui.button bientot><x-ui.icon nom="plus" />Nouveau niveau</x-ui.button>
+                @can('configuration.configurer_niveaux')
+                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouveau niveau</x-ui.button>
+                @endcan
             </x-slot:actions>
         </x-ui.entete-page>
     @endif

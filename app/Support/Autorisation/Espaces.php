@@ -58,6 +58,14 @@ final class Espaces
         ];
     }
 
+    /** Profils du compte, tels qu'affichés dans la gestion des comptes. */
+    public static function profils(User $compte): string
+    {
+        $libelles = ['proviseur' => 'Proviseur', 'administrateur_delegue' => 'Administrateur délégué'] + self::LIBELLES;
+
+        return $compte->roles->map(fn ($role): string => $libelles[$role->name] ?? $role->name)->implode(', ') ?: 'Aucun profil';
+    }
+
     /** Profil administratif actif (censeur, secrétaire…) porté par l'un des rôles du compte. */
     private static function profilAdministratif(User $compte): ?ProfilAdministratif
     {

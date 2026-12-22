@@ -4,12 +4,21 @@ namespace Tests\Feature\Livewire\Enseignant\Notes;
 
 use App\Enums\StatutNote;
 use App\Livewire\Enseignant\Notes\SaisirNotes;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Saisie des notes d'une classe (F-NOT-001, F-NOT-002, F-NOT-003, RB-NOT-004, RB-NOT-005). */
 class SaisirNotesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('enseignant');
+    }
+
     public function test_note_fields_send_their_value_when_the_teacher_leaves_them(): void
     {
         Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])

@@ -36,6 +36,9 @@ class PreparerPublication extends Component
 
     public function ouvrirConfirmation(): void
     {
+        $this->authorize('publications.preparer');
+        $this->authorize($this->permissionPublication());
+
         $this->verifier();
         $this->confirmationOuverte = true;
     }
@@ -47,6 +50,8 @@ class PreparerPublication extends Component
 
     public function publier(): void
     {
+        $this->authorize($this->permissionPublication());
+
         // On ferme d'abord : si la vérification échoue, le message ne reste pas caché derrière la boîte.
         $this->confirmationOuverte = false;
         $this->verifier();
@@ -62,12 +67,19 @@ class PreparerPublication extends Component
         $choisies = array_values(array_filter($classes, fn (array $c): bool => in_array($c['slug'], $this->classesChoisies, true)));
 
         return view('livewire.administration.publication.preparer-publication', [
+            'peutPublier' => auth()->user()->can($this->permissionPublication()),
             'examen' => DonneesDemo::contexte()['examen'],
             'classes' => $classes,
             'nombre' => count($choisies),
             'eleves' => array_sum(array_column($choisies, 'eleves')),
             'noms' => Arr::join(array_column($choisies, 'nom'), ', ', ' et '),
         ]);
+    }
+
+    /** Publier tout de suite et programmer sont deux permissions (MP-001 § 3.12). */
+    private function permissionPublication(): string
+    {
+        return $this->quand === 'programmer' ? 'publications.programmer' : 'publications.publier';
     }
 
     /** Contrôle fait avant la confirmation, puis de nouveau à la publication (F-PUB-002). */

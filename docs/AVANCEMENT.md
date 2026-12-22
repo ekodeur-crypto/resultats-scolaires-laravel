@@ -2,7 +2,7 @@
 projet: Résultats scolaires CS2A
 source: PD-001 v1.0 (Plan de développement, Drive)
 mise_a_jour: 2026-12-22
-lot_en_cours: 0
+lot_en_cours: 1
 tags: [cs2a, avancement]
 ---
 
@@ -37,7 +37,7 @@ tags: [cs2a, avancement]
 | Partie | Où on en est |
 |---|---|
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
-| Back, lot 1 | Connexion, journal des connexions et accès aux espaces faits ; restent les droits par page, les comptes, les profils et la configuration |
+| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page et gestion des comptes faits ; restent les profils et délégations, la configuration et les écrans des journaux |
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
 | Back, lots 4 à 10 | À faire |
@@ -102,9 +102,8 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 - [x] Contrôles de formulaire maison : sélecteur, date-heure, case, radio (`docs/decisions/0007`)
 - [x] Composants partagés : champ, erreur, tableau, recherche, date, message de réussite, pages d'erreur ; messages en français (`lang/fr`)
 - [x] Tests des écrans : ouverture de toutes les pages et onglets, pages d'erreur, saisie, association, publication, délibération
-- [/] Maquettes codées (données de démo, sans connexion ni droits) — restent deux écrans d'accès (ci-dessous) et l'anomalie 2 (en bas de ce fichier)
-    - Accès : choix de l'espace, connexion, mot de passe oublié, lien envoyé, compte désactivé, accès refusé
-    - Accès, pas encore codés : nouveau mot de passe, lien expiré (écrans 5 et 6 du canevas)
+- [/] Maquettes codées (données de démo, sans connexion ni droits) — reste l'anomalie 2 (en bas de ce fichier)
+    - Accès : choix de l'espace, connexion, mot de passe oublié, lien envoyé, nouveau mot de passe, lien expiré, compte désactivé, accès refusé
     - Administration : accueil (proviseur et délégué), statistiques, examens, notes, rattrapages, correction, délibérations, documents, publications, élèves et parents, enseignants, organisation, années, accès, configuration, archives et audit
     - Enseignant : mes classes, saisie, appréciations
     - Élève : accueil, résultats, bulletin, historique, notifications
@@ -121,9 +120,9 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 
 **Exigences**
 - [/] F-ADM-001 Initialisation de la plateforme — premier proviseur créé par `php artisan plateforme:creer-proviseur` ; reste l'identité de l'établissement
-- [/] F-ADM-002 Comptes — connexion par identifiant, blocage après 5 échecs, comptes désactivés ou suspendus refusés ; restent la gestion des comptes, le nouveau mot de passe et la réinitialisation
+- [x] F-ADM-002 Comptes — création, consultation, modification, activation, désactivation, suspension, réinitialisation, mot de passe provisoire et oublié, avec audit (`ComptesTest`, `MotDePasseTest`) ; comptes élève et parent au lot 3 (F-ADM-005)
 - [ ] F-ADM-003 Profils administratifs
-- [ ] F-ADM-004 Permissions
+- [/] F-ADM-004 Permissions — contrôle des pages, des actions et des périmètres fait (décision 0009) ; reste l'écran pour les attribuer
 - [ ] F-CFG-001 Identité de l'établissement
 - [ ] F-CFG-002 Configuration pédagogique
 - [ ] F-CFG-003 Règles de notation
@@ -136,16 +135,16 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 
 **Livrables**
 - [ ] Espace d'administration générale
-- [/] Service d'autorisation centralisé (`app/Support/Autorisation`, décision 0004) — liste des permissions et accès aux espaces faits ; reste `Autorisation::peut()` et les Policies
+- [/] Service d'autorisation centralisé (`app/Support/Autorisation`, décisions 0004 et 0009) — `Autorisation::peut()`, pages, actions, périmètres et délégations faits ; restent les Policies par modèle, avec les vraies données
 - [/] Journal d'audit et sa protection — service `Journal` et lecture seule faits ; reste l'écran et son usage par chaque opération
 - [ ] Écrans de configuration de l'établissement
 
 **Scénarios**
 - [ ] REC-001 Création d'un établissement
 - [ ] REC-002 Création d'un profil administratif
-- [ ] AUT-009 Un administrateur délégué ne peut pas créer un autre administrateur
+- [x] AUT-009 Un administrateur délégué ne peut pas créer un autre administrateur — `PagesEtActionsTest`, avec la vraie création de compte
 - [x] AUT-010 Un utilisateur désactivé ne peut plus effectuer d'opération — `Aut010CompteDesactiveTest`
-- [ ] AUT-011 Une permission ne peut pas être modifiée sans délégation
+- [/] AUT-011 Une permission ne peut pas être modifiée sans délégation — refus testé (`PagesEtActionsTest`) ; à rejouer avec le vrai enregistrement
 - [ ] Les opérations administratives apparaissent dans le journal d'audit
 
 ---

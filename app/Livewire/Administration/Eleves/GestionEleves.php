@@ -3,6 +3,7 @@
 namespace App\Livewire\Administration\Eleves;
 
 use App\Enums\EtatEleve;
+use App\Livewire\Concerns\OngletsProteges;
 use App\Support\DonneesDemoEtablissement;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -17,6 +18,8 @@ use Livewire\Component;
 #[Title('Élèves')]
 class GestionEleves extends Component
 {
+    use OngletsProteges;
+
     #[Url(as: 'onglet')]
     public string $onglet = 'eleves';
 
@@ -28,21 +31,20 @@ class GestionEleves extends Component
 
     public string $rechercheParent = '';
 
-    public function mount(): void
+    /** @return array<string, array{string, string}> */
+    private function ongletsPossibles(): array
     {
-        if (! array_key_exists($this->onglet, $this->onglets())) {
-            $this->onglet = 'eleves';
-        }
-    }
-
-    /** @return array<string, string> */
-    private function onglets(): array
-    {
-        return ['eleves' => 'Élèves', 'parents' => 'Parents', 'inscriptions' => 'Inscriptions'];
+        return [
+            'eleves' => ['Élèves', 'eleves.consulter'],
+            'parents' => ['Parents', 'parents.consulter'],
+            'inscriptions' => ['Inscriptions', 'inscriptions.consulter'],
+        ];
     }
 
     public function render(): View
     {
+        $this->cadrerOnglet();
+
         $eleves = array_values(array_filter(
             DonneesDemoEtablissement::eleves(),
             fn (array $e): bool => ($this->recherche === '' || mb_stripos($e['nom'], $this->recherche) !== false || mb_stripos($e['matricule'], $this->recherche) !== false)

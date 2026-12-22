@@ -137,6 +137,7 @@ Chaque fichier commence par un commentaire d'usage. Les contrôles de formulaire
 | `x-ui.table` | tableau : slot `entete`, puis les lignes ; dans une carte `ajuste` qui défile | codé |
 | `x-ui.statut` | message de réussite (`session('statut')`), ramené à l'écran | codé |
 | `x-ui.etat-vide` | rien à montrer : icône, titre, texte | codé |
+| `x-ui.acces-provisoire` | identifiant et mot de passe provisoire à remettre, montrés une seule fois | codé |
 | `x-ui.page-message` | page réduite à un message et une action (403, 404, 419, 500, compte désactivé) | codé |
 | `x-ui.onglets` | onglets d'une page Livewire | codé |
 | `x-ui.segments` | choix en segments (enfants d'un parent) | codé |

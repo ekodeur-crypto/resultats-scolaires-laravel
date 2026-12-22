@@ -49,11 +49,15 @@ class CreerExamen extends Component
 
     public function enregistrerBrouillon(): void
     {
+        $this->authorize('examens.creer');
+
         $this->valider(brouillon: true);
     }
 
     public function ouvrir(): void
     {
+        $this->authorize('examens.creer');
+
         $this->valider(brouillon: false);
     }
 

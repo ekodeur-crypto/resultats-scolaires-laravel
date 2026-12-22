@@ -73,10 +73,13 @@
                 <x-ui.checkbox wire:model="prevenir">Prévenir les élèves et les parents</x-ui.checkbox>
             </fieldset>
 
-            <x-ui.button wire:click="ouvrirConfirmation" :disabled="$nombre === 0">
+            <x-ui.button wire:click="ouvrirConfirmation" :disabled="$nombre === 0 || ! $peutPublier">
                 {{ $nombre === 0 ? 'Publier' : 'Publier '.$nombre.' '.($nombre > 1 ? 'classes' : 'classe') }}
             </x-ui.button>
         </div>
+        @unless ($peutPublier)
+            <p class="mt-3 text-[13px] text-text-muted">Vous pouvez préparer cette publication, mais pas la publier.</p>
+        @endunless
         <x-ui.erreur pour="classes" cle="classesChoisies" class="mt-3" />
     </x-ui.card>
 

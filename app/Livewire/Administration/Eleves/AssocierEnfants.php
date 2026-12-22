@@ -51,6 +51,8 @@ class AssocierEnfants extends Component
 
     public function choisir(string $eleve): void
     {
+        $this->authorize('parents.associer');
+
         if (array_key_exists($eleve, $this->elevesDisponibles())) {
             $this->eleveChoisi = $eleve;
             $this->reset('recherche');
@@ -65,11 +67,15 @@ class AssocierEnfants extends Component
 
     public function retirer(string $eleve): void
     {
+        $this->authorize('parents.dissocier');
+
         $this->associes = array_values(array_filter($this->associes, fn (array $a): bool => $a['eleve'] !== $eleve));
     }
 
     public function enregistrer(): void
     {
+        $this->authorize('parents.associer');
+
         $this->validate(['lien' => ['required', 'in:'.implode(',', array_keys(DonneesDemoEtablissement::liens()))]]);
 
         if ($this->eleveChoisi !== null) {

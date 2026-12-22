@@ -3,12 +3,21 @@
 namespace Tests\Feature\Livewire\Administration\Publication;
 
 use App\Livewire\Administration\Publication\PreparerPublication;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Préparation de la publication (F-PUB-001, F-PUB-002, RB-PUB-001). */
 class PreparerPublicationTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('proviseur');
+    }
+
     public function test_confirmation_does_not_open_without_the_scheduled_date(): void
     {
         Livewire::test(PreparerPublication::class)
