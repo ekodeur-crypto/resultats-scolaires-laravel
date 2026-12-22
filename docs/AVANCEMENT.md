@@ -64,23 +64,23 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 - [/] Arbitrer les points à préciser qui conditionnent les premiers lots (voir « Points à préciser » plus bas)
 - [ ] Définir l'équipe de réalisation, les rôles et le rythme de travail
 - [x] Choisir l'architecture et les technologies — Laravel 13, Livewire 4, Spatie Permission, Tailwind 4 (`docs/decisions/0001` à `0006`)
-- [ ] Concevoir le modèle de données initial
-- [ ] Définir la liste définitive des permissions techniques à partir de MP-001
+- [x] Concevoir le modèle de données initial — document 09 du Drive, lots 1 à 3 (`docs/decisions/0008`)
+- [x] Définir la liste définitive des permissions techniques à partir de MP-001 — 141 permissions (`MatricePermissions`)
 - [x] Réaliser les maquettes des principaux écrans — canevas Claude Design (plus de 80 écrans)
 - [/] Mettre en place les environnements, l'intégration continue et les tests automatisés — tests en place ; CI et environnement de recette à faire
 - [ ] Estimer la durée de chaque lot
 
 **Livrables**
 - [x] Dossier d'architecture technique (`docs/architecture.md`, `docs/decisions/`)
-- [ ] Modèle de données initial
-- [ ] Liste des permissions techniques
+- [x] Modèle de données initial — migrations et modèles des lots 1 à 3
+- [x] Liste des permissions techniques
 - [/] Maquettes des espaces administration, enseignant, élève et parent — faites, à faire valider
 - [ ] Environnements opérationnels (recette)
 - [ ] Planning détaillé avec durées estimées
 
 **Critères de validation**
 - [/] Les choix techniques sont documentés et validés — documentés
-- [ ] Le modèle de données sépare dossier permanent et inscription annuelle, et historise les configurations d'examens
+- [/] Le modèle de données sépare dossier permanent et inscription annuelle (fait), et historise les configurations d'examens (paramètres versionnés ; la copie par examen vient au lot 4)
 - [ ] Les maquettes sont validées par le proviseur ou son représentant
 - [ ] Un déploiement de test sur l'environnement de recette fonctionne
 
@@ -101,7 +101,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
     - Parent : enfants, résultats, documents, notifications
 
 > [!note] Écran codé ≠ exigence livrée
-> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, mais pas encore la base, les Actions, les Policies, l'audit ni les tests REC et AUT.
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais pas encore les Actions, les Policies, l'audit ni les tests REC et AUT.
 
 ---
 

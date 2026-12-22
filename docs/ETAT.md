@@ -7,8 +7,10 @@
 
 **Lot 0 : cadrage et socle technique** (PD-001 § 5.1), en cours. Les écrans des quatre espaces et de l'accès sont codés avec des données de démonstration.
 
-**Prochaine étape : le modèle de données initial** (dossier permanent séparé de l'inscription annuelle, configurations d'examens historisées), à faire valider avant toute migration métier.
-Ensuite, pour clore le lot 0 : liste des permissions techniques (MP-001), validation des maquettes par le proviseur, CI et environnement de recette (D6), planning. Puis lot 1 : connexion, comptes, permissions, audit.
+Le modèle de données des lots 1 à 3 est en place : tables, modèles, rôles et 141 permissions (décision 0008). Les écrans ne l'utilisent pas encore.
+
+**Prochaine étape : le lot 1**, en commençant par la connexion par identifiant, puis `Autorisation::peut()`, les comptes et l'audit.
+Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
 
@@ -21,10 +23,13 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 |---|---|---|---|
 | D4 | Bibliothèque de calcul décimal exact (ex. `brick/math`) | Pas de float dans les notes (règles § 4) | Lot 5 |
 | D5 | Génération PDF des bulletins (DomPDF, Browsershot…) | Mise en page des bulletins | Lot 8 |
-| D6 | Base de données de production (MySQL ou MariaDB, version) et hébergement | Contraintes, sauvegardes | Lot 0 |
-| D7 | Reprise des données de la première version ? | Scripts d'import | Lot 3 |
+| D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
+| D9 | Droits « C » des enseignants (consulter un dossier élève, un examen, un résultat…) : donnés d'office dans la limite de leurs affectations, ou accordés un par un ? Aujourd'hui : aucun n'est donné | Un enseignant n'a que 9 permissions | Lot 1 |
+| D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **Modèle de données** des lots 1 à 3, avec H1 à H9 et Q1 à Q7 du document 09 → `docs/decisions/0008`.
+- **D7** : reprise de l'identité seulement, pas des notes (Q6 du document 09).
 - **D2** : Livewire 4, composants à classe → `docs/decisions/0006`.
 - **D1** : un seul établissement, migrable plus tard → `docs/decisions/0003`.
 - **D3** : Spatie + couche périmètres et délégations → `docs/decisions/0004`.
@@ -44,3 +49,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Suivi mis à jour après les sessions du 18 au 20 décembre : écrans administration, enseignant, élève, parent et accès codés d'après la maquette (données de démo). Toutes les pages parcourues en local : une erreur 500 et quatre écrans sans lien, notés dans les anomalies d'`AVANCEMENT.md`. Aucune décision nouvelle ; aucune exigence F-, REC- ou AUT- validée.
 - **2026-12-22** — Revue du front puis corrections : 6 anomalies corrigées avec leurs tests (1 et 3 à 7 d'`AVANCEMENT.md`), composants partagés ajoutés (DESIGN.md § 5), textes de validation et pages d'erreur en français, boutons sans action désactivés (« Bientôt disponible »). Le contrôle d'une note lit le barème (`App\Rules\NoteSurBareme`), plus de 20 en dur. Aucune décision nouvelle ; champ « motif » de la délibération à faire valider avec les maquettes.
 - **2026-12-22** — Branche `lot-0/ecrans-acces` récupérée (seule branche qui avait du nouveau), puis tout le travail du 22 réuni dans la branche `lot-0/revue-front`. Ses écrans passent par `x-ui.field` ; `/connexion/erreur` utilise la même page de connexion, l'ancienne vue `auth/connexion` est retirée. Suivi court ajouté dans le Drive ; la source reste `AVANCEMENT.md`. Aucune décision nouvelle.
+- **2026-12-22** — PR n° 4 ouverte (`lot-0/revue-front` vers `main`). MCD (document 09) relu puis traduit en 11 migrations, 36 modèles, énumérations et factories ; 141 permissions tirées de MP-001. Décision 0008, D7 tranchée, D9 et D10 ouvertes. Schéma testé sur SQLite, MariaDB et MySQL. Branche `lot-0/modele-donnees`.
