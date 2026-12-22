@@ -3,7 +3,7 @@
     <x-ui.entete-page titre="Promotions" sous-titre="Passage vers 2027-2028">
         <x-slot:actions>
             {{-- TODO lot 7 : Action AppliquerPromotions (permission dédiée, transaction, audit) ; la confirmation n'est pas maquettée. --}}
-            <x-ui.button>Appliquer les promotions</x-ui.button>
+            <x-ui.button bientot>Appliquer les promotions</x-ui.button>
         </x-slot:actions>
     </x-ui.entete-page>
 
@@ -13,31 +13,28 @@
     </x-ui.alert>
 
     <x-ui.card ajuste class="mt-4 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="px-5 py-3">Classe</th>
-                    <th scope="col" class="px-3 py-3">Élèves</th>
-                    <th scope="col" class="px-3 py-3">Admis</th>
-                    <th scope="col" class="px-3 py-3">Redoublants</th>
-                    <th scope="col" class="px-3 py-3">Ajournés</th>
-                    <th scope="col" class="px-5 py-3">État</th>
+        <x-ui.table>
+            <x-slot:entete>
+                <th scope="col" class="px-5 py-3">Classe</th>
+                <th scope="col" class="px-3 py-3">Élèves</th>
+                <th scope="col" class="px-3 py-3">Admis</th>
+                <th scope="col" class="px-3 py-3">Redoublants</th>
+                <th scope="col" class="px-3 py-3">Ajournés</th>
+                <th scope="col" class="px-5 py-3">État</th>
+            </x-slot:entete>
+
+            @foreach ($classes as $classe)
+                <tr class="border-t border-line">
+                    <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $classe['classe'] }}</th>
+                    <td class="px-3 py-3.5">{{ $classe['eleves'] }}</td>
+                    <td class="px-3 py-3.5">{{ $classe['admis'] ?? '—' }}</td>
+                    <td class="px-3 py-3.5">{{ $classe['redoublants'] ?? '—' }}</td>
+                    <td class="px-3 py-3.5">{{ $classe['ajournes'] ?? '—' }}</td>
+                    <td class="px-5 py-3.5">
+                        <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($classes as $classe)
-                    <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $classe['classe'] }}</th>
-                        <td class="px-3 py-3.5">{{ $classe['eleves'] }}</td>
-                        <td class="px-3 py-3.5">{{ $classe['admis'] ?? '—' }}</td>
-                        <td class="px-3 py-3.5">{{ $classe['redoublants'] ?? '—' }}</td>
-                        <td class="px-3 py-3.5">{{ $classe['ajournes'] ?? '—' }}</td>
-                        <td class="px-5 py-3.5">
-                            <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @endforeach
+        </x-ui.table>
     </x-ui.card>
 </x-layouts::administration>

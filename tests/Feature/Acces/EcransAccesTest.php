@@ -65,4 +65,23 @@ class EcransAccesTest extends TestCase
         $this->get(route('mot-de-passe.envoye'))
             ->assertRedirect(route('mot-de-passe.oublie'));
     }
+
+    public function test_les_erreurs_sont_reliees_aux_champs(): void
+    {
+        $this->followingRedirects()
+            ->from(route('connexion'))
+            ->post(route('connexion.store'), ['email' => '', 'password' => ''])
+            ->assertSee('aria-describedby="email-erreur"', false)
+            ->assertSee('id="email-erreur"', false)
+            ->assertSee('aria-describedby="password-erreur"', false)
+            ->assertSee('id="password-erreur"', false);
+    }
+
+    public function test_l_etat_refuse_utilise_la_meme_page_de_connexion(): void
+    {
+        $this->get(route('connexion.erreur'))
+            ->assertOk()
+            ->assertSee('Adresse e-mail ou mot de passe incorrect.')
+            ->assertSee(route('mot-de-passe.oublie'));
+    }
 }

@@ -3,8 +3,8 @@
 namespace App\Livewire\Administration\Publication;
 
 use App\Support\DonneesDemo;
-use Illuminate\Support\Arr;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -36,12 +36,7 @@ class PreparerPublication extends Component
 
     public function ouvrirConfirmation(): void
     {
-        $this->nettoyerSelection();
-
-        if ($this->classesChoisies === []) {
-            return;
-        }
-
+        $this->verifier();
         $this->confirmationOuverte = true;
     }
 
@@ -52,21 +47,13 @@ class PreparerPublication extends Component
 
     public function publier(): void
     {
-        $this->nettoyerSelection();
-
-        $this->validate([
-            'classesChoisies' => ['required', 'array', 'min:1'],
-            'quand' => ['required', 'in:maintenant,programmer'],
-            'dateProgrammee' => ['nullable', 'required_if:quand,programmer', 'date', 'after:now'],
-        ], [
-            'classesChoisies.required' => 'Choisissez au moins une classe à publier.',
-            'dateProgrammee.required_if' => 'Indiquez la date et l’heure de publication.',
-            'dateProgrammee.after' => 'La date de publication doit être dans le futur.',
-        ]);
+        // On ferme d'abord : si la vérification échoue, le message ne reste pas caché derrière la boîte.
+        $this->confirmationOuverte = false;
+        $this->verifier();
 
         // TODO lot 9 : Action PublierResultats (transaction, notifications, audit).
-        session()->flash('statut', count($this->classesChoisies).' classe(s) publiée(s) (maquette : rien n’est enregistré).');
-        $this->confirmationOuverte = false;
+        $nombre = count($this->classesChoisies);
+        session()->flash('statut', $nombre.($nombre > 1 ? ' classes publiées' : ' classe publiée').' (maquette : rien n’est enregistré).');
     }
 
     public function render(): View
@@ -80,6 +67,22 @@ class PreparerPublication extends Component
             'nombre' => count($choisies),
             'eleves' => array_sum(array_column($choisies, 'eleves')),
             'noms' => Arr::join(array_column($choisies, 'nom'), ', ', ' et '),
+        ]);
+    }
+
+    /** Contrôle fait avant la confirmation, puis de nouveau à la publication (F-PUB-002). */
+    private function verifier(): void
+    {
+        $this->nettoyerSelection();
+
+        $this->validate([
+            'classesChoisies' => ['required', 'array', 'min:1'],
+            'quand' => ['required', 'in:maintenant,programmer'],
+            'dateProgrammee' => ['exclude_unless:quand,programmer', 'required', 'date', 'after:now'],
+        ], [
+            'classesChoisies.required' => 'Choisissez au moins une classe à publier.',
+            'dateProgrammee.required' => 'Indiquez la date et l’heure de publication.',
+            'dateProgrammee.after' => 'La date de publication doit être dans le futur.',
         ]);
     }
 

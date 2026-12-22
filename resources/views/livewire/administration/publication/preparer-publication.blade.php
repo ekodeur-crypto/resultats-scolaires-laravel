@@ -2,60 +2,55 @@
 <div>
     <x-ui.entete-page titre="Publier les résultats" :sous-titre="$examen" />
 
-    @if (session('statut'))
-        <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert>
-    @endif
+    <x-ui.statut />
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="w-12 px-5 py-3"><span class="sr-only">Choisir</span></th>
-                    <th scope="col" class="px-3 py-3">Classe</th>
-                    <th scope="col" class="px-3 py-3">Élèves</th>
-                    <th scope="col" class="px-3 py-3">Notes</th>
-                    <th scope="col" class="px-3 py-3">Délibération</th>
-                    <th scope="col" class="px-3 py-3">Bulletins</th>
-                    <th scope="col" class="px-3 py-3">État</th>
+        <x-ui.table>
+            <x-slot:entete>
+                <th scope="col" class="w-12 px-5 py-3"><span class="sr-only">Choisir</span></th>
+                <th scope="col" class="px-3 py-3">Classe</th>
+                <th scope="col" class="px-3 py-3">Élèves</th>
+                <th scope="col" class="px-3 py-3">Notes</th>
+                <th scope="col" class="px-3 py-3">Délibération</th>
+                <th scope="col" class="px-3 py-3">Bulletins</th>
+                <th scope="col" class="px-3 py-3">État</th>
+            </x-slot:entete>
+
+            @foreach ($classes as $classe)
+                <tr wire:key="classe-{{ $classe['slug'] }}" @class(['border-t border-line', 'text-text-muted' => ! $classe['prete']])>
+                    <td class="px-5 py-3">
+                        <x-ui.checkbox value="{{ $classe['slug'] }}" wire:model.live="classesChoisies"
+                                       aria-label="Publier {{ $classe['nom'] }}" :disabled="! $classe['prete']" />
+                    </td>
+                    <th scope="row" @class(['px-3 py-3 text-left font-semibold', 'text-text' => $classe['prete']])>{{ $classe['nom'] }}</th>
+                    <td class="px-3 py-3">{{ $classe['eleves'] }}</td>
+                    <td class="px-3 py-3">
+                        <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
+                    </td>
+                    <td class="px-3 py-3">
+                        @if ($classe['deliberation'])
+                            <span class="inline-flex items-center gap-1 text-succes"><x-ui.icon nom="check-circle" taille="size-3.5" />Faite</span>
+                        @else
+                            À faire
+                        @endif
+                    </td>
+                    <td class="px-3 py-3">
+                        @if ($classe['bulletins'])
+                            <span class="inline-flex items-center gap-1 text-succes"><x-ui.icon nom="check-circle" taille="size-3.5" />Générés</span>
+                        @else
+                            À générer
+                        @endif
+                    </td>
+                    <td class="px-3 py-3">
+                        @if ($classe['prete'])
+                            <span class="inline-flex items-center gap-1 text-succes"><x-ui.icon nom="check-circle" taille="size-3.5" />Prête</span>
+                        @else
+                            Non prête
+                        @endif
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($classes as $classe)
-                    <tr wire:key="classe-{{ $classe['slug'] }}" @class(['border-t border-line', 'text-text-muted' => ! $classe['prete']])>
-                        <td class="px-5 py-3">
-                            <x-ui.checkbox value="{{ $classe['slug'] }}" wire:model.live="classesChoisies"
-                                           aria-label="Publier {{ $classe['nom'] }}" :disabled="! $classe['prete']" />
-                        </td>
-                        <th scope="row" @class(['px-3 py-3 text-left font-semibold', 'text-text' => $classe['prete']])>{{ $classe['nom'] }}</th>
-                        <td class="px-3 py-3">{{ $classe['eleves'] }}</td>
-                        <td class="px-3 py-3">
-                            <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
-                        </td>
-                        <td class="px-3 py-3">
-                            @if ($classe['deliberation'])
-                                <span class="inline-flex items-center gap-1 text-succes"><x-ui.icon nom="check-circle" taille="size-3.5" />Faite</span>
-                            @else
-                                À faire
-                            @endif
-                        </td>
-                        <td class="px-3 py-3">
-                            @if ($classe['bulletins'])
-                                <span class="inline-flex items-center gap-1 text-succes"><x-ui.icon nom="check-circle" taille="size-3.5" />Générés</span>
-                            @else
-                                À générer
-                            @endif
-                        </td>
-                        <td class="px-3 py-3">
-                            @if ($classe['prete'])
-                                <span class="inline-flex items-center gap-1 text-succes"><x-ui.icon nom="check-circle" taille="size-3.5" />Prête</span>
-                            @else
-                                Non prête
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @endforeach
+        </x-ui.table>
     </x-ui.card>
 
     <p class="mt-3 text-[13px] text-text-muted">Une classe est prête quand ses notes sont validées, sa délibération faite et ses bulletins générés.</p>
@@ -71,9 +66,8 @@
                 @if ($quand === 'programmer')
                     <div class="w-full sm:w-80">
                         <label for="date-publication" class="sr-only">Date et heure de publication</label>
-                        <x-ui.date-heure id="date-publication" wire:model="dateProgrammee" :min="now()->toDateString()"
-                                         :invalide="$errors->has('dateProgrammee')" />
-                        @error('dateProgrammee') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
+                        <x-ui.date-heure id="date-publication" wire:model="dateProgrammee" :min="now()->toDateString()" />
+                        <x-ui.erreur pour="date-publication" cle="dateProgrammee" />
                     </div>
                 @endif
                 <x-ui.checkbox wire:model="prevenir">Prévenir les élèves et les parents</x-ui.checkbox>
@@ -83,7 +77,7 @@
                 {{ $nombre === 0 ? 'Publier' : 'Publier '.$nombre.' '.($nombre > 1 ? 'classes' : 'classe') }}
             </x-ui.button>
         </div>
-        @error('classesChoisies') <p class="mt-3 text-[13px] text-danger">{{ $message }}</p> @enderror
+        <x-ui.erreur pour="classes" cle="classesChoisies" class="mt-3" />
     </x-ui.card>
 
     {{-- Confirmation (maquette 11) --}}

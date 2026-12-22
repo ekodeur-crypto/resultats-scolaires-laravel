@@ -5,7 +5,7 @@
     <x-ui.entete-page :titre="$eleve['nom']" :sous-titre="'Matricule '.$eleve['matricule'].' · '.$eleve['classe']" :retour="route('administration.eleves.index')" retour-libelle="Élèves">
         <x-slot:actions>
             <x-ui.button variante="secondaire" :href="route('administration.eleves.classe', $eleve['slug'])">Changer de classe</x-ui.button>
-            <x-ui.button variante="secondaire">Modifier</x-ui.button>
+            <x-ui.button variante="secondaire" bientot>Modifier</x-ui.button>
         </x-slot:actions>
     </x-ui.entete-page>
 
@@ -28,24 +28,21 @@
             <p class="text-[13px] text-text-muted">Un parent ne voit que les enfants qui lui sont associés.</p>
             @if ($dossier['parents'])
                 <div class="mt-3 overflow-x-auto rounded-md border border-line">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-[13px] font-medium text-text-muted">
-                                <th scope="col" class="px-4 py-2.5">Nom</th>
-                                <th scope="col" class="px-3 py-2.5">Lien</th>
-                                <th scope="col" class="px-4 py-2.5">Contact</th>
+                    <x-ui.table>
+                        <x-slot:entete>
+                            <th scope="col" class="px-4 py-2.5">Nom</th>
+                            <th scope="col" class="px-3 py-2.5">Lien</th>
+                            <th scope="col" class="px-4 py-2.5">Contact</th>
+                        </x-slot:entete>
+
+                        @foreach ($dossier['parents'] as $parent)
+                            <tr class="border-t border-line">
+                                <th scope="row" class="px-4 py-3 text-left font-semibold">{{ $parent['nom'] }}</th>
+                                <td class="px-3 py-3">{{ $parent['lien'] }}</td>
+                                <td class="px-4 py-3">{{ $parent['contact'] }}</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($dossier['parents'] as $parent)
-                                <tr class="border-t border-line">
-                                    <th scope="row" class="px-4 py-3 text-left font-semibold">{{ $parent['nom'] }}</th>
-                                    <td class="px-3 py-3">{{ $parent['lien'] }}</td>
-                                    <td class="px-4 py-3">{{ $parent['contact'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                        @endforeach
+                    </x-ui.table>
                 </div>
             @else
                 <p class="mt-3 text-sm text-text-muted">Aucun parent associé pour le moment.</p>
@@ -55,24 +52,21 @@
         <x-ui.card titre="Parcours">
             @if ($dossier['parcours'])
                 <div class="overflow-x-auto rounded-md border border-line">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-[13px] font-medium text-text-muted">
-                                <th scope="col" class="px-4 py-2.5">Année</th>
-                                <th scope="col" class="px-3 py-2.5">Classe</th>
-                                <th scope="col" class="px-4 py-2.5">Décision</th>
+                    <x-ui.table>
+                        <x-slot:entete>
+                            <th scope="col" class="px-4 py-2.5">Année</th>
+                            <th scope="col" class="px-3 py-2.5">Classe</th>
+                            <th scope="col" class="px-4 py-2.5">Décision</th>
+                        </x-slot:entete>
+
+                        @foreach ($dossier['parcours'] as $ligne)
+                            <tr class="border-t border-line">
+                                <th scope="row" class="px-4 py-3 text-left font-normal">{{ $ligne['annee'] }}</th>
+                                <td class="px-3 py-3">{{ $ligne['classe'] }}</td>
+                                <td class="px-4 py-3">{{ $ligne['decision'] }}</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($dossier['parcours'] as $ligne)
-                                <tr class="border-t border-line">
-                                    <th scope="row" class="px-4 py-3 text-left font-normal">{{ $ligne['annee'] }}</th>
-                                    <td class="px-3 py-3">{{ $ligne['classe'] }}</td>
-                                    <td class="px-4 py-3">{{ $ligne['decision'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                        @endforeach
+                    </x-ui.table>
                 </div>
             @else
                 <p class="text-sm text-text-muted">Aucun parcours enregistré pour le moment.</p>

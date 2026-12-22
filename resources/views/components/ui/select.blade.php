@@ -8,8 +8,8 @@
     - `options`     tableau valeur => libellé (l'ordre est conservé) ;
     - `valeur`      valeur initiale si on n'utilise pas wire:model / x-model ;
     - `name`        ajoute un champ caché, pour un formulaire classique ;
-    - `invalide`    bordure d'alerte (saisie à vérifier) ;
-    md (40 px, par défaut), sm (32 px) ou lg (44 px, espaces élève et parent)
+    - `invalide`    bordure d'alerte ; automatique si la propriété de wire:model est en erreur ;
+    - `taille`      md (40 px, par défaut), sm (32 px) ou lg (44 px, espaces élève et parent)
 
     Répartition des attributs : wire:model, x-model et class vont sur l'enveloppe (où vit la
     valeur) ; id, aria-*, disabled… vont sur le bouton, pour qu'un <label for> le désigne.
@@ -31,7 +31,8 @@
     $libelleInitial = $liste->firstWhere('valeur', $valeur)['libelle'] ?? null;
 
     $attributsEnveloppe = $attributes->filter(fn ($v, $cle) => str_starts_with($cle, 'wire:model') || str_starts_with($cle, 'x-model') || $cle === 'class');
-    $attributsBouton = $attributes->filter(fn ($v, $cle) => ! str_starts_with($cle, 'wire:model') && ! str_starts_with($cle, 'x-model') && $cle !== 'class');
+    $attributsBouton = $attributes->filter(fn ($v, $cle) => ! str_starts_with($cle, 'wire:model') && ! str_starts_with($cle, 'x-model') && $cle !== 'class' && $cle !== 'aria-describedby');
+    ['invalide' => $invalide, 'decritPar' => $decritPar] = \App\Support\EtatChamp::pour($attributes, $errors ?? null, $invalide);
 @endphp
 
 <div x-data="selecteur({ options: @js($liste), valeur: @js($valeur), placeholder: @js($placeholder) })"
@@ -52,6 +53,8 @@
             :aria-activedescendant="ouvert && actif >= 0 ? $id('selecteur') + '-' + actif : null"
             @click="basculer()"
             @keydown="touche($event)"
+            @if ($invalide) aria-invalid="true" @endif
+            @if ($decritPar) aria-describedby="{{ $decritPar }}" @endif
             {{ $attributsBouton->class([
                 'flex w-full items-center justify-between gap-2 rounded-md border bg-surface px-3 text-left',
                 'disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-text-subtle',

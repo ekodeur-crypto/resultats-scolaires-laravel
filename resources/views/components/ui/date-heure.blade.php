@@ -7,21 +7,24 @@
         <x-ui.date-heure id="date-publication" wire:model="dateProgrammee" :min="now()->toDateString()" />
 
     - `min`        premier jour sélectionnable (AAAA-MM-JJ) ; les jours avant sont grisés ;
-    - `invalide`   bordure d'alerte.
+    - `invalide`   bordure d'alerte ; automatique si la propriété de wire:model est en erreur ;
+    - `avec-heure` false pour une date seule : utiliser x-ui.date.
 
     Comme x-ui.select : wire:model / x-model / class sur l'enveloppe, id et aria-* sur le bouton.
 --}}
-@props(['min' => null, 'placeholder' => 'Choisir une date', 'invalide' => false])
+@props(['min' => null, 'placeholder' => 'Choisir une date', 'invalide' => false, 'avecHeure' => true])
 
 @php
     $attributsEnveloppe = $attributes->filter(fn ($v, $cle) => str_starts_with($cle, 'wire:model') || str_starts_with($cle, 'x-model') || $cle === 'class');
-    $attributsBouton = $attributes->filter(fn ($v, $cle) => ! str_starts_with($cle, 'wire:model') && ! str_starts_with($cle, 'x-model') && $cle !== 'class');
+    $attributsBouton = $attributes->filter(fn ($v, $cle) => ! str_starts_with($cle, 'wire:model') && ! str_starts_with($cle, 'x-model') && $cle !== 'class' && $cle !== 'aria-describedby');
+    ['invalide' => $invalide, 'decritPar' => $decritPar] = \App\Support\EtatChamp::pour($attributes, $errors ?? null, $invalide);
     $heures = collect(range(0, 23))->mapWithKeys(fn ($h) => [sprintf('%02d', $h) => sprintf('%02d h', $h)])->all();
     $minutes = ['00' => '00', '15' => '15', '30' => '30', '45' => '45'];
+    $annees = collect(range(now()->year + 5, now()->year - 40))->mapWithKeys(fn ($a) => [$a => $a])->all();
     $joursSemaine = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 @endphp
 
-<div x-data="dateHeure({ valeur: null, min: @js($min), placeholder: @js($placeholder) })"
+<div x-data="dateHeure({ valeur: null, min: @js($min), placeholder: @js($placeholder), avecHeure: @js($avecHeure) })"
      x-modelable="valeur"
      x-id="['date-heure']"
      @click.outside="ouvert && fermer(false)"
@@ -31,6 +34,8 @@
     <button type="button" x-ref="bouton"
             aria-haspopup="dialog" :aria-expanded="ouvert.toString()" :aria-controls="$id('date-heure')"
             @click="ouvert ? fermer() : ouvrir()"
+            @if ($invalide) aria-invalid="true" @endif
+            @if ($decritPar) aria-describedby="{{ $decritPar }}" @endif
             {{ $attributsBouton->class([
                 'flex h-10 w-full items-center gap-2 rounded-md border bg-surface px-3 text-left text-sm',
                 'disabled:cursor-not-allowed disabled:bg-surface-sunken',
@@ -42,7 +47,7 @@
     </button>
 
     {{-- Panneau : calendrier + heure --}}
-    <div x-show="ouvert" x-cloak :id="$id('date-heure')" role="dialog" aria-label="Choisir la date et l’heure"
+    <div x-show="ouvert" x-cloak :id="$id('date-heure')" role="dialog" aria-label="{{ $avecHeure ? 'Choisir la date et l’heure' : 'Choisir la date' }}"
          :style="`top: ${position.top}px; left: ${position.left}px`"
          class="fixed z-50 w-80 rounded-lg border border-line bg-surface p-4 shadow-flotte">
 
@@ -52,7 +57,12 @@
                     class="flex size-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text">
                 <x-ui.icon nom="chevron-left" />
             </button>
-            <p class="text-sm font-semibold" aria-live="polite" x-text="titreMois"></p>
+            <div class="flex items-center gap-2">
+                <p class="text-sm font-semibold" aria-live="polite" x-text="titreMois"></p>
+                @unless ($avecHeure)
+                    <x-ui.select :options="$annees" x-model="annee" taille="sm" class="w-24" aria-label="Année" />
+                @endunless
+            </div>
             <button type="button" @click="changerMois(1)" aria-label="Mois suivant"
                     class="flex size-9 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text">
                 <x-ui.icon nom="chevron-right" />
@@ -85,16 +95,18 @@
         </div>
 
         {{-- Heure : deux sélecteurs maison liés à l'état du panneau --}}
-        <div class="mt-4 flex items-end gap-2 border-t border-line pt-4">
-            <div class="flex-1">
-                <label :for="$id('date-heure') + '-h'" class="block text-[13px] font-medium text-text-muted">Heure</label>
-                <x-ui.select :options="$heures" x-model="heure" taille="sm" class="mt-1" x-bind:id="$id('date-heure') + '-h'" />
+        @if ($avecHeure)
+            <div class="mt-4 flex items-end gap-2 border-t border-line pt-4">
+                <div class="flex-1">
+                    <label :for="$id('date-heure') + '-h'" class="block text-[13px] font-medium text-text-muted">Heure</label>
+                    <x-ui.select :options="$heures" x-model="heure" taille="sm" class="mt-1" x-bind:id="$id('date-heure') + '-h'" />
+                </div>
+                <div class="flex-1">
+                    <label :for="$id('date-heure') + '-m'" class="block text-[13px] font-medium text-text-muted">Minutes</label>
+                    <x-ui.select :options="$minutes" x-model="minute" taille="sm" class="mt-1" x-bind:id="$id('date-heure') + '-m'" />
+                </div>
+                <x-ui.button taille="sm" x-on:click="fermer()" x-bind:disabled="! date">Valider</x-ui.button>
             </div>
-            <div class="flex-1">
-                <label :for="$id('date-heure') + '-m'" class="block text-[13px] font-medium text-text-muted">Minutes</label>
-                <x-ui.select :options="$minutes" x-model="minute" taille="sm" class="mt-1" x-bind:id="$id('date-heure') + '-m'" />
-            </div>
-            <x-ui.button taille="sm" x-on:click="fermer()" x-bind:disabled="! date">Valider</x-ui.button>
-        </div>
+        @endif
     </div>
 </div>

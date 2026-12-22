@@ -2,28 +2,20 @@
 <div>
     <x-ui.entete-page titre="Nouvelle année scolaire" :retour="route('administration.annees.index')" retour-libelle="Années scolaires" />
 
-    @if (session('statut'))
-        <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert>
-    @endif
+    <x-ui.statut />
 
     <div class="mt-6 space-y-6">
         <x-ui.card titre="Période">
             <div class="grid gap-4 sm:grid-cols-3">
-                <div>
-                    <label for="nom" class="mb-1.5 block text-[13px] font-medium">Nom</label>
-                    <x-ui.input id="nom" wire:model="nom" :invalide="$errors->has('nom')" class="w-full" />
-                    @error('nom') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="debut" class="mb-1.5 block text-[13px] font-medium">Début</label>
-                    <x-ui.input id="debut" type="date" wire:model="debut" :invalide="$errors->has('debut')" class="w-full" />
-                    @error('debut') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="fin" class="mb-1.5 block text-[13px] font-medium">Fin</label>
-                    <x-ui.input id="fin" type="date" wire:model="fin" :invalide="$errors->has('fin')" class="w-full" />
-                    @error('fin') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
+                <x-ui.field pour="nom" libelle="Nom">
+                    <x-ui.input id="nom" wire:model="nom" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="debut" libelle="Début">
+                    <x-ui.date id="debut" wire:model="debut" />
+                </x-ui.field>
+                <x-ui.field pour="fin" libelle="Fin">
+                    <x-ui.date id="fin" wire:model="fin" />
+                </x-ui.field>
             </div>
         </x-ui.card>
 

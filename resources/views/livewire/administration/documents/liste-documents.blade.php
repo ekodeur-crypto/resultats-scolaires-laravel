@@ -2,8 +2,8 @@
 <div>
     <x-ui.entete-page titre="Documents" :sous-titre="$examen">
         <x-slot:actions>
-            <x-ui.button variante="secondaire"><x-ui.icon nom="download" />Exporter en Excel</x-ui.button>
-            <x-ui.button variante="secondaire"><x-ui.icon nom="download" />Exporter en PDF</x-ui.button>
+            <x-ui.button variante="secondaire" bientot><x-ui.icon nom="download" />Exporter en Excel</x-ui.button>
+            <x-ui.button variante="secondaire" bientot><x-ui.icon nom="download" />Exporter en PDF</x-ui.button>
         </x-slot:actions>
     </x-ui.entete-page>
 
@@ -11,40 +11,37 @@
 
     @if ($onglet === 'bulletins')
         <x-ui.card ajuste class="mt-4 overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="text-left text-[13px] font-medium text-text-muted">
-                        <th scope="col" class="px-5 py-3">Classe</th>
-                        <th scope="col" class="px-3 py-3">Résultats</th>
-                        <th scope="col" class="px-3 py-3">Bulletins</th>
-                        <th scope="col" class="px-3 py-3">Relevés</th>
-                        <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
+            <x-ui.table>
+                <x-slot:entete>
+                    <th scope="col" class="px-5 py-3">Classe</th>
+                    <th scope="col" class="px-3 py-3">Résultats</th>
+                    <th scope="col" class="px-3 py-3">Bulletins</th>
+                    <th scope="col" class="px-3 py-3">Relevés</th>
+                    <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
+                </x-slot:entete>
+
+                @foreach ($documents as $document)
+                    <tr wire:key="document-{{ $document['nom'] }}" class="border-t border-line">
+                        <th scope="row" class="px-5 py-3 text-left font-semibold">{{ $document['nom'] }}</th>
+                        <td class="px-3 py-3">
+                            @if ($document['resultats'])
+                                <x-ui.badge etat="succes" icone="check-circle">{{ $document['resultats'] }}</x-ui.badge>
+                            @else
+                                <x-ui.badge etat="alerte" icone="alert">Non validés</x-ui.badge>
+                            @endif
+                        </td>
+                        <td class="px-3 py-3">{{ $document['bulletins'] ?? '—' }}</td>
+                        <td class="px-3 py-3">{{ $document['releves'] ?? '—' }}</td>
+                        <td class="px-5 py-3 text-right">
+                            @if ($document['resultats'])
+                                <x-ui.button variante="discret" taille="sm" bientot>Régénérer<span class="sr-only"> les documents de {{ $document['nom'] }}</span></x-ui.button>
+                            @else
+                                <span class="text-[13px] text-text-muted">Indisponible</span>
+                            @endif
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($documents as $document)
-                        <tr wire:key="document-{{ $document['nom'] }}" class="border-t border-line">
-                            <th scope="row" class="px-5 py-3 text-left font-semibold">{{ $document['nom'] }}</th>
-                            <td class="px-3 py-3">
-                                @if ($document['resultats'])
-                                    <x-ui.badge etat="succes" icone="check-circle">{{ $document['resultats'] }}</x-ui.badge>
-                                @else
-                                    <x-ui.badge etat="alerte" icone="alert">Non validés</x-ui.badge>
-                                @endif
-                            </td>
-                            <td class="px-3 py-3">{{ $document['bulletins'] ?? '—' }}</td>
-                            <td class="px-3 py-3">{{ $document['releves'] ?? '—' }}</td>
-                            <td class="px-5 py-3 text-right">
-                                @if ($document['resultats'])
-                                    <x-ui.button variante="discret" taille="sm">Régénérer<span class="sr-only"> les documents de {{ $document['nom'] }}</span></x-ui.button>
-                                @else
-                                    <span class="text-[13px] text-text-muted">Indisponible</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                @endforeach
+            </x-ui.table>
         </x-ui.card>
     @else
         <x-ui.card class="mt-4">

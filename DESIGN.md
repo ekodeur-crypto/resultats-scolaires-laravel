@@ -116,30 +116,40 @@ Graisses : 400 texte, 500 libellés et éléments actifs, 600 titres et boutons.
 
 ## 5. Composants (`resources/views/components/ui`)
 
-Chaque fichier commence par un commentaire d'usage. Les contrôles de formulaire sont **faits maison** : pas de `<select>` ni de `datetime-local` natifs (leur liste et leur calendrier ne se stylent pas). Les cases et radios restent de vrais `<input>`, seule leur apparence est redessinée.
+Chaque fichier commence par un commentaire d'usage. Les contrôles de formulaire sont **faits maison** : pas de `<select>`, `date` ni `datetime-local` natifs (leur liste et leur calendrier ne se stylent pas). Les cases et radios restent de vrais `<input>`, seule leur apparence est redessinée.
 
 | Composant | Rôle | État |
 |---|---|---|
-| `x-ui.button` | primaire, secondaire, discret, danger ; tailles md / sm ; lien si `href` | codé |
+| `x-ui.button` | primaire, secondaire, discret, danger ; tailles md / sm / lg (44 px) ; lien si `href` ; `bientot` = action pas encore construite, désactivée et annoncée | codé |
 | `x-ui.input` | champ d'une ligne ; `invalide` ; tailles md (40 px) / lg (56 px, mobile) | codé |
 | `x-ui.select` | liste déroulante (combobox ARIA, clavier, saisie de lettres) ; marche avec `wire:model` ; JS : `resources/js/composants/selecteur.js` | codé |
 | `x-ui.date-heure` | calendrier + heure, valeur `AAAA-MM-JJTHH:MM`, `min` ; JS : `resources/js/composants/date-heure.js` | codé |
+| `x-ui.date` | date seule (`AAAA-MM-JJ`), même calendrier avec choix direct de l'année ; remplace `<input type="date">` | codé |
+| `x-ui.textarea` | texte de plusieurs lignes (motifs, appréciations) | codé |
+| `x-ui.field` | libellé + contrôle + aide + erreur ; **tout champ avec libellé visible passe par lui** | codé |
+| `x-ui.erreur` | message d'erreur seul, pour un champ sans libellé visible (tableaux) | codé |
+| `x-ui.recherche` | champ de recherche avec loupe | codé |
 | `x-ui.checkbox` | case à cocher, avec ou sans libellé visible | codé |
 | `x-ui.radio` | rond + libellé, ou `pilule` (pastilles, saisie mobile) | codé |
 | `x-ui.badge` | les 4 états + neutre + verrouillé, toujours avec libellé | codé |
 | `x-ui.alert` | succès, alerte, danger, info ; rôle `status` / `alert` | codé |
 | `x-ui.card` | avec titre ; `ajuste` pour les tableaux | codé |
+| `x-ui.table` | tableau : slot `entete`, puis les lignes ; dans une carte `ajuste` qui défile | codé |
+| `x-ui.statut` | message de réussite (`session('statut')`), ramené à l'écran | codé |
+| `x-ui.etat-vide` | rien à montrer : icône, titre, texte | codé |
+| `x-ui.page-message` | page réduite à un message et une action (403, 404, 419, 500, compte désactivé) | codé |
+| `x-ui.onglets` | onglets d'une page Livewire | codé |
+| `x-ui.segments` | choix en segments (enfants d'un parent) | codé |
 | `x-ui.stat` | chiffre clé + libellé | codé |
 | `x-ui.progress` | barre de progression accessible | codé |
 | `x-ui.icon` | icônes au trait ; ajouter le tracé dans le fichier avant usage | codé |
 | `x-ui.entete-page` | haut de chaque écran : retour, titre, sous-titre, actions | codé |
 | `x-ui.dialogue` | confirmation modale (focus piégé, Échap) | codé |
-| `x-ui.field` (label + champ + aide + erreur) | regroupe libellé et message d'erreur | lot 1 |
-| `x-ui.table` | en-tête collant, ligne cliquable, colonne de chiffres | lot 1 |
-| `x-ui.empty-state` | message + action | lot 1 |
 | `x-ui.confirm` avec motif obligatoire | extension de `x-ui.dialogue` | lot 2 |
 | `x-ui.grille-notes` | saisie au clavier, statut par cellule | lot 5 |
 | `x-ui.selecteur-enfant` | changer d'enfant (espace parent, F-PAR-004) | lot 9 |
+
+Un champ se met seul en erreur : `x-ui.input`, `select`, `textarea`, `date` et `date-heure` lisent leur `wire:model` (ou leur `name` dans un formulaire classique), passent la bordure en alerte et désignent le message par `aria-describedby` (`app/Support/EtatChamp.php`). `invalide` ne sert plus que pour une alerte sans erreur de validation (note manquante).
 
 Règle : un composant n'utilise **que** des tokens. Une couleur en dur dans une vue ou un composant est refusée en revue.
 
@@ -150,7 +160,10 @@ layouts/app              document HTML commun (head, Vite, Livewire/Alpine, lien
 ├── layouts/espace       coquille : barre latérale 240 px + barre haute 56 px + <main> p-8
 │   ├── layouts/administration   menu : Navigation::administration()
 │   └── layouts/enseignant       menu : Navigation::enseignant()
-├── layouts/acces        pleine page sans menu (choix de l'espace)
+├── layouts/famille      coquille mobile : barre haute + onglets en bas
+│   ├── layouts/eleve            menu : Navigation::eleve()
+│   └── layouts/parent           menu : Navigation::parent()
+├── layouts/acces        pleine page sans menu (choix de l'espace, compte désactivé, pages d'erreur)
 └── layouts/connexion    logo centré + carte blanche (connexion, mot de passe oublié, lien envoyé)
 layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe et le tiroir mobile)
 ```
@@ -162,11 +175,11 @@ layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe 
 
 | Gabarit | Espace | Structure (d'après les maquettes) |
 |---|---|---|
-| `layouts.acces` | Choix de l'espace | Logo en haut à gauche, contenu centré (520 px) |
+| `layouts.acces` | Choix de l'espace, compte désactivé, pages d'erreur | Logo en haut à gauche, contenu centré (520 px) |
 | `layouts.connexion` | Connexion, mot de passe oublié, lien envoyé | Logo centré au-dessus d'une carte blanche (440 px) ; sur téléphone la carte prend toute la largeur |
 | `layouts.administration` | Proviseur, administrateurs délégués | Barre latérale **blanche** (logo, menu groupé Résultats / Établissement / Administration, utilisateur et « Changer d'espace »), barre haute (année en cours) |
 | `layouts.enseignant` | Enseignant | Même coquille, menu réduit à ses classes ; saisie aussi sur mobile |
-| `layouts.famille` | Élève, parent | À créer (lot 9) : mobile d'abord, sélecteur d'enfant pour le parent |
+| `layouts.famille` | Élève, parent | Mobile d'abord : barre haute, colonne centrée, onglets fixes en bas ; `x-ui.segments` pour changer d'enfant |
 
 Élément actif du menu : fond `brand-100`, texte `brand-700`, graisse 500, `aria-current="page"`.
 
@@ -186,3 +199,4 @@ layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe 
 | 2026-12-15 | Fondations : tokens, base, correspondance des statuts. Palette provisoire. |
 | 2026-12-15 | Palette, typographie (Inter), rayons, ombres et gabarits relevés dans le canevas Claude Design. |
 | 2026-12-16 | Gabarits restructurés (app → espace → administration / enseignant, acces), menus centralisés, page de choix de l'espace sur `/`. Contrôles faits maison : sélecteur, date-heure, case, radio. |
+| 2026-12-22 | Revue du front : composants field, erreur, table, recherche, date, statut, page-message ; erreurs reliées aux champs ; pages 404, 419 et 500. |

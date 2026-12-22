@@ -19,16 +19,10 @@
     <form method="POST" action="{{ route('mot-de-passe.envoyer') }}" class="flex flex-col gap-5" novalidate>
         @csrf
 
-        <div class="flex flex-col gap-1.5">
-            <label for="email" class="text-sm font-medium">Adresse e-mail</label>
+        <x-ui.field pour="email" libelle="Adresse e-mail">
             <x-ui.input id="email" name="email" type="email" autocomplete="username" autofocus required
-                        :value="old('email')" :invalide="$errors->has('email')"
-                        :aria-describedby="$errors->has('email') ? 'email-erreur' : null"
-                        class="w-full" />
-            @error('email')
-                <p id="email-erreur" class="text-[13px] text-danger">{{ $message }}</p>
-            @enderror
-        </div>
+                        :value="old('email')" class="w-full" />
+        </x-ui.field>
 
         <x-ui.button type="submit" class="w-full">Envoyer le lien</x-ui.button>
     </form>

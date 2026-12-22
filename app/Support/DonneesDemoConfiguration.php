@@ -6,7 +6,7 @@ use App\Enums\EtatEnvoi;
 
 /**
  * DONNÉES DE MAQUETTE de la configuration de l'établissement (maquettes « Configuration · … » et
- * « Historique des notifications ») — à supprimer avec les vrais modèles (lot 2).
+ * « Historique des notifications ») — à supprimer avec les vrais modèles (lot 1).
  *
  * Les règles institutionnelles (arrondi, absences, mentions…) sont des PARAMÈTRES, jamais des constantes
  * dans le code (règles § 1). Les listes d'options ne contiennent que les valeurs vues sur la maquette :

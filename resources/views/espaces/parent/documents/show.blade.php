@@ -19,9 +19,10 @@
                             <span class="block text-xs text-text-muted">{{ $document['detail'] }}</span>
                         </span>
                         {{-- TODO lot 8 : lien signé vers le PDF (F-DOC-*), jamais une URL devinable (SEC-010). --}}
-                        <a href="#" class="flex size-11 items-center justify-center rounded-md text-brand-600 hover:bg-brand-100" aria-label="Télécharger : {{ $document['titre'] }}">
+                        <button type="button" disabled title="Bientôt disponible" aria-label="Télécharger : {{ $document['titre'] }} (bientôt disponible)"
+                                class="flex size-11 items-center justify-center rounded-md text-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
                             <x-ui.icon nom="download" taille="size-5" />
-                        </a>
+                        </button>
                     </li>
                 @endforeach
             </ul>

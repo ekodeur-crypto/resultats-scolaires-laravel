@@ -17,7 +17,7 @@ use Livewire\Component;
  * (RB-CFG-002). Les notifications ne contiennent jamais les notes : elles invitent à consulter l'application.
  * Les règles institutionnelles sont des paramètres, jamais des constantes (règles § 1).
  *
- * À faire au lot 2 : $this->authorize() dans chaque action (SEC-002), Actions en transaction, audit de
+ * À faire au lot 1 : $this->authorize() dans chaque action (SEC-002), Actions en transaction, audit de
  * l'ancienne et de la nouvelle valeur (RB-AUD-002).
  */
 #[Title('Configuration')]
@@ -127,7 +127,7 @@ class GestionConfiguration extends Component
 
     private function enregistre(string $message): void
     {
-        // TODO lot 2 : Action d'enregistrement (transaction, audit ancienne/nouvelle valeur) ; sans effet sur les résultats déjà calculés.
+        // TODO lot 1 : Action d'enregistrement (transaction, audit ancienne/nouvelle valeur) ; sans effet sur les résultats déjà calculés.
         session()->flash('statut', $message.' (maquette : rien n’est enregistré).');
     }
 

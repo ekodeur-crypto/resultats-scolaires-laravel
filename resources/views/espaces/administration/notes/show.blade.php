@@ -1,23 +1,23 @@
 {{-- Détail des notes d'une classe (maquette 9). Gabarit : layouts::administration. --}}
 <x-layouts::administration :title="'Notes · '.$classe['nom']">
-    <div x-data="{ valider: false }"></div>
-    <x-ui.entete-page :titre="$classe['nom']" :retour="route('administration.notes.index')" retour-libelle="Notes">
-        <x-slot:sous-titre>
-            {{ $examen }} · {{ $classe['eleves'] }} élèves
-            <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
-        </x-slot:sous-titre>
-        <x-slot:actions>
-            <x-ui.button variante="secondaire">Signaler une anomalie</x-ui.button>
-            <x-ui.button x-on:click="valider = true">Valider les notes</x-ui.button>
-        </x-slot:actions>
-    </x-ui.entete-page>
+    {{-- Une seule zone Alpine pour le bouton et la confirmation --}}
+    <div x-data="{ valider: false }">
+        <x-ui.entete-page :titre="$classe['nom']" :retour="route('administration.notes.index')" retour-libelle="Notes">
+            <x-slot:sous-titre>
+                {{ $examen }} · {{ $classe['eleves'] }} élèves
+                <x-ui.badge :etat="$classe['etat']->etat()" :icone="$classe['etat']->icone()">{{ $classe['etat']->libelle() }}</x-ui.badge>
+            </x-slot:sous-titre>
+            <x-slot:actions>
+                <x-ui.button variante="secondaire" bientot>Signaler une anomalie</x-ui.button>
+                <x-ui.button x-on:click="valider = true">Valider les notes</x-ui.button>
+            </x-slot:actions>
+        </x-ui.entete-page>
 
-    @if (session('statut')) + <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert> + @endif
+        <x-ui.statut />
 
-    <x-ui.card ajuste class="mt-6 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-[13px] font-medium text-text-muted">
+        <x-ui.card ajuste class="mt-6 overflow-x-auto">
+            <x-ui.table>
+                <x-slot:entete>
                     <th scope="col" class="px-5 py-3 text-left">Élève</th>
                     @foreach ($matieres as $matiere)
                         <th scope="col" class="px-3 py-3 text-right">
@@ -26,9 +26,8 @@
                         </th>
                     @endforeach
                     <th scope="col" class="px-5 py-3 text-right">Moyenne provisoire</th>
-                </tr>
-            </thead>
-            <tbody>
+                </x-slot:entete>
+
                 @foreach ($eleves as $eleve)
                     <tr class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-medium">{{ $eleve['nom'] }}</th>
@@ -44,14 +43,13 @@
                         <td class="px-5 py-3.5 text-right font-semibold">{{ $eleve['moyenne'] }}</td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
-    </x-ui.card>
+            </x-ui.table>
+        </x-ui.card>
 
-    <p class="mt-3 text-[13px] text-text-muted">
-        {{ count($eleves) }} élèves affichés sur {{ $classe['eleves'] }}. Abs. J. : absence justifiée · Disp. : dispensé.
-        Ces statuts sont exclus de la moyenne (moyenne pondérée par les coefficients) selon les règles de l’examen.
-    </p>
+        <p class="mt-3 text-[13px] text-text-muted">
+            {{ count($eleves) }} élèves affichés sur {{ $classe['eleves'] }}. Abs. J. : absence justifiée · Disp. : dispensé.
+            Ces statuts sont exclus de la moyenne (moyenne pondérée par les coefficients) selon les règles de l’examen.
+        </p>
 
         <template x-if="valider">
             <x-ui.dialogue :titre="'Valider les notes de la '.$classe['nom'].' ?'" sur-annuler="valider = false">

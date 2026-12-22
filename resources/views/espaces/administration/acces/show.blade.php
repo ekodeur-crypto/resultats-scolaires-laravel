@@ -5,8 +5,8 @@
     <x-ui.entete-page :titre="$utilisateur['nom']" :sous-titre="$utilisateur['libelle']" :retour="route('administration.acces.index')" retour-libelle="Utilisateurs">
         <x-slot:actions>
             {{-- TODO lot 1 : confirmation (non maquettée), permission propre (SEC-004), audit (RB-AUD-002). --}}
-            <x-ui.button variante="secondaire">Réinitialiser l’accès</x-ui.button>
-            <x-ui.button variante="danger">Désactiver</x-ui.button>
+            <x-ui.button variante="secondaire" bientot>Réinitialiser l’accès</x-ui.button>
+            <x-ui.button variante="danger" bientot>Désactiver</x-ui.button>
         </x-slot:actions>
     </x-ui.entete-page>
 
@@ -41,22 +41,19 @@
         <x-ui.card titre="Dernières actions">
             @if ($detail['actions'])
                 <div class="overflow-x-auto rounded-md border border-line">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-[13px] font-medium text-text-muted">
-                                <th scope="col" class="px-4 py-2.5">Date</th>
-                                <th scope="col" class="px-4 py-2.5">Action</th>
+                    <x-ui.table>
+                        <x-slot:entete>
+                            <th scope="col" class="px-4 py-2.5">Date</th>
+                            <th scope="col" class="px-4 py-2.5">Action</th>
+                        </x-slot:entete>
+
+                        @foreach ($detail['actions'] as $ligne)
+                            <tr class="border-t border-line">
+                                <th scope="row" class="px-4 py-3 text-left font-semibold">{{ $ligne['date'] }}</th>
+                                <td class="px-4 py-3">{{ $ligne['action'] }}</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($detail['actions'] as $ligne)
-                                <tr class="border-t border-line">
-                                    <th scope="row" class="px-4 py-3 text-left font-semibold">{{ $ligne['date'] }}</th>
-                                    <td class="px-4 py-3">{{ $ligne['action'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                        @endforeach
+                    </x-ui.table>
                 </div>
             @else
                 <p class="text-sm text-text-muted">Aucune action enregistrée pour le moment.</p>

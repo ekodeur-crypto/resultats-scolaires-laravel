@@ -4,44 +4,30 @@
 
     <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Sections de la configuration" class="mt-6" />
 
-    @if (session('statut'))
-        <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert>
-    @endif
+    <x-ui.statut />
 
     {{-- ÉTABLISSEMENT --}}
     @if ($onglet === 'etablissement')
         <x-ui.card titre="Identité" class="mt-4">
             <div class="grid gap-4 sm:grid-cols-3">
-                <div>
-                    <label for="nom" class="mb-1.5 block text-[13px] font-medium">Nom</label>
-                    <x-ui.input id="nom" wire:model="etablissement.nom" :invalide="$errors->has('etablissement.nom')" class="w-full" />
-                    @error('etablissement.nom') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="sigle" class="mb-1.5 block text-[13px] font-medium">Sigle</label>
-                    <x-ui.input id="sigle" wire:model="etablissement.sigle" :invalide="$errors->has('etablissement.sigle')" class="w-full" />
-                    @error('etablissement.sigle') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="adresse" class="mb-1.5 block text-[13px] font-medium">Adresse</label>
-                    <x-ui.input id="adresse" wire:model="etablissement.adresse" autocomplete="street-address" :invalide="$errors->has('etablissement.adresse')" class="w-full" />
-                    @error('etablissement.adresse') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="telephone" class="mb-1.5 block text-[13px] font-medium">Téléphone</label>
-                    <x-ui.input id="telephone" type="tel" inputmode="tel" wire:model="etablissement.telephone" :invalide="$errors->has('etablissement.telephone')" class="w-full" />
-                    @error('etablissement.telephone') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="courriel" class="mb-1.5 block text-[13px] font-medium">Courriel</label>
-                    <x-ui.input id="courriel" type="email" wire:model="etablissement.courriel" :invalide="$errors->has('etablissement.courriel')" class="w-full" />
-                    @error('etablissement.courriel') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="chef" class="mb-1.5 block text-[13px] font-medium">Chef d’établissement</label>
-                    <x-ui.input id="chef" wire:model="etablissement.chef" :invalide="$errors->has('etablissement.chef')" class="w-full" />
-                    @error('etablissement.chef') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
+                <x-ui.field pour="nom" libelle="Nom" cle="etablissement.nom">
+                    <x-ui.input id="nom" wire:model="etablissement.nom" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="sigle" libelle="Sigle" cle="etablissement.sigle">
+                    <x-ui.input id="sigle" wire:model="etablissement.sigle" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="adresse" libelle="Adresse" cle="etablissement.adresse">
+                    <x-ui.input id="adresse" wire:model="etablissement.adresse" autocomplete="street-address" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="telephone" libelle="Téléphone" cle="etablissement.telephone">
+                    <x-ui.input id="telephone" type="tel" inputmode="tel" wire:model="etablissement.telephone" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="courriel" libelle="Courriel" cle="etablissement.courriel">
+                    <x-ui.input id="courriel" type="email" wire:model="etablissement.courriel" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="chef" libelle="Chef d’établissement" cle="etablissement.chef">
+                    <x-ui.input id="chef" wire:model="etablissement.chef" class="w-full" />
+                </x-ui.field>
             </div>
         </x-ui.card>
 
@@ -54,44 +40,36 @@
         <div class="mt-4 space-y-6">
             <x-ui.card titre="Moyennes">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="methode" class="mb-1.5 block text-[13px] font-medium">Méthode</label>
+                    <x-ui.field pour="methode" libelle="Méthode" cle="calcul.methode">
                         <x-ui.select id="methode" :options="$optionsCalcul['methode']" wire:model="calcul.methode" />
-                    </div>
-                    <div>
-                        <label for="arrondi" class="mb-1.5 block text-[13px] font-medium">Arrondi</label>
+                    </x-ui.field>
+                    <x-ui.field pour="arrondi" libelle="Arrondi" cle="calcul.arrondi">
                         <x-ui.select id="arrondi" :options="$optionsCalcul['arrondi']" wire:model="calcul.arrondi" />
-                    </div>
-                    <div>
-                        <label for="troncature" class="mb-1.5 block text-[13px] font-medium">Troncature</label>
+                    </x-ui.field>
+                    <x-ui.field pour="troncature" libelle="Troncature" cle="calcul.troncature">
                         <x-ui.select id="troncature" :options="$optionsCalcul['troncature']" wire:model="calcul.troncature" />
-                    </div>
-                    <div>
-                        <label for="ex-aequo" class="mb-1.5 block text-[13px] font-medium">Ex æquo</label>
+                    </x-ui.field>
+                    <x-ui.field pour="ex-aequo" libelle="Ex æquo" cle="calcul.exAequo">
                         <x-ui.select id="ex-aequo" :options="$optionsCalcul['exAequo']" wire:model="calcul.exAequo" />
-                    </div>
+                    </x-ui.field>
                 </div>
             </x-ui.card>
 
             <x-ui.card titre="Absences et statuts">
                 <p class="text-[13px] text-text-muted">Une note manquante n’est jamais comptée comme zéro.</p>
                 <div class="mt-3 grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="absence-justifiee" class="mb-1.5 block text-[13px] font-medium">Absence justifiée</label>
+                    <x-ui.field pour="absence-justifiee" libelle="Absence justifiée" cle="calcul.absenceJustifiee">
                         <x-ui.select id="absence-justifiee" :options="$optionsCalcul['absenceJustifiee']" wire:model="calcul.absenceJustifiee" />
-                    </div>
-                    <div>
-                        <label for="absence-injustifiee" class="mb-1.5 block text-[13px] font-medium">Absence injustifiée</label>
+                    </x-ui.field>
+                    <x-ui.field pour="absence-injustifiee" libelle="Absence injustifiée" cle="calcul.absenceInjustifiee">
                         <x-ui.select id="absence-injustifiee" :options="$optionsCalcul['absenceInjustifiee']" wire:model="calcul.absenceInjustifiee" />
-                    </div>
-                    <div>
-                        <label for="dispense" class="mb-1.5 block text-[13px] font-medium">Dispense</label>
+                    </x-ui.field>
+                    <x-ui.field pour="dispense" libelle="Dispense" cle="calcul.dispense">
                         <x-ui.select id="dispense" :options="$optionsCalcul['dispense']" wire:model="calcul.dispense" />
-                    </div>
-                    <div>
-                        <label for="non-evalue" class="mb-1.5 block text-[13px] font-medium">Non évalué</label>
+                    </x-ui.field>
+                    <x-ui.field pour="non-evalue" libelle="Non évalué" cle="calcul.nonEvalue">
                         <x-ui.select id="non-evalue" :options="$optionsCalcul['nonEvalue']" wire:model="calcul.nonEvalue" />
-                    </div>
+                    </x-ui.field>
                 </div>
             </x-ui.card>
 
@@ -118,51 +96,44 @@
 
             <x-ui.card titre="En-tête et signature">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="intitule" class="mb-1.5 block text-[13px] font-medium">Intitulé du document</label>
-                        <x-ui.input id="intitule" wire:model="intitule" :invalide="$errors->has('intitule')" class="w-full" />
-                        @error('intitule') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="signataire" class="mb-1.5 block text-[13px] font-medium">Signataire</label>
-                        <x-ui.input id="signataire" wire:model="signataire" :invalide="$errors->has('signataire')" class="w-full" />
-                        @error('signataire') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                    </div>
+                    <x-ui.field pour="intitule" libelle="Intitulé du document">
+                        <x-ui.input id="intitule" wire:model="intitule" class="w-full" />
+                    </x-ui.field>
+                    <x-ui.field pour="signataire" libelle="Signataire">
+                        <x-ui.input id="signataire" wire:model="signataire" class="w-full" />
+                    </x-ui.field>
                 </div>
             </x-ui.card>
         </div>
 
         <div class="mt-6 flex justify-end gap-3">
             {{-- TODO lot 8 : aperçu du bulletin avec le modèle choisi (génération PDF, décision D5). --}}
-            <x-ui.button variante="secondaire">Aperçu</x-ui.button>
+            <x-ui.button variante="secondaire" bientot>Aperçu</x-ui.button>
             <x-ui.button wire:click="enregistrerBulletin">Enregistrer</x-ui.button>
         </div>
 
     {{-- NOTIFICATIONS --}}
     @else
         <x-ui.card ajuste class="mt-4 overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="text-[13px] font-medium text-text-muted">
-                        <th scope="col" class="px-5 py-3 text-left">Déclencheur</th>
-                        <th scope="col" class="w-28 px-3 py-3 text-center">Élève</th>
-                        <th scope="col" class="w-28 px-3 py-3 text-center">Parent</th>
-                        <th scope="col" class="w-28 px-5 py-3 text-center">Courriel</th>
+            <x-ui.table>
+                <x-slot:entete>
+                    <th scope="col" class="px-5 py-3 text-left">Déclencheur</th>
+                    <th scope="col" class="w-28 px-3 py-3 text-center">Élève</th>
+                    <th scope="col" class="w-28 px-3 py-3 text-center">Parent</th>
+                    <th scope="col" class="w-28 px-5 py-3 text-center">Courriel</th>
+                </x-slot:entete>
+
+                @foreach ($declencheurs as $cle => $libelle)
+                    <tr wire:key="declencheur-{{ $cle }}" class="border-t border-line">
+                        <th scope="row" class="px-5 py-2 text-left font-semibold">{{ $libelle }}</th>
+                        @foreach (['eleve' => 'Élève', 'parent' => 'Parent', 'courriel' => 'Courriel'] as $canal => $libelleCanal)
+                            <td class="px-3 py-2 text-center">
+                                <x-ui.checkbox wire:model="notifications.{{ $cle }}.{{ $canal }}" aria-label="{{ $libelleCanal }} : {{ $libelle }}" class="justify-center" />
+                            </td>
+                        @endforeach
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($declencheurs as $cle => $libelle)
-                        <tr wire:key="declencheur-{{ $cle }}" class="border-t border-line">
-                            <th scope="row" class="px-5 py-2 text-left font-semibold">{{ $libelle }}</th>
-                            @foreach (['eleve' => 'Élève', 'parent' => 'Parent', 'courriel' => 'Courriel'] as $canal => $libelleCanal)
-                                <td class="px-3 py-2 text-center">
-                                    <x-ui.checkbox wire:model="notifications.{{ $cle }}.{{ $canal }}" aria-label="{{ $libelleCanal }} : {{ $libelle }}" class="justify-center" />
-                                </td>
-                            @endforeach
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                @endforeach
+            </x-ui.table>
         </x-ui.card>
 
         <x-ui.alert etat="info" class="mt-4 flex items-center gap-2">

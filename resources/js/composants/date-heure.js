@@ -12,18 +12,23 @@
  * Valeur : chaîne « AAAA-MM-JJTHH:MM » (le format de datetime-local, que la validation
  * Laravel 'date' accepte), exposée à x-modelable : wire:model fonctionne directement.
  *
- * @param {{ valeur: ?string, min: ?string, placeholder: string }} config  min au format AAAA-MM-JJ
+ * Avec avecHeure = false (x-ui.date), la valeur est « AAAA-MM-JJ », choisir un jour ferme le panneau et
+ * l'année se choisit dans une liste (une date de naissance est à plus de cent mois d'ici).
+ *
+ * @param {{ valeur: ?string, min: ?string, placeholder: string, avecHeure: boolean }} config  min au format AAAA-MM-JJ
  */
-export default ({ valeur = null, min = null, placeholder = '' }) => ({
+export default ({ valeur = null, min = null, placeholder = '', avecHeure = true }) => ({
     valeur,
     min,
     placeholder,
+    avecHeure,
     ouvert: false,
     position: { top: 0, left: 0 },
     date: null,
     heure: '08',
     minute: '00',
     mois: null,
+    annee: null,
     jourFocus: null,
 
     init() {
@@ -31,6 +36,18 @@ export default ({ valeur = null, min = null, placeholder = '' }) => ({
         this.$watch('valeur', () => this.lireValeur());
         this.$watch('heure', () => this.ecrireValeur());
         this.$watch('minute', () => this.ecrireValeur());
+        this.$watch('mois', () => {
+            this.annee = String(this.mois.getFullYear());
+            // Le jour atteignable au clavier doit rester dans le mois affiché.
+            if (!this.jourFocus.startsWith(iso(this.mois).slice(0, 7))) {
+                this.jourFocus = iso(this.mois);
+            }
+        });
+        this.$watch('annee', () => {
+            if (this.mois && Number(this.annee) !== this.mois.getFullYear()) {
+                this.mois = new Date(Number(this.annee), this.mois.getMonth(), 1);
+            }
+        });
 
         this.recaler = () => this.ouvert && this.placer();
         window.addEventListener('scroll', this.recaler, true);
@@ -55,7 +72,7 @@ export default ({ valeur = null, min = null, placeholder = '' }) => ({
 
     ecrireValeur() {
         if (this.date) {
-            this.valeur = `${this.date}T${this.heure}:${this.minute}`;
+            this.valeur = this.avecHeure ? `${this.date}T${this.heure}:${this.minute}` : this.date;
         }
     },
 
@@ -63,6 +80,9 @@ export default ({ valeur = null, min = null, placeholder = '' }) => ({
     get libelle() {
         if (!this.date) {
             return null;
+        }
+        if (!this.avecHeure) {
+            return new Date(`${this.date}T00:00`).toLocaleDateString('fr-FR', { dateStyle: 'medium' });
         }
         return new Date(`${this.date}T${this.heure}:${this.minute}`).toLocaleString('fr-FR', {
             dateStyle: 'full',
@@ -74,7 +94,7 @@ export default ({ valeur = null, min = null, placeholder = '' }) => ({
         if (!this.mois) {
             return '';
         }
-        const texte = this.mois.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        const texte = this.mois.toLocaleDateString('fr-FR', this.avecHeure ? { month: 'long', year: 'numeric' } : { month: 'long' });
         return texte.charAt(0).toUpperCase() + texte.slice(1);
     },
 
@@ -124,6 +144,9 @@ export default ({ valeur = null, min = null, placeholder = '' }) => ({
         this.date = jour.cle;
         this.jourFocus = jour.cle;
         this.ecrireValeur();
+        if (!this.avecHeure) {
+            this.fermer();
+        }
     },
 
     changerMois(pas) {
@@ -171,7 +194,7 @@ export default ({ valeur = null, min = null, placeholder = '' }) => ({
 
     placer() {
         const bouton = this.$refs.bouton.getBoundingClientRect();
-        const hauteur = 430;
+        const hauteur = this.avecHeure ? 430 : 350;
         const largeur = 320;
         const placeDessous = window.innerHeight - bouton.bottom;
         const versLeHaut = placeDessous < hauteur + 8 && bouton.top > placeDessous;

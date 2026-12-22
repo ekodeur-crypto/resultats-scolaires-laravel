@@ -35,9 +35,9 @@ class NotesController extends Controller
         ]);
     }
 
-        /**
+    /**
      * Valide les notes d'une classe (maquette 24). MAQUETTE : rien n'est enregistré.
-     * À faire au lot 6 : permission distincte « valider » (SEC-004), Action ValiderNotes en transaction,
+     * À faire au lot 5 : permission distincte « valider » (SEC-004), Action ValiderNotes en transaction,
      * verrouillage de la saisie, moyennes calculées, journal d'audit (RB-AUD-002).
      */
     public function valider(string $classe): RedirectResponse

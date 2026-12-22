@@ -33,7 +33,7 @@ Route::post('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'store']
 Route::get('/mot-de-passe-oublie/envoye', [MotDePasseOublieController::class, 'envoye'])->name('mot-de-passe.envoye');
 
 // MAQUETTES (lot 0) : remplacées par la vraie authentification au lot 1.
-Route::view('/connexion/erreur', 'auth.connexion', ['erreur' => true])->name('connexion.erreur');
+Route::view('/connexion/erreur', 'espaces.acces.connexion', ['erreur' => true])->name('connexion.erreur');
 Route::view('/connexion/compte-desactive', 'auth.compte-desactive')->name('connexion.compte-desactive');
 Route::get('/acces-refuse', fn () => abort(403))->name('acces-refuse');
 

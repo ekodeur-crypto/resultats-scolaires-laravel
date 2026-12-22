@@ -6,36 +6,33 @@
             <x-ui.badge :etat="$examen['etat']->etat()" :icone="$examen['etat']->icone()">{{ $examen['etat']->libelle() }}</x-ui.badge>
         </x-slot:sous-titre>
         <x-slot:actions>
-            <x-ui.button variante="secondaire">Participants</x-ui.button>
-            <x-ui.button variante="secondaire">Modifier</x-ui.button>
+            <x-ui.button variante="secondaire" bientot>Participants</x-ui.button>
+            <x-ui.button variante="secondaire" bientot>Modifier</x-ui.button>
         </x-slot:actions>
     </x-ui.entete-page>
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="px-5 py-3">Épreuve</th>
-                    <th scope="col" class="px-3 py-3">Date</th>
-                    <th scope="col" class="px-3 py-3">Horaire</th>
-                    <th scope="col" class="px-3 py-3">Durée</th>
-                    <th scope="col" class="px-3 py-3">Barème</th>
-                    <th scope="col" class="px-5 py-3">Classes</th>
+        <x-ui.table>
+            <x-slot:entete>
+                <th scope="col" class="px-5 py-3">Épreuve</th>
+                <th scope="col" class="px-3 py-3">Date</th>
+                <th scope="col" class="px-3 py-3">Horaire</th>
+                <th scope="col" class="px-3 py-3">Durée</th>
+                <th scope="col" class="px-3 py-3">Barème</th>
+                <th scope="col" class="px-5 py-3">Classes</th>
+            </x-slot:entete>
+
+            @foreach ($epreuves as $epreuve)
+                <tr class="border-t border-line">
+                    <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $epreuve['nom'] }}</th>
+                    <td class="px-3 py-3.5">{{ $epreuve['date'] }}</td>
+                    <td class="px-3 py-3.5">{{ $epreuve['horaire'] }}</td>
+                    <td class="px-3 py-3.5">{{ $epreuve['duree'] }}</td>
+                    <td class="px-3 py-3.5">{{ $epreuve['bareme'] }}</td>
+                    <td class="px-5 py-3.5">{{ $epreuve['classes'] }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($epreuves as $epreuve)
-                    <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $epreuve['nom'] }}</th>
-                        <td class="px-3 py-3.5">{{ $epreuve['date'] }}</td>
-                        <td class="px-3 py-3.5">{{ $epreuve['horaire'] }}</td>
-                        <td class="px-3 py-3.5">{{ $epreuve['duree'] }}</td>
-                        <td class="px-3 py-3.5">{{ $epreuve['bareme'] }}</td>
-                        <td class="px-5 py-3.5">{{ $epreuve['classes'] }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @endforeach
+        </x-ui.table>
     </x-ui.card>
 
     <p class="mt-3 text-[13px] text-text-muted">

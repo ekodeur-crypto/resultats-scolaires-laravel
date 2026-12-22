@@ -4,7 +4,7 @@ namespace App\Support;
 
 /**
  * DONNÉES DE MAQUETTE des appréciations de l'enseignant (maquette « Appréciations ») — à supprimer avec les
- * vrais modèles (lot 6). Les moyennes sont du texte : jamais de float (règles § 4).
+ * vrais modèles (lot 5). Les moyennes sont du texte : jamais de float (règles § 4).
  */
 final class DonneesDemoAppreciations
 {
