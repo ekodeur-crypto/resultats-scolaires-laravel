@@ -54,6 +54,8 @@ final class Journal
             'permissions.retirer' => 'Retirer une permission',
             'permissions.revoquer_delegation' => 'Révoquer une délégation',
             'configuration.valider_parametres' => 'Mettre en vigueur des paramètres',
+            'annees.valider_reprise' => 'Valider la reprise d’une configuration',
+            'annees.annuler_reprise' => 'Annuler la reprise d’une configuration',
             default => $operation,
         };
     }

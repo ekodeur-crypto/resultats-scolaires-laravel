@@ -38,7 +38,7 @@ tags: [cs2a, avancement]
 |---|---|
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
 | Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back), consultation des journaux (back) faits ; reste le branchement et les écrans des journaux |
-| Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
+| Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) et opérations faites (création, trimestres, activation, reprise, classes, matières, coefficients de l'année) ; reste le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
 | Back, lots 4 à 10 | À faire |
 
@@ -61,7 +61,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 3 / 15 |
+| Scénarios AUT conformes | 4 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -110,7 +110,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
     - Parent : enfants, résultats, documents, notifications
 
 > [!note] Écran codé ≠ exigence livrée
-> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (le lot 1 est en cours).
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (back des lots 1 et 2 fait, écrans à brancher).
 
 ---
 
@@ -154,28 +154,28 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 
 **Exigences**
-- [ ] F-ANN-001 Création d'une année scolaire
-- [ ] F-ANN-002 Reprise de configuration
-- [ ] F-ANN-003 Activation
-- [ ] F-ANN-004 Consultation des années antérieures
+- [/] F-ANN-001 Création d'une année scolaire — back fait et testé (`AnneesScolairesTest`) ; les « informations administratives » ne sont pas dans le modèle ; reste à brancher l'écran
+- [/] F-ANN-002 Reprise de configuration — back fait et testé (`AnneesScolairesTest`) : classes, matières et coefficients au choix ; affectations au lot 3, examens au lot 4 ; reste à brancher l'écran
+- [/] F-ANN-003 Activation — back fait et testé (`AnneesScolairesTest`) ; reste à brancher l'écran
+- [/] F-ANN-004 Consultation des années antérieures — back fait et testé (`Aut015AncienneAnneeTest`) ; reste à brancher l'écran
 - [/] F-PED-001 Niveaux — catalogue : back fait (F-CFG-002)
 - [/] F-PED-002 Séries et filières — catalogue : back fait (F-CFG-002)
-- [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; reste l'ouverture par année
-- [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; reste l'enseignement par année
-- [ ] F-PED-005 Coefficients
+- [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; ouverture par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
+- [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; enseignement par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
+- [/] F-PED-005 Coefficients — back fait et testé : par classe, série ou niveau, changements datés ; par examen et évaluation au lot 4 ; reste à brancher l'écran
 
 **Règles** : RB-ANN-001 à 004, RB-ANN-007, RB-PED-001 à 004
 
 **Livrables**
-- [ ] Cycle de vie des années scolaires (hors clôture)
-- [ ] Catalogue des matières et gestion des coefficients
-- [ ] Niveaux, séries, filières et classes
+- [/] Cycle de vie des années scolaires (hors clôture) — back fait ; reste à brancher l'écran
+- [/] Catalogue des matières et gestion des coefficients — back fait ; reste à brancher l'écran
+- [/] Niveaux, séries, filières et classes — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-003 Création d'une année scolaire
-- [ ] REC-004 Reprise d'une configuration, nouvelle configuration indépendante
-- [ ] AUT-015 Consultation d'une ancienne année sans droit de modification automatique
-- [ ] Une modification de coefficient ne modifie pas les années antérieures
+- [/] REC-003 Création d'une année scolaire — conforme côté back (`Rec003CreationAnneeTest`) ; à rejouer depuis l'écran
+- [/] REC-004 Reprise d'une configuration, nouvelle configuration indépendante — conforme côté back (`Rec004RepriseConfigurationTest`) ; à rejouer depuis l'écran
+- [x] AUT-015 Consultation d'une ancienne année sans droit de modification automatique (`Aut015AncienneAnneeTest`)
+- [x] Une modification de coefficient ne modifie pas les années antérieures (`Rec004RepriseConfigurationTest`)
 
 ---
 

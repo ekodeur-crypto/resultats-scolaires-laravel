@@ -6,6 +6,7 @@ use App\Enums\StatutAssociation;
 use App\Enums\StatutInscription;
 use App\Enums\TypePerimetre;
 use App\Models\Affectation;
+use App\Models\AnneeScolaire;
 use App\Models\AssociationParentale;
 use App\Models\ClasseAnnuelle;
 use App\Models\Eleve;
@@ -55,6 +56,9 @@ final class Portee
             ClasseAnnuelle::class => $q->whereIn($q->qualifyColumn('id'), $affectations()->select('classe_annuelle_id')),
             Inscription::class => $inscrits($q),
             Eleve::class => $q->whereHas('inscriptions', $inscrits),
+            // Une année passée reste consultable, même quand l'affectation est finie (F-ANN-004, RB-ANN-007).
+            AnneeScolaire::class => $q->whereIn($q->qualifyColumn('id'), Affectation::query()
+                ->whereHas('enseignant', fn (Builder $e) => $e->where('user_id', $compte->id))->select('annee_scolaire_id')),
             default => self::rien($q),
         });
     }
@@ -65,6 +69,7 @@ final class Portee
         return new self(fn (Builder $q) => match ($q->getModel()::class) {
             Eleve::class => $q->where($q->qualifyColumn('user_id'), $compte->id),
             Inscription::class => $q->whereHas('eleve', fn (Builder $e) => $e->where('user_id', $compte->id)),
+            AnneeScolaire::class => $q->whereHas('inscriptions.eleve', fn (Builder $e) => $e->where('user_id', $compte->id)),
             default => self::rien($q),
         });
     }
@@ -81,6 +86,7 @@ final class Portee
             ParentEleve::class => $q->where($q->qualifyColumn('user_id'), $compte->id),
             Eleve::class => $q->whereIn($q->qualifyColumn('id'), $enfants()),
             Inscription::class => $q->whereIn($q->qualifyColumn('eleve_id'), $enfants()),
+            AnneeScolaire::class => $q->whereHas('inscriptions', fn (Builder $i) => $i->whereIn('eleve_id', $enfants())),
             default => self::rien($q),
         });
     }
@@ -127,6 +133,12 @@ final class Portee
                 ? $q->whereKey($p->eleve_id)
                 : $q->whereHas('inscriptions', $parClasse),
             ParentEleve::class => $q->whereHas('enfants', $parClasse),
+            AnneeScolaire::class => match ($p->type) {
+                TypePerimetre::Annee => $q->whereKey($p->annee_scolaire_id),
+                TypePerimetre::Eleve => $q->whereHas('inscriptions', $parClasse),
+                TypePerimetre::Matiere => $q->whereHas('matieresEnseignees', fn (Builder $m) => $m->where('matiere_id', $p->matiere_id)),
+                default => $q->whereHas('classesAnnuelles', $parClasse),
+            },
             default => self::rien($q),
         };
     }
