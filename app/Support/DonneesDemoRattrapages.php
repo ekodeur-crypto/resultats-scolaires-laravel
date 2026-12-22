@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Enums\EtatRattrapage;
 
 /**
- * DONNÉES DE MAQUETTE des rattrapages (maquette « Rattrapage ») — à supprimer avec les vrais modèles (lot 6).
+ * DONNÉES DE MAQUETTE des rattrapages (maquette « Rattrapage ») — à supprimer avec les vrais modèles (lot 4).
  * Les notes sont du texte : le calcul réel passera par app/Calcul en décimal exact (règles § 4).
  */
 final class DonneesDemoRattrapages

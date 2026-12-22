@@ -2,9 +2,7 @@
 <div>
     <x-ui.entete-page titre="Changer de classe" :sous-titre="$fiche['nom'].' · '.$fiche['classe']" :retour="route('administration.eleves.show', $fiche['slug'])" retour-libelle="Dossier élève" />
 
-    @if (session('statut'))
-        <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert>
-    @endif
+    <x-ui.statut />
 
     <x-ui.alert etat="info" class="mt-6 flex items-center gap-2">
         <x-ui.icon nom="clock" />
@@ -14,23 +12,19 @@
     <div class="mt-6 space-y-6">
         <x-ui.card titre="Nouvelle classe">
             <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="classe" class="mb-1.5 block text-[13px] font-medium">Classe</label>
-                    <x-ui.select id="classe" :options="$classes" wire:model="classe" :invalide="$errors->has('classe')" />
-                    @error('classe') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="date-effet" class="mb-1.5 block text-[13px] font-medium">Date d’effet</label>
-                    <x-ui.input id="date-effet" type="date" wire:model="dateEffet" :invalide="$errors->has('dateEffet')" class="w-full" />
-                    @error('dateEffet') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                </div>
+                <x-ui.field pour="classe" libelle="Classe">
+                    <x-ui.select id="classe" :options="$classes" wire:model="classe" />
+                </x-ui.field>
+                <x-ui.field pour="date-effet" libelle="Date d’effet" cle="dateEffet">
+                    <x-ui.date id="date-effet" wire:model="dateEffet" />
+                </x-ui.field>
             </div>
         </x-ui.card>
 
         <x-ui.card titre="Justification">
-            <label for="motif" class="mb-1.5 block text-[13px] font-medium">Motif (obligatoire)</label>
-            <x-ui.textarea id="motif" wire:model="motif" :invalide="$errors->has('motif')" />
-            @error('motif') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
+            <x-ui.field pour="motif" libelle="Motif (obligatoire)">
+                <x-ui.textarea id="motif" wire:model="motif" />
+            </x-ui.field>
         </x-ui.card>
     </div>
 

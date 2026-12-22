@@ -1,5 +1,11 @@
-{{-- Bouton ou lien-bouton (si href). Variantes : primaire, secondaire, discret, danger. Tailles : md, sm, lg (44 px, espaces élève et parent) --}}
-@props(['variante' => 'primaire', 'taille' => 'md', 'href' => null, 'type' => 'button'])
+{{--
+    Bouton ou lien-bouton (si href). Variantes : primaire, secondaire, discret, danger.
+    Tailles : md, sm, lg (44 px, espaces élève et parent).
+
+    `bientot` : action pas encore construite. Le bouton est désactivé et annoncé « Bientôt disponible » ;
+    retirer l'attribut quand l'action existe.
+--}}
+@props(['variante' => 'primaire', 'taille' => 'md', 'href' => null, 'type' => 'button', 'bientot' => false])
 @php
     $couleurs = match ($variante) {
         'secondaire' => 'border border-line-field bg-surface text-text hover:bg-surface-muted',
@@ -14,7 +20,9 @@
     };
     $classes = "inline-flex items-center justify-center gap-2 rounded-md font-semibold disabled:cursor-not-allowed disabled:opacity-50 {$gabarit} {$couleurs}";
 @endphp
-@if ($href)
+@if ($bientot)
+    <button type="button" disabled title="Bientôt disponible" {{ $attributes->class($classes) }}>{{ $slot }}<span class="sr-only"> (bientôt disponible)</span></button>
+@elseif ($href)
     <a href="{{ $href }}" {{ $attributes->class($classes) }}>{{ $slot }}</a>
 @else
     <button type="{{ $type }}" {{ $attributes->class($classes) }}>{{ $slot }}</button>

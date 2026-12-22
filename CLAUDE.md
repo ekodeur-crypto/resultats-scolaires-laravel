@@ -55,8 +55,9 @@ php artisan route:list  # routes par espace
   (schéma dans `DESIGN.md` § 6). Une page commence par `x-ui.entete-page`.
 - Point d'entrée `/` = choix de l'espace. Menus et espaces : `app/Support/Navigation.php` (une nouvelle page =
   sa route + son lien là).
-- Pas de `<select>` ni de `datetime-local` natifs : `x-ui.select`, `x-ui.date-heure`, `x-ui.checkbox`,
-  `x-ui.radio` (`docs/decisions/0007`).
+- Pas de `<select>`, `date` ni `datetime-local` natifs : `x-ui.select`, `x-ui.date`, `x-ui.date-heure`, `x-ui.checkbox`,
+  `x-ui.radio` (`docs/decisions/0007`). Un champ passe par `x-ui.field`, un tableau par `x-ui.table`.
+- Livewire 4 : `wire:model.live.blur` pour prévenir le serveur au départ du champ (`.blur` seul n'envoie rien).
 - Données des maquettes : `app/Support/DonneesDemo.php` et `DonneesDemoEnseignant.php`, à supprimer avec les vrais modèles.
 
 ## Permissions

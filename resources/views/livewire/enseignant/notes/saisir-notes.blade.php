@@ -28,70 +28,65 @@
         </x-slot:actions>
     </x-ui.entete-page>
 
-    @if (session('statut'))
-        <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert>
-    @endif
+    <x-ui.statut />
 
     {{-- ===== Grand écran : la grille de la classe ===== --}}
     <x-ui.card ajuste class="mt-6 hidden overflow-x-auto lg:block">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="h-11 w-12 px-5">N°</th>
-                    <th scope="col" class="h-11 px-5">Élève</th>
-                    <th scope="col" class="h-11 px-5">Note</th>
-                    <th scope="col" class="h-11 px-5">Statut</th>
-                    <th scope="col" class="h-11 px-5">Appréciation</th>
+        <x-ui.table>
+            <x-slot:entete>
+                <th scope="col" class="h-11 w-12 px-5">N°</th>
+                <th scope="col" class="h-11 px-5">Élève</th>
+                <th scope="col" class="h-11 px-5">Note</th>
+                <th scope="col" class="h-11 px-5">Statut</th>
+                <th scope="col" class="h-11 px-5">Appréciation</th>
+            </x-slot:entete>
+
+            @foreach ($eleves as $i => $eleve)
+                @php
+                    $id = $eleve['id'];
+                    $statut = \App\Enums\StatutNote::tryFrom($saisies[$id]['statut'] ?? '') ?? \App\Enums\StatutNote::Present;
+                    $manque = $statut->accepteUneNote() && ($saisies[$id]['note'] ?? '') === '';
+                @endphp
+                <tr wire:key="ligne-{{ $id }}" class="h-14 border-t border-line">
+                    <td class="px-5 text-[13px] text-text-muted">{{ $i + 1 }}</td>
+                    <th scope="row" class="whitespace-nowrap px-5 text-left font-medium">{{ $eleve['nom'] }}</th>
+
+                    {{-- Note : désactivée si le statut n'accepte pas de note ; « Manquante » si vide --}}
+                    <td class="whitespace-nowrap px-5">
+                        <div class="flex items-center gap-3">
+                            <label for="note-{{ $id }}" class="sr-only">Note de {{ $eleve['nom'] }}</label>
+                            <x-ui.input id="note-{{ $id }}" inputmode="decimal" autocomplete="off"
+                                        wire:model.live.blur="saisies.{{ $id }}.note"
+                                        :disabled="$verrou || ! $statut->accepteUneNote()"
+                                        :invalide="$manque"
+                                        :aria-describedby="$manque ? 'manque-'.$id : null"
+                                        class="chiffres w-22 text-right" />
+                            @if ($manque)
+                                <span id="manque-{{ $id }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-alerte">
+                                    <x-ui.icon nom="alert" taille="size-3.5" />Manquante
+                                </span>
+                            @endif
+                        </div>
+                        <x-ui.erreur pour="note-{{ $id }}" cle="saisies.{{ $id }}.note" />
+                    </td>
+
+                    {{-- Statut : sélecteur maison (RB-NOT-005) --}}
+                    <td class="px-5">
+                        <label for="statut-{{ $id }}" class="sr-only">Statut de {{ $eleve['nom'] }}</label>
+                        <x-ui.select id="statut-{{ $id }}" :options="$optionsStatut"
+                                     wire:model.live="saisies.{{ $id }}.statut"
+                                     :disabled="$verrou" class="w-50" />
+                    </td>
+
+                    <td class="w-full px-5">
+                        <label for="appreciation-{{ $id }}" class="sr-only">Appréciation pour {{ $eleve['nom'] }}</label>
+                        <x-ui.input id="appreciation-{{ $id }}" placeholder="Appréciation"
+                                    wire:model.live.blur="saisies.{{ $id }}.appreciation"
+                                    :disabled="$verrou" class="w-full min-w-48" />
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($eleves as $i => $eleve)
-                    @php
-                        $id = $eleve['id'];
-                        $statut = \App\Enums\StatutNote::tryFrom($saisies[$id]['statut'] ?? '') ?? \App\Enums\StatutNote::Present;
-                        $manque = $statut->accepteUneNote() && ($saisies[$id]['note'] ?? '') === '';
-                    @endphp
-                    <tr wire:key="ligne-{{ $id }}" class="h-14 border-t border-line">
-                        <td class="px-5 text-[13px] text-text-muted">{{ $i + 1 }}</td>
-                        <th scope="row" class="whitespace-nowrap px-5 text-left font-medium">{{ $eleve['nom'] }}</th>
-
-                        {{-- Note : désactivée si le statut n'accepte pas de note ; « Manquante » si vide --}}
-                        <td class="whitespace-nowrap px-5">
-                            <div class="flex items-center gap-3">
-                                <label for="note-{{ $id }}" class="sr-only">Note de {{ $eleve['nom'] }}</label>
-                                <x-ui.input id="note-{{ $id }}" inputmode="decimal" autocomplete="off"
-                                            wire:model.blur="saisies.{{ $id }}.note"
-                                            :disabled="$verrou || ! $statut->accepteUneNote()"
-                                            :invalide="$manque"
-                                            :aria-describedby="$manque ? 'manque-'.$id : null"
-                                            class="chiffres w-22 text-right" />
-                                @if ($manque)
-                                    <span id="manque-{{ $id }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-alerte">
-                                        <x-ui.icon nom="alert" taille="size-3.5" />Manquante
-                                    </span>
-                                @endif
-                            </div>
-                            @error('saisies.'.$id.'.note') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-                        </td>
-
-                        {{-- Statut : sélecteur maison (RB-NOT-005) --}}
-                        <td class="px-5">
-                            <label for="statut-{{ $id }}" class="sr-only">Statut de {{ $eleve['nom'] }}</label>
-                            <x-ui.select id="statut-{{ $id }}" :options="$optionsStatut"
-                                         wire:model.live="saisies.{{ $id }}.statut"
-                                         :disabled="$verrou" class="w-50" />
-                        </td>
-
-                        <td class="w-full px-5">
-                            <label for="appreciation-{{ $id }}" class="sr-only">Appréciation pour {{ $eleve['nom'] }}</label>
-                            <x-ui.input id="appreciation-{{ $id }}" placeholder="Appréciation"
-                                        wire:model.blur="saisies.{{ $id }}.appreciation"
-                                        :disabled="$verrou" class="w-full min-w-48" />
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @endforeach
+        </x-ui.table>
     </x-ui.card>
 
     <p class="mt-3 hidden text-[13px] text-text-muted lg:block">
@@ -115,16 +110,17 @@
         <x-ui.card class="mt-4" wire:key="mobile-{{ $id }}">
             <h2 class="text-xl font-semibold">{{ $courant['nom'] }}</h2>
 
-            <label for="m-note" class="mt-5 block text-[13px] font-medium">Note</label>
-            <x-ui.input id="m-note" inputmode="decimal" autocomplete="off" taille="lg"
-                        wire:model.blur="saisies.{{ $id }}.note"
-                        :disabled="$verrou || ! $statutCourant->accepteUneNote()"
-                        :invalide="$manqueCourant"
-                        class="chiffres mt-1.5 w-full text-center" />
-            @if ($manqueCourant)
-                <p class="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-alerte"><x-ui.icon nom="alert" taille="size-3.5" />Note manquante</p>
-            @endif
-            @error('saisies.'.$id.'.note') <p class="mt-1.5 text-[13px] text-danger">{{ $message }}</p> @enderror
+            <x-ui.field pour="m-note" libelle="Note" cle="saisies.{{ $id }}.note" class="mt-5">
+                <x-ui.input id="m-note" inputmode="decimal" autocomplete="off" taille="lg"
+                            wire:model.live.blur="saisies.{{ $id }}.note"
+                            :disabled="$verrou || ! $statutCourant->accepteUneNote()"
+                            :invalide="$manqueCourant"
+                            :aria-describedby="$manqueCourant ? 'm-manque' : null"
+                            class="chiffres w-full text-center" />
+                @if ($manqueCourant)
+                    <p id="m-manque" class="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-alerte"><x-ui.icon nom="alert" taille="size-3.5" />Note manquante</p>
+                @endif
+            </x-ui.field>
 
             {{-- Statut en pastilles : plus rapide au pouce qu'une liste --}}
             <fieldset class="mt-5">
@@ -137,9 +133,9 @@
                 </div>
             </fieldset>
 
-            <label for="m-appreciation" class="mt-5 block text-[13px] font-medium">Appréciation</label>
-            <textarea id="m-appreciation" rows="3" wire:model.blur="saisies.{{ $id }}.appreciation" @disabled($verrou)
-                      class="mt-1.5 w-full rounded-md border border-line-field bg-surface p-3 text-sm disabled:bg-surface-sunken"></textarea>
+            <x-ui.field pour="m-appreciation" libelle="Appréciation" cle="saisies.{{ $id }}.appreciation" class="mt-5">
+                <x-ui.textarea id="m-appreciation" rows="3" wire:model.live.blur="saisies.{{ $id }}.appreciation" :disabled="$verrou" />
+            </x-ui.field>
         </x-ui.card>
 
         <div class="fixed inset-x-0 bottom-0 z-10 flex gap-3 border-t border-line bg-surface p-4">

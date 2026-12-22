@@ -1,11 +1,14 @@
 # État du projet
 
 > Mémoire de travail du projet. À relire au début de chaque session, à mettre à jour à la fin.
-> Dernière mise à jour : 16 décembre 2026.
+> Dernière mise à jour : 22 décembre 2026.
 
 ## Où on en est
 
-**Lot 0 : cadrage et socle technique** (PD-001 § 5.1), en cours.
+**Lot 0 : cadrage et socle technique** (PD-001 § 5.1), en cours. Les écrans des quatre espaces et de l'accès sont codés avec des données de démonstration.
+
+**Prochaine étape : le modèle de données initial** (dossier permanent séparé de l'inscription annuelle, configurations d'examens historisées), à faire valider avant toute migration métier.
+Ensuite, pour clore le lot 0 : liste des permissions techniques (MP-001), validation des maquettes par le proviseur, CI et environnement de recette (D6), planning. Puis lot 1 : connexion, comptes, permissions, audit.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
 
@@ -37,3 +40,7 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-15** — Mise en place des fondations : architecture, règles, mémoire, tokens de design. Aucune page ni migration métier.
 - **2026-12-15** — Tokens recalés sur le canevas Claude Design (bleu `#1265B5` / `#104895`, Inter, rayons 8/12). D1, D3, D8 tranchées ; Spatie et Boost installés. D2 tranchée : Livewire.
 - **2026-12-16** — Gabarits restructurés d'après le canevas (`layouts/app` → `espace` → administration / enseignant ; `acces`), menus centralisés dans `App\Support\Navigation`, choix de l'espace sur `/` (maquette 2). Composants ui : entete-page, select, date-heure, checkbox, radio, input, dialogue. Décision 0007. Branche `lot-0/gabarits`. Toujours sans auth ni Policy (SEC-001, SEC-002 : lot 1).
+- **2026-12-20** — Écrans d'accès d'après le canevas « Refonte des écrans » : connexion, mot de passe oublié, lien envoyé (gabarit `layouts/connexion`, contrôleurs `ConnexionController` et `MotDePasseOublieController`, icônes eye / eye-off / mail). Maquettes seulement : aucune authentification ni e-mail réel (lot 1). Écrans 5 (nouveau mot de passe) et 6 (lien expiré) du canevas pas encore codés. Branche `lot-0/ecrans-acces`.
+- **2026-12-22** — Suivi mis à jour après les sessions du 18 au 20 décembre : écrans administration, enseignant, élève, parent et accès codés d'après la maquette (données de démo). Toutes les pages parcourues en local : une erreur 500 et quatre écrans sans lien, notés dans les anomalies d'`AVANCEMENT.md`. Aucune décision nouvelle ; aucune exigence F-, REC- ou AUT- validée.
+- **2026-12-22** — Revue du front puis corrections : 6 anomalies corrigées avec leurs tests (1 et 3 à 7 d'`AVANCEMENT.md`), composants partagés ajoutés (DESIGN.md § 5), textes de validation et pages d'erreur en français, boutons sans action désactivés (« Bientôt disponible »). Le contrôle d'une note lit le barème (`App\Rules\NoteSurBareme`), plus de 20 en dur. Aucune décision nouvelle ; champ « motif » de la délibération à faire valider avec les maquettes.
+- **2026-12-22** — Branche `lot-0/ecrans-acces` récupérée (seule branche qui avait du nouveau), puis tout le travail du 22 réuni dans la branche `lot-0/revue-front`. Ses écrans passent par `x-ui.field` ; `/connexion/erreur` utilise la même page de connexion, l'ancienne vue `auth/connexion` est retirée. Suivi court ajouté dans le Drive ; la source reste `AVANCEMENT.md`. Aucune décision nouvelle.

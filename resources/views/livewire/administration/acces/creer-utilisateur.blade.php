@@ -2,32 +2,22 @@
 <div>
     <x-ui.entete-page titre="Nouvel utilisateur" :retour="route('administration.acces.index')" retour-libelle="Utilisateurs" />
 
-    @if (session('statut'))
-        <x-ui.alert etat="succes" class="mt-4">{{ session('statut') }}</x-ui.alert>
-    @endif
+    <x-ui.statut />
 
     <x-ui.card titre="Compte" class="mt-6">
         <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="nom" class="mb-1.5 block text-[13px] font-medium">Nom complet</label>
-                <x-ui.input id="nom" wire:model="nom" autocomplete="name" :invalide="$errors->has('nom')" class="w-full" />
-                @error('nom') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-            </div>
-            <div>
-                <label for="courriel" class="mb-1.5 block text-[13px] font-medium">Courriel</label>
-                <x-ui.input id="courriel" type="email" wire:model="courriel" autocomplete="email" :invalide="$errors->has('courriel')" class="w-full" />
-                @error('courriel') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-            </div>
-            <div>
-                <label for="profil" class="mb-1.5 block text-[13px] font-medium">Profil</label>
-                <x-ui.select id="profil" :options="$profils" wire:model="profil" :invalide="$errors->has('profil')" />
-                @error('profil') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-            </div>
-            <div>
-                <label for="telephone" class="mb-1.5 block text-[13px] font-medium">Téléphone</label>
-                <x-ui.input id="telephone" type="tel" inputmode="tel" placeholder="+228" wire:model="telephone" autocomplete="tel" :invalide="$errors->has('telephone')" class="w-full" />
-                @error('telephone') <p class="mt-1 text-[13px] text-danger">{{ $message }}</p> @enderror
-            </div>
+            <x-ui.field pour="nom" libelle="Nom complet">
+                <x-ui.input id="nom" wire:model="nom" autocomplete="name" class="w-full" />
+            </x-ui.field>
+            <x-ui.field pour="courriel" libelle="Courriel">
+                <x-ui.input id="courriel" type="email" wire:model="courriel" autocomplete="email" class="w-full" />
+            </x-ui.field>
+            <x-ui.field pour="profil" libelle="Profil">
+                <x-ui.select id="profil" :options="$profils" wire:model="profil" />
+            </x-ui.field>
+            <x-ui.field pour="telephone" libelle="Téléphone">
+                <x-ui.input id="telephone" type="tel" inputmode="tel" placeholder="+228" wire:model="telephone" autocomplete="tel" class="w-full" />
+            </x-ui.field>
         </div>
     </x-ui.card>
 

@@ -80,7 +80,7 @@ final class Navigation
         ];
     }
 
-        /**
+    /**
      * Barre d'onglets de l'espace élève (maquette 16), affichée en bas de l'écran.
      * `pastille` : point d'alerte sur l'onglet (notifications non lues).
      *
@@ -115,7 +115,7 @@ final class Navigation
         ];
     }
 
-        /**
+    /**
      * Menu réduit de l'administrateur délégué (maquette « Administrateur délégué · Accueil »).
      * MAQUETTE : au lot 1, ce sera le menu Administration filtré par les permissions de l'utilisateur.
      *

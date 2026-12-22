@@ -8,30 +8,27 @@
     </x-ui.entete-page>
 
     <x-ui.card ajuste class="mt-6 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="px-5 py-3">Année</th>
-                    <th scope="col" class="px-3 py-3">Période</th>
-                    <th scope="col" class="px-3 py-3">État</th>
-                    <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
+        <x-ui.table>
+            <x-slot:entete>
+                <th scope="col" class="px-5 py-3">Année</th>
+                <th scope="col" class="px-3 py-3">Période</th>
+                <th scope="col" class="px-3 py-3">État</th>
+                <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
+            </x-slot:entete>
+
+            @foreach ($annees as $annee)
+                <tr class="border-t border-line">
+                    <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $annee['nom'] }}</th>
+                    <td class="px-3 py-3.5">{{ $annee['periode'] }}</td>
+                    <td class="px-3 py-3.5">
+                        <x-ui.badge :etat="$annee['etat']->etat()" :icone="$annee['etat']->icone()">{{ $annee['etat']->libelle() }}</x-ui.badge>
+                    </td>
+                    <td class="px-5 py-3.5 text-right">
+                        <x-ui.button variante="discret" taille="sm" bientot>Ouvrir<span class="sr-only"> l’année {{ $annee['nom'] }}</span></x-ui.button>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($annees as $annee)
-                    <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $annee['nom'] }}</th>
-                        <td class="px-3 py-3.5">{{ $annee['periode'] }}</td>
-                        <td class="px-3 py-3.5">
-                            <x-ui.badge :etat="$annee['etat']->etat()" :icone="$annee['etat']->icone()">{{ $annee['etat']->libelle() }}</x-ui.badge>
-                        </td>
-                        <td class="px-5 py-3.5 text-right">
-                            <x-ui.button variante="discret" taille="sm">Ouvrir<span class="sr-only"> l’année {{ $annee['nom'] }}</span></x-ui.button>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @endforeach
+        </x-ui.table>
     </x-ui.card>
 
     <p class="mt-3 text-[13px] text-text-muted">Une année clôturée est consultable mais n’est plus modifiable. Les résultats, bulletins et décisions sont conservés.</p>

@@ -89,7 +89,4 @@ Route::get('/acces/profils/{profil}/permissions', PermissionsProfil::class)->nam
 Route::get('/configuration', GestionConfiguration::class)->name('configuration.index');
 Route::get('/configuration/notifications/historique', [ConfigurationController::class, 'historiqueNotifications'])->name('configuration.notifications.historique');
 
-Route::get('/archives', GestionArchives::class)->name('archives.index');         
-
-
- 
+Route::get('/archives', GestionArchives::class)->name('archives.index');

@@ -47,7 +47,7 @@ final class DonneesDemoParent
         ];
     }
 
-        /** @return list<array{titre: string, texte: string, date: string, lue: bool}> */
+    /** @return list<array{titre: string, texte: string, date: string, lue: bool}> */
     public static function notifications(): array
     {
         return [
@@ -56,5 +56,4 @@ final class DonneesDemoParent
             ['titre' => 'Résultats d’Ama', 'texte' => 'Pas encore publiés', 'date' => '10 déc.', 'lue' => true],
         ];
     }
-
 }

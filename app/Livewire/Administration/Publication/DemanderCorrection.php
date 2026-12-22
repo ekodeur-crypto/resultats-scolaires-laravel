@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Administration\Publication;
 
+use App\Rules\NoteSurBareme;
 use App\Support\DonneesDemoResultats;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -33,12 +34,10 @@ class DemanderCorrection extends Component
     public function envoyer(): void
     {
         $this->validate([
-            // De 0 à 20, virgule ou point, deux décimales au plus — sans passer par un float.
-            'nouvelleValeur' => ['required', 'regex:/^(20([.,]0{1,2})?|(1\d|\d)([.,]\d{1,2})?)$/'],
+            'nouvelleValeur' => ['required', new NoteSurBareme(DonneesDemoResultats::correction()['bareme'])],
             'motif' => ['required', 'string', 'min:3'],
         ], [
             'nouvelleValeur.required' => 'Indiquez la nouvelle valeur.',
-            'nouvelleValeur.regex' => 'Note entre 0 et '.DonneesDemoResultats::correction()['bareme'].'.',
             'motif.required' => 'Le motif est obligatoire.',
             'motif.min' => 'Expliquez pourquoi cette note doit être corrigée.',
         ]);

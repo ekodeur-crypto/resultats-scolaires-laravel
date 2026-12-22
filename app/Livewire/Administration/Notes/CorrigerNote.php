@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Administration\Notes;
 
+use App\Rules\NoteSurBareme;
 use App\Support\DonneesDemoResultats;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -14,7 +15,7 @@ use Livewire\Component;
  * conservés, jamais écrasés (règles § 3, RB-AUD-002). Le choix classe → élève → matière → évaluation sera
  * filtré par le périmètre de l'utilisateur (SEC-003).
  *
- * À faire au lot 6 : $this->authorize() (SEC-002), Action CorrigerNote en transaction, audit,
+ * À faire au lot 5 : $this->authorize() (SEC-002), Action CorrigerNote en transaction, audit,
  * notification de l'enseignant si la case est cochée.
  */
 #[Title('Corriger une note verrouillée')]
@@ -37,17 +38,15 @@ class CorrigerNote extends Component
     public function enregistrer(): void
     {
         $this->validate([
-            // De 0 à 20, virgule ou point, deux décimales au plus — sans passer par un float.
-            'nouvelleValeur' => ['required', 'regex:/^(20([.,]0{1,2})?|(1\d|\d)([.,]\d{1,2})?)$/'],
+            'nouvelleValeur' => ['required', new NoteSurBareme(DonneesDemoResultats::correction()['bareme'])],
             'motif' => ['required', 'string', 'min:3'],
         ], [
             'nouvelleValeur.required' => 'Indiquez la nouvelle valeur.',
-            'nouvelleValeur.regex' => 'Note entre 0 et '.DonneesDemoResultats::correction()['bareme'].'.',
             'motif.required' => 'Le motif est obligatoire pour corriger une note verrouillée.',
             'motif.min' => 'Expliquez pourquoi cette note doit être corrigée.',
         ]);
 
-        // TODO lot 6 : Action CorrigerNote (ancienne valeur et auteur d'origine conservés, audit).
+        // TODO lot 5 : Action CorrigerNote (ancienne valeur et auteur d'origine conservés, audit).
         session()->flash('statut', 'Correction enregistrée (maquette : rien n’est enregistré).');
         $this->reset('nouvelleValeur', 'motif');
     }

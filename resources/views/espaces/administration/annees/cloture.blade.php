@@ -10,28 +10,25 @@
     @endif
 
     <x-ui.card ajuste class="mt-4 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="text-left text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="px-5 py-3">Contrôle</th>
-                    <th scope="col" class="px-3 py-3">Détail</th>
-                    <th scope="col" class="px-3 py-3">Niveau</th>
-                    <th scope="col" class="px-5 py-3">Constat</th>
+        <x-ui.table>
+            <x-slot:entete>
+                <th scope="col" class="px-5 py-3">Contrôle</th>
+                <th scope="col" class="px-3 py-3">Détail</th>
+                <th scope="col" class="px-3 py-3">Niveau</th>
+                <th scope="col" class="px-5 py-3">Constat</th>
+            </x-slot:entete>
+
+            @foreach ($controles as $controle)
+                <tr class="border-t border-line">
+                    <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $controle['controle'] }}</th>
+                    <td class="px-3 py-3.5">{{ $controle['detail'] }}</td>
+                    <td class="px-3 py-3.5">
+                        <x-ui.badge :etat="$controle['niveau']->etat()" :icone="$controle['niveau']->icone()">{{ $controle['niveau']->libelle() }}</x-ui.badge>
+                    </td>
+                    <td class="px-5 py-3.5">{{ $controle['constat'] }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($controles as $controle)
-                    <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $controle['controle'] }}</th>
-                        <td class="px-3 py-3.5">{{ $controle['detail'] }}</td>
-                        <td class="px-3 py-3.5">
-                            <x-ui.badge :etat="$controle['niveau']->etat()" :icone="$controle['niveau']->icone()">{{ $controle['niveau']->libelle() }}</x-ui.badge>
-                        </td>
-                        <td class="px-5 py-3.5">{{ $controle['constat'] }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @endforeach
+        </x-ui.table>
     </x-ui.card>
 
     <div class="mt-6 flex justify-end gap-3">

@@ -14,7 +14,7 @@ use Livewire\Component;
  *
  * Un enseignant ne saisit que les notes des classes et matières qui lui sont affectées (SEC-003). Un remplaçant
  * obtient l'accès à une classe uniquement pour la période du remplacement ; les saisies restent attribuées à
- * leur auteur. À faire au lot 2 : $this->authorize() (SEC-002), Actions en transaction, audit (RB-AUD-002).
+ * leur auteur. À faire au lot 3 : $this->authorize() (SEC-002), Actions en transaction, audit (RB-AUD-002).
  */
 #[Title('Enseignants')]
 class GestionEnseignants extends Component
@@ -62,7 +62,7 @@ class GestionEnseignants extends Component
             'fin.after_or_equal' => 'La fin ne peut pas précéder le début.',
         ]);
 
-        // TODO lot 2 : Action EnregistrerRemplacement (accès limité à la période, transaction, audit).
+        // TODO lot 3 : Action EnregistrerRemplacement (accès limité à la période, transaction, audit).
         session()->flash('statut', 'Remplacement enregistré (maquette : rien n’est enregistré).');
     }
 

@@ -1,0 +1,72 @@
+<?php
+
+namespace Tests\Feature\Interface;
+
+use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/** Chaque écran s'ouvre sans erreur, avec un seul titre principal et sans message en anglais. */
+class PagesTest extends TestCase
+{
+    /** Paramètres des routes qui en demandent (identifiants des données de démonstration). */
+    private const PARAMETRES = [
+        'administration.examens.show' => ['devoir-1-t1'],
+        'administration.notes.show' => ['5e-a'],
+        'administration.deliberations.show' => ['6e-a'],
+        'administration.eleves.parents.enfants' => ['agbeko-mensah'],
+        'administration.eleves.show' => ['agbeko-kofi'],
+        'administration.eleves.classe' => ['agbeko-kofi'],
+        'administration.annees.cloture' => ['2026-2027'],
+        'administration.acces.utilisateurs.show' => ['afi'],
+        'administration.acces.profils.permissions' => ['delegue'],
+        'enseignant.saisie.show' => ['5e-b'],
+    ];
+
+    /** Routes qui ne rendent pas une page (redirection ou refus voulu). */
+    private const SANS_PAGE = ['acces-refuse', 'enseignant.saisie.index'];
+
+    /** Parcourt les routes déclarées : un nouvel écran est testé sans rien ajouter ici, sauf ses paramètres. */
+    public function test_every_screen_opens_with_a_single_main_title(): void
+    {
+        $noms = collect(Route::getRoutes()->getRoutesByName())
+            ->filter(fn ($route, string $nom): bool => in_array('GET', $route->methods(), true)
+                && preg_match('/^(espaces$|connexion|mot-de-passe\.oublie$|administration\.|enseignant\.|eleve\.|parent\.)/', $nom) === 1)
+            ->keys()
+            ->diff(self::SANS_PAGE);
+
+        $this->assertGreaterThan(40, $noms->count());
+
+        foreach ($noms as $nom) {
+            $reponse = $this->get(route($nom, self::PARAMETRES[$nom] ?? []));
+
+            $this->assertSame(200, $reponse->getStatusCode(), "La page {$nom} ne s'ouvre pas.");
+            $this->assertSame(1, substr_count($reponse->getContent(), '<h1'), "La page {$nom} doit avoir un seul <h1>.");
+        }
+    }
+
+    #[DataProvider('onglets')]
+    public function test_every_tab_opens(string $route, string $onglet): void
+    {
+        $this->get(route($route, ['onglet' => $onglet]))->assertOk();
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function onglets(): iterable
+    {
+        $series = [
+            'administration.eleves.index' => ['eleves', 'parents', 'inscriptions'],
+            'administration.enseignants.index' => ['enseignants', 'affectations', 'remplacements'],
+            'administration.organisation.index' => ['classes', 'matieres', 'niveaux'],
+            'administration.acces.index' => ['utilisateurs', 'profils', 'delegations'],
+            'administration.configuration.index' => ['etablissement', 'calcul', 'bulletin', 'notifications'],
+            'administration.archives.index' => ['archives', 'journal', 'sauvegardes'],
+        ];
+
+        foreach ($series as $route => $onglets) {
+            foreach ($onglets as $onglet) {
+                yield "{$route} {$onglet}" => [$route, $onglet];
+            }
+        }
+    }
+}

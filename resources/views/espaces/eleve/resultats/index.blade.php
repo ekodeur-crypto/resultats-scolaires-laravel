@@ -4,10 +4,9 @@
 <x-layouts::eleve title="Résultats">
     <x-ui.entete-page titre="Résultats" />
 
-    <div class="mt-6">
-        <label for="periode" class="mb-1.5 block text-[13px] font-medium">Période</label>
+    <x-ui.field pour="periode" libelle="Période" class="mt-6">
         <x-ui.select id="periode" taille="lg" :options="['t1' => $resultats['periode']]" valeur="t1" />
-    </div>
+    </x-ui.field>
 
     <x-ui.card ajuste class="mt-4">
         <ul>

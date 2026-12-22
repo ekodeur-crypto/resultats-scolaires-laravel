@@ -1,7 +1,7 @@
 ---
 projet: Résultats scolaires CS2A
 source: PD-001 v1.0 (Plan de développement, Drive)
-mise_a_jour: 2026-12-16
+mise_a_jour: 2026-12-22
 lot_en_cours: 0
 tags: [cs2a, avancement]
 ---
@@ -52,7 +52,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
 | Scénarios AUT conformes | 0 / 15 |
-| Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 0 |
+| Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
 
@@ -90,7 +90,18 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 - [x] Laravel Boost (MCP et consignes pour les agents)
 - [x] Gabarits d'interface : `layouts/app` → `espace` → administration / enseignant, `acces` ; menus centralisés (`App\Support\Navigation`) ; choix de l'espace sur `/` (DESIGN.md § 6)
 - [x] Contrôles de formulaire maison : sélecteur, date-heure, case, radio (`docs/decisions/0007`)
-- [/] Maquettes codées (données de démo) : accueil, notes, détail d'une classe, publication (administration) ; mes classes, saisie (enseignant) ; choix de l'espace
+- [x] Composants partagés : champ, erreur, tableau, recherche, date, message de réussite, pages d'erreur ; messages en français (`lang/fr`)
+- [x] Tests des écrans : ouverture de toutes les pages et onglets, pages d'erreur, saisie, association, publication, délibération
+- [/] Maquettes codées (données de démo, sans connexion ni droits) — restent deux écrans d'accès (ci-dessous) et l'anomalie 2 (en bas de ce fichier)
+    - Accès : choix de l'espace, connexion, mot de passe oublié, lien envoyé, compte désactivé, accès refusé
+    - Accès, pas encore codés : nouveau mot de passe, lien expiré (écrans 5 et 6 du canevas)
+    - Administration : accueil (proviseur et délégué), statistiques, examens, notes, rattrapages, correction, délibérations, documents, publications, élèves et parents, enseignants, organisation, années, accès, configuration, archives et audit
+    - Enseignant : mes classes, saisie, appréciations
+    - Élève : accueil, résultats, bulletin, historique, notifications
+    - Parent : enfants, résultats, documents, notifications
+
+> [!note] Écran codé ≠ exigence livrée
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, mais pas encore la base, les Actions, les Policies, l'audit ni les tests REC et AUT.
 
 ---
 
@@ -492,4 +503,10 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 
 | # | Lot | Gravité | Description | Statut |
 |---|---|---|---|---|
-| — | — | — | Aucune pour l'instant | — |
+| 1 | 0 | Majeure | `/administration/eleves/parents/{parent}/enfants` renvoie une erreur 500 : `AssocierEnfants` cherche la vue `associer-enfants`, le fichier s'appelle `associer-enfant.blade.php` | Corrigée le 22/12, avec test |
+| 2 | 0 | Mineure | Quatre écrans sans lien pour y arriver : `annees.promotions`, `notes.correction`, `notes.rattrapages`, `publication.correction` | Ouverte |
+| 3 | 0 | Majeure | « Valider les notes » n'ouvrait pas la confirmation (zone Alpine fermée trop tôt) | Corrigée le 22/12, avec test |
+| 4 | 0 | Majeure | Une note hors barème (99/20) pouvait être soumise ; rien n'était envoyé au départ du champ (F-NOT-002) | Corrigée le 22/12, avec test |
+| 5 | 0 | Majeure | Associer un enfant prenait le premier nom ressemblant : risque de montrer un autre élève au parent (SEC-003) | Corrigée le 22/12, avec test |
+| 6 | 0 | Mineure | Publication programmée sans date : message caché derrière la confirmation | Corrigée le 22/12, avec test |
+| 7 | 0 | Mineure | Délibération : motif annoncé obligatoire, mais ni saisissable ni vérifié. Champ ajouté, à faire valider (non maquetté) | Corrigée le 22/12, avec test |

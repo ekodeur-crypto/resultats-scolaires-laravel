@@ -18,32 +18,29 @@
             <p class="text-[13px] text-text-muted">{{ $contexte['eleve']['classe'] }} · {{ $contexte['eleve']['effectif'] }} élèves</p>
         </div>
 
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="bg-surface-muted text-[13px] font-medium text-text-muted">
-                    <th scope="col" class="px-5 py-2 text-left">Matière</th>
-                    <th scope="col" class="px-3 py-2 text-right">Coef.</th>
-                    <th scope="col" class="px-5 py-2 text-right">Note</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($resultats['matieres'] as $matiere)
-                    <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3 text-left font-normal">{{ $matiere['nom'] }}</th>
-                        <td class="px-3 py-3 text-right text-text-muted">{{ $matiere['coef'] }}</td>
-                        <td class="px-5 py-3 text-right font-semibold">{{ $matiere['note'] ?? $matiere['statut'] }}</td>
-                    </tr>
-                @endforeach
+        <x-ui.table>
+            <x-slot:entete class="bg-surface-muted">
+                <th scope="col" class="px-5 py-2 text-left">Matière</th>
+                <th scope="col" class="px-3 py-2 text-right">Coef.</th>
+                <th scope="col" class="px-5 py-2 text-right">Note</th>
+            </x-slot:entete>
+
+            @foreach ($resultats['matieres'] as $matiere)
                 <tr class="border-t border-line">
-                    <th scope="row" colspan="2" class="px-5 py-3 text-left font-semibold">Moyenne générale</th>
-                    <td class="px-5 py-3 text-right font-semibold">{{ $resultats['moyenne'] }} / {{ $resultats['bareme'] }}</td>
+                    <th scope="row" class="px-5 py-3 text-left font-normal">{{ $matiere['nom'] }}</th>
+                    <td class="px-3 py-3 text-right text-text-muted">{{ $matiere['coef'] }}</td>
+                    <td class="px-5 py-3 text-right font-semibold">{{ $matiere['note'] ?? $matiere['statut'] }}</td>
                 </tr>
-                <tr class="border-t border-line">
-                    <th scope="row" colspan="2" class="px-5 py-3 text-left font-normal">Rang</th>
-                    <td class="px-5 py-3 text-right">{{ $resultats['rang'] }} sur {{ $contexte['eleve']['effectif'] }}</td>
-                </tr>
-            </tbody>
-        </table>
+            @endforeach
+            <tr class="border-t border-line">
+                <th scope="row" colspan="2" class="px-5 py-3 text-left font-semibold">Moyenne générale</th>
+                <td class="px-5 py-3 text-right font-semibold">{{ $resultats['moyenne'] }} / {{ $resultats['bareme'] }}</td>
+            </tr>
+            <tr class="border-t border-line">
+                <th scope="row" colspan="2" class="px-5 py-3 text-left font-normal">Rang</th>
+                <td class="px-5 py-3 text-right">{{ $resultats['rang'] }} sur {{ $contexte['eleve']['effectif'] }}</td>
+            </tr>
+        </x-ui.table>
 
         <div class="border-t border-line px-5 py-4">
             <p class="text-xs text-text-muted">Appréciation générale</p>
@@ -55,7 +52,7 @@
     </x-ui.card>
 
     {{-- TODO lot 8 (Documents) : lien signé vers le PDF généré (F-DOC-*), jamais une URL devinable. --}}
-    <x-ui.button href="#" taille="lg" class="mt-4 w-full">
+    <x-ui.button taille="lg" class="mt-4 w-full" bientot>
         <x-ui.icon nom="download" />Télécharger le PDF
     </x-ui.button>
 </x-layouts::eleve>

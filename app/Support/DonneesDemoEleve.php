@@ -60,7 +60,7 @@ final class DonneesDemoEleve
         ];
     }
 
-        /** @return list<array{titre: string, detail: string, etat: string}> */
+    /** @return list<array{titre: string, detail: string, etat: string}> */
     public static function historique(): array
     {
         return [
