@@ -6,11 +6,12 @@ use App\Enums\StatutAnnee;
 use App\Models\AnneeScolaire;
 use Closure;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /** Toute écriture dans une année passe ici : une année clôturée se consulte mais ne se modifie pas (RB-ANN-007). */
 trait ModifieAnnee
 {
+    use RefuseOperation;
+
     /**
      * Relit et verrouille l'année, puis exécute l'opération dans la même transaction.
      *
@@ -30,10 +31,5 @@ trait ModifieAnnee
 
             return $operation($annee);
         });
-    }
-
-    private function refuser(string $champ, string $message): never
-    {
-        throw ValidationException::withMessages([$champ => $message]);
     }
 }

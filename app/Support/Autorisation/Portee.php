@@ -10,6 +10,7 @@ use App\Models\AnneeScolaire;
 use App\Models\AssociationParentale;
 use App\Models\ClasseAnnuelle;
 use App\Models\Eleve;
+use App\Models\Enseignant;
 use App\Models\Inscription;
 use App\Models\ParentEleve;
 use App\Models\Perimetre;
@@ -56,6 +57,7 @@ final class Portee
             ClasseAnnuelle::class => $q->whereIn($q->qualifyColumn('id'), $affectations()->select('classe_annuelle_id')),
             Inscription::class => $inscrits($q),
             Eleve::class => $q->whereHas('inscriptions', $inscrits),
+            Enseignant::class => $q->where($q->qualifyColumn('user_id'), $compte->id),
             // Une année passée reste consultable, même quand l'affectation est finie (F-ANN-004, RB-ANN-007).
             AnneeScolaire::class => $q->whereIn($q->qualifyColumn('id'), Affectation::query()
                 ->whereHas('enseignant', fn (Builder $e) => $e->where('user_id', $compte->id))->select('annee_scolaire_id')),
@@ -133,6 +135,7 @@ final class Portee
                 ? $q->whereKey($p->eleve_id)
                 : $q->whereHas('inscriptions', $parClasse),
             ParentEleve::class => $q->whereHas('enfants', $parClasse),
+            Enseignant::class => $q->whereHas('affectations', $parClasse),
             AnneeScolaire::class => match ($p->type) {
                 TypePerimetre::Annee => $q->whereKey($p->annee_scolaire_id),
                 TypePerimetre::Eleve => $q->whereHas('inscriptions', $parClasse),

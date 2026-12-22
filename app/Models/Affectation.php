@@ -71,6 +71,14 @@ class Affectation extends Model
         return $this->hasMany(Remplacement::class, 'remplacee_id');
     }
 
+    /** Affectations qui donnent ou donneront un accès : pas encore terminées. */
+    #[Scope]
+    protected function enCoursOuAVenir(Builder $query): void
+    {
+        $query->where('statut', StatutAffectation::Active)
+            ->where(fn (Builder $q) => $q->whereNull('fin')->orWhereDate('fin', '>=', now()->toDateString()));
+    }
+
     /** Affectations qui donnent un accès à cette date (RB-ENS-006). La date de fin est incluse. */
     #[Scope]
     protected function actives(Builder $query, ?Carbon $date = null): void

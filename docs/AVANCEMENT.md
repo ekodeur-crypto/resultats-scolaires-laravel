@@ -39,7 +39,7 @@ tags: [cs2a, avancement]
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
 | Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back), consultation des journaux (back) faits ; reste le branchement et les écrans des journaux |
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) et opérations faites (création, trimestres, activation, reprise, classes, matières, coefficients de l'année) ; reste le branchement des écrans |
-| Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
+| Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) et opérations faites (dossiers, doublons, inscriptions, changements de classe, départs, associations, comptes, remplacements) ; reste le branchement des écrans |
 | Back, lots 4 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
@@ -61,7 +61,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 4 / 15 |
+| Scénarios AUT conformes | 5 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -110,7 +110,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
     - Parent : enfants, résultats, documents, notifications
 
 > [!note] Écran codé ≠ exigence livrée
-> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (back des lots 1 et 2 fait, écrans à brancher).
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (back des lots 1 à 3 fait, écrans à brancher).
 
 ---
 
@@ -184,37 +184,37 @@ Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
 
 **Exigences**
-- [ ] F-ELE-001 Dossier permanent
-- [ ] F-ELE-002 Détection des doublons
-- [ ] F-ELE-003 Inscription annuelle
-- [ ] F-ELE-006 Changement de classe
-- [ ] F-ELE-007 Admission en cours d'année
-- [ ] F-ELE-008 Départ
-- [ ] F-ELE-010 Consultation du parcours
-- [ ] F-PAR-001 Dossiers parents
-- [ ] F-PAR-002 Association parent-élève
-- [ ] F-PAR-003 Comptes parents
-- [ ] F-PAR-004 Suivi de plusieurs enfants
-- [ ] F-ENS-001 Dossiers enseignants
-- [ ] F-ENS-002 Affectations
-- [ ] F-ENS-004 Remplacements
-- [ ] F-ENS-005 Contrôle des accès pédagogiques
-- [ ] F-ADM-005 Comptes élèves et parents
+- [/] F-ELE-001 Dossier permanent — back fait et testé (`ElevesTest`), matricule attribué tout seul ; reste à brancher l'écran
+- [/] F-ELE-002 Détection des doublons — back fait et testé ; la fusion de deux dossiers n'est pas faite ; reste à brancher l'écran
+- [/] F-ELE-003 Inscription annuelle — back fait et testé ; passage et redoublement au lot 7 ; reste à brancher l'écran
+- [/] F-ELE-006 Changement de classe — back fait et testé : direct ou sur demande ; reste à brancher l'écran
+- [/] F-ELE-007 Admission en cours d'année — back fait et testé, résultats d'un autre établissement compris ; reste à brancher l'écran
+- [/] F-ELE-008 Départ — back fait et testé ; documents joints pas encore prévus ; reste à brancher l'écran
+- [/] F-ELE-010 Consultation du parcours — back fait et testé (`ParcoursEleve`) ; résultats et décisions avec leurs lots ; reste à brancher l'écran
+- [/] F-PAR-001 Dossiers parents — back fait et testé (`ParentsEtComptesTest`) ; reste à brancher l'écran
+- [/] F-PAR-002 Association parent-élève — back fait et testé ; reste à brancher l'écran
+- [/] F-PAR-003 Comptes parents — back fait et testé ; reste à brancher l'écran
+- [/] F-PAR-004 Suivi de plusieurs enfants — back fait et testé ; reste à brancher l'écran
+- [/] F-ENS-001 Dossiers enseignants — back fait et testé (`EnseignantsTest`) ; reste à brancher l'écran
+- [/] F-ENS-002 Affectations — back fait et testé ; reste à brancher l'écran
+- [/] F-ENS-004 Remplacements — back fait et testé ; reste à brancher l'écran
+- [/] F-ENS-005 Contrôle des accès pédagogiques — back fait et testé (`Aut001ClasseNonAffecteeTest`) ; reste à brancher l'écran
+- [/] F-ADM-005 Comptes élèves et parents — back fait et testé (`OuvrirCompte`) ; reste à brancher l'écran
 
 **Règles** : RB-ELE-001 à 004, RB-ELE-007 à 009, RB-PAR-001 à 005, RB-ENS-001 à 006
 
 **Livrables**
-- [ ] Dossiers élèves et inscriptions annuelles
-- [ ] Parents et associations
-- [ ] Enseignants et affectations par classe et matière
-- [ ] Provisionnement des comptes élèves et parents
+- [/] Dossiers élèves et inscriptions annuelles — back fait ; reste à brancher l'écran
+- [/] Parents et associations — back fait ; reste à brancher l'écran
+- [/] Enseignants et affectations par classe et matière — back fait ; reste à brancher l'écran
+- [/] Provisionnement des comptes élèves et parents — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-005 Création d'un élève
-- [ ] REC-006 Inscription annuelle liée à l'année et à la classe
-- [ ] REC-007 Changement de classe avec historique préservé
-- [ ] REC-009 Remplacement d'un enseignant, ancienne affectation conservée
-- [ ] AUT-001 Un enseignant ne peut pas consulter une classe non affectée
+- [/] REC-005 Création d'un élève — conforme côté back (`Rec005A007DossierEleveTest`) ; à rejouer depuis l'écran
+- [/] REC-006 Inscription annuelle liée à l'année et à la classe — conforme côté back (`Rec005A007DossierEleveTest`) ; à rejouer depuis l'écran
+- [/] REC-007 Changement de classe avec historique préservé — conforme côté back (`Rec005A007DossierEleveTest`) ; à rejouer depuis l'écran
+- [/] REC-009 Remplacement d'un enseignant, ancienne affectation conservée — conforme côté back (`Rec009RemplacementEnseignantTest`) ; à rejouer depuis l'écran
+- [x] AUT-001 Un enseignant ne peut pas consulter une classe non affectée (`Aut001ClasseNonAffecteeTest`)
 
 ---
 

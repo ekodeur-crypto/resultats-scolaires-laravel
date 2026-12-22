@@ -23,7 +23,9 @@ Le back de la consultation des journaux est fait. **Le back du lot 1 est complet
 
 Le back du lot 2 est fait : années scolaires, trimestres, activation, reprise de configuration, classes, matières et coefficients de l'année. Ses écrans restent à brancher.
 
-**Prochaine étape : le back du lot 3** (élèves, parents, enseignants, inscriptions, affectations).
+Le back du lot 3 est fait : élèves, inscriptions, parents, enseignants, affectations et ouverture des comptes. Ses écrans restent à brancher.
+
+**Prochaine étape : le back du lot 4** (examens). Ses tables n'existent pas encore : le modèle de données s'arrête au lot 3.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -45,6 +47,9 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D15 | Règles à saisir pour de vrai : absence injustifiée, non évalué, arrondi, critères de départage | Le système les enregistre, mais aucun document ne donne les valeurs | Lot 6 |
 | D16 | Peut-on retirer une matière déjà associée à une année (erreur de saisie, matière abandonnée) ? | Le modèle n'a ni statut ni date de fin pour elle, et rien ne se supprime : il faudrait une colonne | Lot 4 |
 | D17 | L'ancienne année reste modifiable après l'activation de la nouvelle, jusqu'à sa clôture : à confirmer | Aucun document ne le dit | Lot 10 |
+| D18 | Une classe complète refuse une validation ou un changement (effectif maximum bloquant) : à confirmer | Aucun document ne dit s'il bloque ou s'il avertit | Mise en service |
+| D19 | Pendant un remplacement temporaire, l'enseignant remplacé garde son accès : à confirmer | F-ENS-004 ne le dit pas | Lot 5 |
+| D20 | Une demande de changement de classe s'enregistre avec le droit « Modifier un dossier élève » : à confirmer | MP-001 ne dit pas qui peut demander | Mise en service |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
@@ -80,3 +85,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — PR n° 7 fusionnée dans `main` (droits, comptes, profils, délégations) ; la suite part de la même branche dans une nouvelle PR. Back de la configuration, sans toucher aux écrans : Actions dans `Configuration` et `Pedagogie`. Les règles de notation et de calcul se préparent puis se valident ; une version validée se fige et reste dans l'historique. Un barème utilisé garde ses valeurs. Ces opérations demandent un droit sur tout l'établissement (`Autorisation::exigerPartout`). `Manques::liste()` dit ce qui manque avant de calculer (RB-CFG-004). D15 ouverte.
 - **2026-12-22** — Back de la consultation des journaux (`Audit\ConsultationJournal`) : chacun ne lit que sa part (global, notes, permissions, ses propres opérations), avec filtres. Les journaux refusent aussi les modifications en masse par les modèles (RB-AUD-003). Fuite corrigée : la fiche d'un compte montrait les changements de permissions à un délégué. Sept branches déjà fusionnées supprimées, en local et sur GitHub. Back du lot 1 complet.
 - **2026-12-22** — PR n° 8 fusionnée. Back du lot 2, sans toucher aux écrans : Actions dans `AnneesScolaires` et `Pedagogie`, `Pedagogie\ProgrammeClasse` pour les matières et le coefficient d'une classe (classe, puis série, puis niveau). Une année clôturée refuse toute écriture (`ModifieAnnee`). Une reprise se prépare puis se valide, et copie de nouvelles lignes. Un changement de coefficient ne vaut jamais pour des jours passés. AUT-015 conforme. D16 et D17 ouvertes. `composer audit` signale des failles dans Symfony, Guzzle et CommonMark : mise à jour à autoriser.
+- **2026-12-22** — Symfony, Guzzle et CommonMark mis à jour (failles signalées par `composer audit`, plus aucune). Back du lot 3, sans toucher aux écrans : Actions dans `Eleves`, `Parents`, `Enseignants` et `Administration\Comptes\OuvrirCompte`. Les statuts d'inscription suivent la page 8 du MCD : une inscription validée se suspend ou se termine, elle ne s'annule plus. Le droit est vérifié sur la classe ou l'élève visé (`Autorisation::exiger`). Une affectation finie coupe l'accès seule. Passage et redoublement attendent une décision validée (lot 7). AUT-001 conforme. D18 à D20 ouvertes.

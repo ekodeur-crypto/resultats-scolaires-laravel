@@ -97,6 +97,18 @@ final class Autorisation
     }
 
     /**
+     * Exige la permission sur cette ressource, avec un compte relu en base (SEC-002, SEC-003).
+     *
+     * @throws AuthorizationException
+     */
+    public static function exiger(User $compte, string $permission, ?Model $ressource = null): void
+    {
+        if (! self::peut(User::query()->findOrFail($compte->getKey()), $permission, $ressource)) {
+            throw new AuthorizationException('Vous n’avez pas ce droit ici.');
+        }
+    }
+
+    /**
      * Exige la permission sur tout l'établissement : ce qui vaut pour toute l'école (configuration, catalogue) ne se
      * change pas avec un droit limité à une classe ou à un niveau (SEC-003). Relu en base, pas depuis l'instance reçue.
      *

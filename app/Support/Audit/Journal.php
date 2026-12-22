@@ -56,6 +56,16 @@ final class Journal
             'configuration.valider_parametres' => 'Mettre en vigueur des paramètres',
             'annees.valider_reprise' => 'Valider la reprise d’une configuration',
             'annees.annuler_reprise' => 'Annuler la reprise d’une configuration',
+            'inscriptions.preparer' => 'Préparer une inscription',
+            'inscriptions.soumettre' => 'Soumettre une inscription à validation',
+            'inscriptions.annuler' => 'Annuler une inscription',
+            'inscriptions.suspendre' => 'Suspendre une inscription',
+            'inscriptions.reprendre' => 'Reprendre une inscription suspendue',
+            'eleves.demander_changement' => 'Demander un changement de classe',
+            'eleves.annuler_demande' => 'Annuler une demande de changement de classe',
+            'eleves.ajouter_resultat_anterieur' => 'Ajouter un résultat d’un autre établissement',
+            'parents.modifier_association' => 'Modifier une association parent-élève',
+            'enseignants.rattacher_compte' => 'Rattacher un compte à un enseignant',
             default => $operation,
         };
     }
