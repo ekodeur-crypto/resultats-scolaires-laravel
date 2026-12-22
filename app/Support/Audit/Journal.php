@@ -65,6 +65,9 @@ final class Journal
             'eleves.annuler_demande' => 'Annuler une demande de changement de classe',
             'eleves.ajouter_resultat_anterieur' => 'Ajouter un résultat d’un autre établissement',
             'parents.modifier_association' => 'Modifier une association parent-élève',
+            'examens.valider_configuration' => 'Valider la configuration d’un examen',
+            'examens.ouvrir' => 'Ouvrir un examen',
+            'examens.annuler' => 'Annuler un examen',
             'enseignants.rattacher_compte' => 'Rattacher un compte à un enseignant',
             default => $operation,
         };

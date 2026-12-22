@@ -22,7 +22,7 @@ tags: [cs2a, avancement]
 | 1 | Socle de gouvernance et de sécurité | M01, M02, M17 | Élevée | 🟡 en cours |
 | 2 | Années scolaires et organisation pédagogique | M03, M04 | Moyenne | 🟡 en cours (tables et modèles) |
 | 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | 🟡 en cours (tables et modèles) |
-| 4 | Examens | M08 | Moyenne | ⚪ à faire |
+| 4 | Examens | M08 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | ⚪ à faire |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | ⚪ à faire |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
@@ -40,7 +40,8 @@ tags: [cs2a, avancement]
 | Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back), consultation des journaux (back) faits ; reste le branchement et les écrans des journaux |
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) et opérations faites (création, trimestres, activation, reprise, classes, matières, coefficients de l'année) ; reste le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) et opérations faites (dossiers, doublons, inscriptions, changements de classe, départs, associations, comptes, remplacements) ; reste le branchement des écrans |
-| Back, lots 4 à 10 | À faire |
+| Back, lot 4 | Tables, modèles et opérations faits (types, examens, sessions, épreuves, participants, présences, rattrapages, duplication) ; reste le branchement des écrans |
+| Back, lots 5 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -90,7 +91,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 
 **Critères de validation**
 - [/] Les choix techniques sont documentés et validés — documentés
-- [/] Le modèle de données sépare dossier permanent et inscription annuelle (fait), et historise les configurations d'examens (paramètres versionnés ; la copie par examen vient au lot 4)
+- [/] Le modèle de données sépare dossier permanent et inscription annuelle (fait), et historise les configurations d'examens (fait, décision 0010)
 - [ ] Les maquettes sont validées par le proviseur ou son représentant
 - [ ] Un déploiement de test sur l'environnement de recette fonctionne
 
@@ -110,7 +111,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
     - Parent : enfants, résultats, documents, notifications
 
 > [!note] Écran codé ≠ exigence livrée
-> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (back des lots 1 à 3 fait, écrans à brancher).
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (back des lots 1 à 4 fait, écrans à brancher).
 
 ---
 
@@ -155,14 +156,14 @@ Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 
 **Exigences**
 - [/] F-ANN-001 Création d'une année scolaire — back fait et testé (`AnneesScolairesTest`) ; les « informations administratives » ne sont pas dans le modèle ; reste à brancher l'écran
-- [/] F-ANN-002 Reprise de configuration — back fait et testé (`AnneesScolairesTest`) : classes, matières et coefficients au choix ; affectations au lot 3, examens au lot 4 ; reste à brancher l'écran
+- [/] F-ANN-002 Reprise de configuration — back fait et testé (`AnneesScolairesTest`) : classes, matières et coefficients au choix ; un examen se reprend avec `DupliquerExamen` ; affectations pas encore reprises ; reste à brancher l'écran
 - [/] F-ANN-003 Activation — back fait et testé (`AnneesScolairesTest`) ; reste à brancher l'écran
 - [/] F-ANN-004 Consultation des années antérieures — back fait et testé (`Aut015AncienneAnneeTest`) ; reste à brancher l'écran
 - [/] F-PED-001 Niveaux — catalogue : back fait (F-CFG-002)
 - [/] F-PED-002 Séries et filières — catalogue : back fait (F-CFG-002)
 - [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; ouverture par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
 - [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; enseignement par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
-- [/] F-PED-005 Coefficients — back fait et testé : par classe, série ou niveau, changements datés ; par examen et évaluation au lot 4 ; reste à brancher l'écran
+- [/] F-PED-005 Coefficients — back fait et testé : par classe, série ou niveau, changements datés ; par examen (`ConfigurerMatiere`) et poids par épreuve ; reste à brancher l'écran
 
 **Règles** : RB-ANN-001 à 004, RB-ANN-007, RB-PED-001 à 004
 
@@ -223,26 +224,26 @@ Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
 Module : M08 · Prérequis : lot 3 validé
 
 **Exigences**
-- [ ] F-EXA-001 Types d'examens
-- [ ] F-EXA-002 Création
-- [ ] F-EXA-003 Sessions et épreuves
-- [ ] F-EXA-004 Participants
-- [ ] F-EXA-005 Rattrapages
-- [ ] F-EXA-006 Configuration historique
-- [ ] F-EXA-007 Absences
+- [/] F-EXA-001 Types d'examens — back fait et testé (`ExamensTest`) ; reste à brancher l'écran
+- [/] F-EXA-002 Création — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-003 Sessions et épreuves — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-004 Participants — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-005 Rattrapages — back fait et testé ; la note retenue se calcule au lot 6 ; reste à brancher l'écran
+- [/] F-EXA-006 Configuration historique — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-007 Absences — back fait et testé ; effet sur les calculs au lot 6 ; reste à brancher l'écran
 
 **Règles** : RB-EXA-001 à 008, RB-PED-005
 
 **Livrables**
-- [ ] Catalogue des types et modèles d'examens
-- [ ] Création et configuration des examens
-- [ ] Sessions, épreuves et participants
-- [ ] Rattrapages et absences
+- [/] Catalogue des types et modèles d'examens — back fait ; reste à brancher l'écran
+- [/] Création et configuration des examens — back fait ; reste à brancher l'écran
+- [/] Sessions, épreuves et participants — back fait ; reste à brancher l'écran
+- [/] Rattrapages et absences — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-010 Création d'un examen correctement configuré
-- [ ] REC-011 Examen multisessions, sessions et épreuves indépendantes
-- [ ] Une modification de la configuration générale ne modifie pas un examen déjà configuré
+- [/] REC-010 Création d'un examen correctement configuré — conforme côté back (`Rec010CreationExamenTest`) ; à rejouer depuis l'écran
+- [/] REC-011 Examen multisessions, sessions et épreuves indépendantes — conforme côté back (`Rec011ExamenMultisessionsTest`) ; à rejouer depuis l'écran
+- [x] Une modification de la configuration générale ne modifie pas un examen déjà configuré (`Rec010CreationExamenTest`)
 
 ---
 

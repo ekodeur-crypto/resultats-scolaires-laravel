@@ -25,7 +25,9 @@ Le back du lot 2 est fait : années scolaires, trimestres, activation, reprise d
 
 Le back du lot 3 est fait : élèves, inscriptions, parents, enseignants, affectations et ouverture des comptes. Ses écrans restent à brancher.
 
-**Prochaine étape : le back du lot 4** (examens). Ses tables n'existent pas encore : le modèle de données s'arrête au lot 3.
+Le back du lot 4 est fait : types, examens, sessions, épreuves, participants, présences et rattrapages (décision 0010). Ses écrans restent à brancher.
+
+**Prochaine étape : le back du lot 5** (saisie, contrôle, validation et verrouillage des notes). Ses tables sont à concevoir.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -50,9 +52,11 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D18 | Une classe complète refuse une validation ou un changement (effectif maximum bloquant) : à confirmer | Aucun document ne dit s'il bloque ou s'il avertit | Mise en service |
 | D19 | Pendant un remplacement temporaire, l'enseignant remplacé garde son accès : à confirmer | F-ENS-004 ne le dit pas | Lot 5 |
 | D20 | Une demande de changement de classe s'enregistre avec le droit « Modifier un dossier élève » : à confirmer | MP-001 ne dit pas qui peut demander | Mise en service |
+| D21 | Rattrapage : différence entre « dernière note » et « remplacement de la note initiale » | F-EXA-005 cite les deux sans les définir | Lot 6 |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **Modèle de données des examens** ; un devoir et une composition ont le même poids, un rattrapage n'est jamais obligatoire, un examen clos ne se rouvre pas → `docs/decisions/0010`.
 - **D9** : consultations liées à leurs classes données d'office aux enseignants, le reste accordé un par un → `docs/decisions/0009`.
 - **Modèle de données** des lots 1 à 3, avec H1 à H9 et Q1 à Q7 du document 09 → `docs/decisions/0008`.
 - **D7** : reprise de l'identité seulement, pas des notes (Q6 du document 09).
@@ -86,3 +90,5 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Back de la consultation des journaux (`Audit\ConsultationJournal`) : chacun ne lit que sa part (global, notes, permissions, ses propres opérations), avec filtres. Les journaux refusent aussi les modifications en masse par les modèles (RB-AUD-003). Fuite corrigée : la fiche d'un compte montrait les changements de permissions à un délégué. Sept branches déjà fusionnées supprimées, en local et sur GitHub. Back du lot 1 complet.
 - **2026-12-22** — PR n° 8 fusionnée. Back du lot 2, sans toucher aux écrans : Actions dans `AnneesScolaires` et `Pedagogie`, `Pedagogie\ProgrammeClasse` pour les matières et le coefficient d'une classe (classe, puis série, puis niveau). Une année clôturée refuse toute écriture (`ModifieAnnee`). Une reprise se prépare puis se valide, et copie de nouvelles lignes. Un changement de coefficient ne vaut jamais pour des jours passés. AUT-015 conforme. D16 et D17 ouvertes. `composer audit` signale des failles dans Symfony, Guzzle et CommonMark : mise à jour à autoriser.
 - **2026-12-22** — Symfony, Guzzle et CommonMark mis à jour (failles signalées par `composer audit`, plus aucune). Back du lot 3, sans toucher aux écrans : Actions dans `Eleves`, `Parents`, `Enseignants` et `Administration\Comptes\OuvrirCompte`. Les statuts d'inscription suivent la page 8 du MCD : une inscription validée se suspend ou se termine, elle ne s'annule plus. Le droit est vérifié sur la classe ou l'élève visé (`Autorisation::exiger`). Une affectation finie coupe l'accès seule. Passage et redoublement attendent une décision validée (lot 7). AUT-001 conforme. D18 à D20 ouvertes.
+- **2026-12-22** — Proposition de modèle de données des examens rédigée : dix tables, configuration copiée dans l'examen, rattrapage relié à l'épreuve initiale. Aucune migration.
+- **2026-12-22** — Proposition acceptée (décision 0010), puis back du lot 4 sans toucher aux écrans : 2 migrations, 10 modèles, Actions dans `Examens`. Un examen copie sa configuration ; après l'ouverture, un changement demande un motif et, s'il touche les résultats, une nouvelle validation. Périmètre « examen » ouvert. REC-010 et REC-011 conformes côté back. Schéma et tests des examens vérifiés sur SQLite et MariaDB. D21 ouverte.

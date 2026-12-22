@@ -4,6 +4,7 @@ namespace App\Actions\Configuration;
 
 use App\Actions\Concerns\EnregistreAvecAudit;
 use App\Models\Bareme;
+use App\Models\Epreuve;
 use App\Models\MatiereEnseignee;
 use App\Models\User;
 use App\Rules\NonPris;
@@ -54,7 +55,7 @@ final class EnregistrerBareme
 
         if ($bareme->exists
             && $bareme->replicate()->fill($valeurs)->only(['note_minimale', 'note_maximale', 'pas']) !== $bareme->only(['note_minimale', 'note_maximale', 'pas'])
-            && MatiereEnseignee::query()->where('bareme_id', $bareme->id)->exists()) {
+            && (MatiereEnseignee::query()->where('bareme_id', $bareme->id)->exists() || Epreuve::query()->where('bareme_id', $bareme->id)->exists())) {
             throw ValidationException::withMessages(['note_maximale' => 'Ce barème est déjà utilisé : créez-en un autre.']);
         }
 

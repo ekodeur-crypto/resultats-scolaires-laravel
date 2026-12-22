@@ -17,8 +17,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * Choisit ce qu'on reprend d'une année vers une année en préparation (F-ANN-002, RB-ANN-003). Rien n'est copié avant
- * ValiderReprise. Niveaux et séries sont permanents : ils n'ont pas à être repris. Les affectations viendront au
- * lot 3, les configurations d'examens au lot 4.
+ * ValiderReprise. Niveaux et séries sont permanents : ils n'ont pas à être repris. Un examen se
+ * reprend à part, avec DupliquerExamen.
  */
 final class PreparerReprise
 {
