@@ -6,8 +6,8 @@ use App\Actions\Administration\Comptes\ChangerStatutCompte;
 use App\Actions\Administration\Comptes\ReinitialiserAcces;
 use App\Enums\StatutCompte;
 use App\Models\Delegation;
-use App\Models\JournalAudit;
 use App\Models\User;
+use App\Support\Audit\ConsultationJournal;
 use App\Support\Autorisation\Espaces;
 use App\Support\Navigation;
 use Illuminate\Contracts\View\View;
@@ -108,10 +108,10 @@ class FicheUtilisateur extends Component
             'permissions' => $compte->permissions
                 ->concat($compte->delegationsRecues->filter(fn (Delegation $d): bool => $d->estActive())->flatMap->permissions)
                 ->pluck('description')->unique()->sort()->values(),
-            'operations' => auth()->user()->can('audit.consulter')
-                ? JournalAudit::query()->with('auteur')
+            'operations' => ConsultationJournal::autorise(auth()->user())
+                ? ConsultationJournal::operations(auth()->user())
                     ->where(fn ($q) => $q->where('user_id', $compte->id)->orWhere('ressource', "utilisateur:{$compte->id}"))
-                    ->latest('date')->latest('id')->limit(10)->get()
+                    ->limit(10)->get()
                 : null,
         ])->title($compte->name);
     }

@@ -39,7 +39,7 @@ class NouveauMotDePasseController extends Controller
             'token' => $request->string('jeton')->toString(),
             'password' => $request->validated('password'),
             'statut' => StatutCompte::Actif->value,
-        ], fn (User $compte, string $motDePasse) => $choisir->executer($compte, $motDePasse));
+        ], fn (User $compte, string $motDePasse) => $choisir->executer($compte, $motDePasse, parLien: true));
 
         if ($resultat !== Password::PASSWORD_RESET) {
             return response()->view('espaces.acces.lien-expire', status: 410);

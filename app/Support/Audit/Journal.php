@@ -53,6 +53,7 @@ final class Journal
             'profils.retirer' => 'Retirer un profil',
             'permissions.retirer' => 'Retirer une permission',
             'permissions.revoquer_delegation' => 'Révoquer une délégation',
+            'configuration.valider_parametres' => 'Mettre en vigueur des paramètres',
             default => $operation,
         };
     }

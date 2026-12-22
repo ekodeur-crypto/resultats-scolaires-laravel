@@ -88,6 +88,8 @@ class MotDePasseTest extends TestCase
         $this->post(route('mot-de-passe.enregistrer'), $envoi)->assertRedirect(route('connexion'));
         $this->assertTrue(Hash::check(self::NOUVEAU['password'], $compte->fresh()->password));
 
+        $this->assertDatabaseHas('journaux_connexions', ['user_id' => $compte->id, 'evenement' => 'mot_de_passe_reinitialise']);
+
         $this->get($lien)->assertStatus(410)->assertSee('Lien expiré');
         $this->post(route('mot-de-passe.enregistrer'), $envoi)->assertStatus(410);
     }

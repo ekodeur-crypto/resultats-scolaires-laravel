@@ -2,6 +2,7 @@
 
 namespace App\Actions\Administration\Comptes;
 
+use App\Enums\EvenementConnexion;
 use App\Models\User;
 use App\Support\Audit\Journal;
 use App\Support\Autorisation\MotDePasseProvisoire;
@@ -31,6 +32,7 @@ final class ReinitialiserAcces
             }
 
             Journal::operation('utilisateurs.reinitialiser_acces', "utilisateur:{$compte->id}", $auteur);
+            Journal::connexion(EvenementConnexion::MotDePasseReinitialise, $compte->identifiant, $compte, request()->ip());
         });
 
         return $motDePasse;
