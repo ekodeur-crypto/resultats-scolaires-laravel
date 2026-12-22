@@ -5,16 +5,14 @@
 
     Usage dans une page Blade :   <x-layouts::eleve title="Résultats"> … </x-layouts::eleve>
 
-    MAQUETTE : l'utilisateur vient des données de démonstration ; au lot 1 ce sera auth()->user().
+    L'utilisateur est le compte connecté.
 --}}
 @props(['title' => null])
-
-@php($contexte = \App\Support\DonneesDemoEleve::contexte())
 
 <x-layouts::famille
     :title="$title"
     :menu="\App\Support\Navigation::eleve()"
-    :utilisateur="$contexte['utilisateur']"
+    :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'eleve')"
 >
     {{ $slot }}
 </x-layouts::famille>

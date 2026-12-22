@@ -3,9 +3,12 @@
     <header class="border-b border-line bg-surface">
         <div class="mx-auto flex h-14 w-full max-w-xl items-center justify-between gap-3 px-4">
             <img src="{{ asset('images/logo-cs2a.png') }}" alt="Logo CS2A" class="size-8 rounded-full object-cover">
-            <a href="{{ route('espaces') }}" class="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-text-muted hover:text-text">
-                <x-ui.icon nom="log-out" />Changer d’espace
-            </a>
+            <div class="flex items-center gap-2">
+                @if (count(\App\Support\Autorisation\Espaces::pour(auth()->user())) > 1)
+                    <a href="{{ route('espaces') }}" class="inline-flex min-h-11 items-center text-[13px] font-medium text-text-muted hover:text-text">Changer d’espace</a>
+                @endif
+                <x-layouts::parts.deconnexion />
+            </div>
         </div>
     </header>
 

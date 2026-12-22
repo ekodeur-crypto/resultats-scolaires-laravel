@@ -1,13 +1,8 @@
 {{--
-    Connexion (maquette 1 · desktop et mobile).
-
-    MAQUETTE (lot 0) : le formulaire n'identifie personne et mène au choix de l'espace.
-    Lot 1 : authentification réelle (SEC-001), limitation des tentatives, journal des connexions (F-AUD-001),
-    message identique que l'adresse ou le mot de passe soit faux, comptes désactivés vers auth/compte-desactive.
-
-    @var bool  $erreur  état « identifiants refusés » (maquette « Connexion avec erreur », route connexion.erreur)
+    Connexion par identifiant (maquette 1 · desktop et mobile). Le refus vient de l'Action SeConnecter,
+    sous la clé d'erreur « connexion » : le même message que l'identifiant existe ou non.
 --}}
-@props(['erreur' => false])
+@php($erreur = $errors->has('connexion'))
 
 <x-layouts::connexion title="Connexion">
     <x-slot:pied>Espace réservé aux utilisateurs autorisés.</x-slot:pied>
@@ -20,16 +15,16 @@
     @if ($erreur)
         <x-ui.alert etat="danger" id="connexion-erreur" class="flex items-start gap-2">
             <x-ui.icon nom="alert" class="mt-0.5" />
-            Adresse e-mail ou mot de passe incorrect. Il vous reste 2 essais avant un blocage temporaire.
+            {{ $errors->first('connexion') }}
         </x-ui.alert>
     @endif
 
     <form method="POST" action="{{ route('connexion.store') }}" class="flex flex-col gap-5" novalidate>
         @csrf
 
-        <x-ui.field pour="email" libelle="Adresse e-mail">
-            <x-ui.input id="email" name="email" type="email" autocomplete="username" autofocus required
-                        :value="old('email')" :invalide="$erreur"
+        <x-ui.field pour="identifiant" libelle="Identifiant">
+            <x-ui.input id="identifiant" name="identifiant" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required
+                        :value="old('identifiant')" :invalide="$erreur"
                         :aria-describedby="$erreur ? 'connexion-erreur' : null" class="w-full" />
         </x-ui.field>
 

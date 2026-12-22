@@ -114,4 +114,12 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Connexion : nombre d'essais ratés avant blocage, et durée du blocage (par identifiant et adresse IP).
+    */
+    'connexion' => [
+        'essais' => 5,
+        'blocage_secondes' => 300,
+    ],
+
 ];

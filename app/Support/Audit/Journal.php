@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Support\Audit;
+
+use App\Enums\EvenementConnexion;
+use App\Enums\ResultatOperation;
+use App\Models\JournalAudit;
+use App\Models\JournalConnexion;
+use App\Models\User;
+
+/** Écrit les journaux (RB-AUD-001, RB-AUD-002, F-AUD-001). Ne jamais y mettre un mot de passe. */
+final class Journal
+{
+    /**
+     * @param  array<string, mixed>|null  $ancienne
+     * @param  array<string, mixed>|null  $nouvelle
+     */
+    public static function operation(
+        string $operation,
+        string $ressource,
+        ?User $auteur,
+        ?array $ancienne = null,
+        ?array $nouvelle = null,
+        ?string $motif = null,
+        ResultatOperation $resultat = ResultatOperation::Reussi,
+    ): JournalAudit {
+        return JournalAudit::create([
+            'user_id' => $auteur?->id,
+            'date' => now(),
+            'operation' => $operation,
+            'ressource' => $ressource,
+            'ancienne_valeur' => $ancienne,
+            'nouvelle_valeur' => $nouvelle,
+            'motif' => $motif,
+            'resultat' => $resultat,
+        ]);
+    }
+
+    public static function connexion(EvenementConnexion $evenement, string $identifiant, ?User $compte, ?string $ip): JournalConnexion
+    {
+        return JournalConnexion::create([
+            'user_id' => $compte?->id,
+            'date' => now(),
+            'identifiant_saisi' => $identifiant,
+            'evenement' => $evenement,
+            'adresse_ip' => $ip,
+        ]);
+    }
+}
