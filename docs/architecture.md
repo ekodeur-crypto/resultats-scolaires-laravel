@@ -18,7 +18,7 @@ app/
 │   ├── Middleware/
 │   └── Requests/<Espace>/     Validation des saisies
 ├── Livewire/<Espace>/<Module>/  Écrans interactifs (composants à classe)
-├── Models/                  Modèles Eloquent (tous ici, conventions Laravel)
+├── Models/                  Modèles Eloquent (tous ici, conventions Laravel) ; règles communes dans Concerns/
 ├── Policies/                Autorisation côté serveur de chaque opération
 ├── Providers/
 └── Support/
