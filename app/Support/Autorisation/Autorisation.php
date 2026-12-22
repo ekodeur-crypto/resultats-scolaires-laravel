@@ -104,11 +104,15 @@ final class Autorisation
      */
     public static function exigerPartout(User $compte, string $permission): void
     {
-        $actuel = User::query()->findOrFail($compte->getKey());
-
-        if (! array_any(self::portees($actuel, $permission), fn (Portee $portee): bool => $portee->totale())) {
+        if (! self::peutPartout(User::query()->findOrFail($compte->getKey()), $permission)) {
             throw new AuthorizationException('Vous n’avez pas ce droit sur tout l’établissement.');
         }
+    }
+
+    /** Vrai si la permission vaut pour tout l'établissement, sans limite de périmètre. */
+    public static function peutPartout(User $compte, string $permission): bool
+    {
+        return array_any(self::portees($compte, $permission), fn (Portee $portee): bool => $portee->totale());
     }
 
     /**

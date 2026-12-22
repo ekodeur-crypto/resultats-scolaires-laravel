@@ -19,7 +19,9 @@ Le back des profils, permissions complémentaires et délégations est fait (F-A
 
 Le back de la configuration est fait (F-CFG-001 à F-CFG-004) : identité, catalogue pédagogique, barèmes, règles de notation et de calcul.
 
-**Prochaine étape : la consultation des journaux** (F-AUD-001, F-AUD-003, F-AUD-006), côté back, pour finir le back du lot 1.
+Le back de la consultation des journaux est fait. **Le back du lot 1 est complet** ; ses écrans de profils, délégations, configuration et journaux restent à brancher.
+
+**Prochaine étape : le back du lot 2** (années scolaires, périodes, ouverture des classes, matières et coefficients par année).
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -72,3 +74,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Back des profils, permissions complémentaires et délégations, sans toucher aux écrans : Actions dans `Administration/Profils` et `Administration/Droits`, règles communes dans `Autorisation\Transmission` (on ne transmet que ses propres droits, dans son périmètre et sa durée ; pas de redélégation ; jamais ses propres droits). Six profils modèles posés sans droits. AUT-011 conforme. D13 et D14 ouvertes. Branche `lot-1/profils-delegations`.
 - **2026-12-22** — Suivi mis à jour (indicateurs : 1 exigence, 3 scénarios AUT). Une seule branche et une seule PR à partir de maintenant ; règle § 9 ajustée.
 - **2026-12-22** — PR n° 7 fusionnée dans `main` (droits, comptes, profils, délégations) ; la suite part de la même branche dans une nouvelle PR. Back de la configuration, sans toucher aux écrans : Actions dans `Configuration` et `Pedagogie`. Les règles de notation et de calcul se préparent puis se valident ; une version validée se fige et reste dans l'historique. Un barème utilisé garde ses valeurs. Ces opérations demandent un droit sur tout l'établissement (`Autorisation::exigerPartout`). `Manques::liste()` dit ce qui manque avant de calculer (RB-CFG-004). D15 ouverte.
+- **2026-12-22** — Back de la consultation des journaux (`Audit\ConsultationJournal`) : chacun ne lit que sa part (global, notes, permissions, ses propres opérations), avec filtres. Les journaux refusent aussi les modifications en masse par les modèles (RB-AUD-003). Fuite corrigée : la fiche d'un compte montrait les changements de permissions à un délégué. Sept branches déjà fusionnées supprimées, en local et sur GitHub. Back du lot 1 complet.

@@ -37,7 +37,7 @@ tags: [cs2a, avancement]
 | Partie | Où on en est |
 |---|---|
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
-| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back) faits ; reste le branchement et les écrans des journaux |
+| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back), consultation des journaux (back) faits ; reste le branchement et les écrans des journaux |
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
 | Back, lots 4 à 10 | À faire |
@@ -127,16 +127,16 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 - [/] F-CFG-002 Configuration pédagogique — back fait et testé : cycles, niveaux, séries, filières, classes, matières, séries par niveau ; reste à brancher l'écran
 - [/] F-CFG-003 Règles de notation — back fait et testé : barèmes, base commune, absences, dispenses, versions validées ; reste à brancher l'écran
 - [/] F-CFG-004 Paramètres de calcul — back fait et testé : moyennes, arrondi ou troncature, départage, ex æquo, versions validées ; coefficients par matière au lot 2, par évaluation au lot 4 ; reste à brancher l'écran
-- [/] F-AUD-001 Journal des connexions — écrit (réussite, échec, blocage, déconnexion) ; reste l'écran
-- [/] F-AUD-003 Journal des modifications — écrit par chaque opération du lot 1 ; reste l'écran
-- [/] F-AUD-006 Journal des permissions — écrit par chaque opération sur les profils, permissions et délégations ; reste l'écran
+- [/] F-AUD-001 Journal des connexions — écrit (réussite, échec, blocage, déconnexion, réinitialisation) ; consultation : back fait et testé (`ConsultationJournalTest`) ; reste à brancher l'écran
+- [/] F-AUD-003 Journal des modifications — écrit par chaque opération du lot 1 ; consultation : back fait et testé ; reste à brancher l'écran
+- [/] F-AUD-006 Journal des permissions — écrit par chaque opération sur les profils, permissions et délégations ; lecture réservée à sa propre permission ; reste à brancher l'écran
 
 **Règles** : RB-ADM-001 à 007, RB-CFG-001 à 005, RB-AUD-001 à 004, SEC-001 à 008
 
 **Livrables**
 - [ ] Espace d'administration générale
 - [/] Service d'autorisation centralisé (`app/Support/Autorisation`, décisions 0004 et 0009) — `Autorisation::peut()`, pages, actions, périmètres et délégations faits ; restent les Policies par modèle, avec les vraies données
-- [/] Journal d'audit et sa protection — service `Journal` et lecture seule faits ; reste l'écran et son usage par chaque opération
+- [/] Journal d'audit et sa protection — écriture par chaque opération du lot 1, consultation par droits, lecture seule même pour une requête en masse ; reste à brancher l'écran
 - [ ] Écrans de configuration de l'établissement
 
 **Scénarios**
@@ -481,7 +481,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] F-STA-005
 - [ ] F-STA-006
 - [ ] F-AUD-002
-- [ ] F-AUD-007
+- [/] F-AUD-007 — filtres par auteur, module, ressource, résultat et dates déjà faits côté back
 
 ---
 
