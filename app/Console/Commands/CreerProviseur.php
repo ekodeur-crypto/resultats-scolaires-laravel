@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Support\Audit\Journal;
+use Database\Seeders\ProfilsModelesSeeder;
 use Database\Seeders\RolesEtPermissionsSeeder;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -20,6 +21,7 @@ class CreerProviseur extends Command
     public function handle(): int
     {
         $this->callSilently('db:seed', ['--class' => RolesEtPermissionsSeeder::class, '--force' => true]);
+        $this->callSilently('db:seed', ['--class' => ProfilsModelesSeeder::class, '--force' => true]);
 
         if (User::role('proviseur')->exists()) {
             $this->error('Un compte proviseur existe déjà.');

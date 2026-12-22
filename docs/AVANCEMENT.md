@@ -37,7 +37,7 @@ tags: [cs2a, avancement]
 | Partie | Où on en est |
 |---|---|
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
-| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page et gestion des comptes faits ; restent les profils et délégations, la configuration et les écrans des journaux |
+| Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back) faits ; restent la configuration et les écrans des journaux |
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
 | Back, lots 4 à 10 | À faire |
@@ -121,15 +121,15 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 **Exigences**
 - [/] F-ADM-001 Initialisation de la plateforme — premier proviseur créé par `php artisan plateforme:creer-proviseur` ; reste l'identité de l'établissement
 - [x] F-ADM-002 Comptes — création, consultation, modification, activation, désactivation, suspension, réinitialisation, mot de passe provisoire et oublié, avec audit (`ComptesTest`, `MotDePasseTest`) ; comptes élève et parent au lot 3 (F-ADM-005)
-- [ ] F-ADM-003 Profils administratifs
-- [/] F-ADM-004 Permissions — contrôle des pages, des actions et des périmètres fait (décision 0009) ; reste l'écran pour les attribuer
+- [/] F-ADM-003 Profils administratifs — back fait et testé (`ProfilsTest`) : créer, dupliquer, modifier, préparer puis appliquer les droits, désactiver, attribuer, retirer ; six modèles sans droits (D10) ; reste à brancher les écrans
+- [/] F-ADM-004 Permissions — contrôle des pages, des actions et des périmètres fait (décision 0009) ; permissions complémentaires et délégations : back fait et testé (`PermissionsEtDelegationsTest`) ; reste à brancher les écrans
 - [ ] F-CFG-001 Identité de l'établissement
 - [ ] F-CFG-002 Configuration pédagogique
 - [ ] F-CFG-003 Règles de notation
 - [ ] F-CFG-004 Paramètres de calcul
 - [/] F-AUD-001 Journal des connexions — écrit (réussite, échec, blocage, déconnexion) ; reste l'écran
 - [ ] F-AUD-003 Journal des modifications
-- [ ] F-AUD-006 Journal des permissions
+- [/] F-AUD-006 Journal des permissions — écrit par chaque opération sur les profils, permissions et délégations ; reste l'écran
 
 **Règles** : RB-ADM-001 à 007, RB-CFG-001 à 005, RB-AUD-001 à 004, SEC-001 à 008
 
@@ -141,10 +141,10 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 
 **Scénarios**
 - [ ] REC-001 Création d'un établissement
-- [ ] REC-002 Création d'un profil administratif
+- [/] REC-002 Création d'un profil administratif — conforme côté back (`ProfilsTest`) ; à rejouer depuis l'écran
 - [x] AUT-009 Un administrateur délégué ne peut pas créer un autre administrateur — `PagesEtActionsTest`, avec la vraie création de compte
 - [x] AUT-010 Un utilisateur désactivé ne peut plus effectuer d'opération — `Aut010CompteDesactiveTest`
-- [/] AUT-011 Une permission ne peut pas être modifiée sans délégation — refus testé (`PagesEtActionsTest`) ; à rejouer avec le vrai enregistrement
+- [x] AUT-011 Une permission ne peut pas être modifiée sans délégation — `PermissionsEtDelegationsTest`, avec le vrai enregistrement
 - [ ] Les opérations administratives apparaissent dans le journal d'audit
 
 ---

@@ -13,7 +13,11 @@ Le modèle de données des lots 1 à 3 est en place : tables, modèles, rôles e
 
 La gestion des comptes est réelle (F-ADM-002), mots de passe provisoire et oublié compris.
 
-**Prochaine étape : les profils administratifs et les délégations** (F-ADM-003, F-ADM-004), puis la configuration de l'établissement et les écrans des journaux.
+Le back des profils, permissions complémentaires et délégations est fait (F-ADM-003, F-ADM-004) ; ses écrans affichent encore la démo.
+
+**Méthode depuis le 22 décembre : le back se fait et se teste sans être branché aux écrans.**
+
+**Prochaine étape : la configuration de l'établissement** (F-CFG-001 à F-CFG-004), côté back.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -30,6 +34,8 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
 | D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
+| D13 | Un droit marqué « N » (créer un administrateur, clôturer une année, valider une décision finale…) ne peut pas être délégué : à confirmer | MP-001 § 3 le ferme, RB-ADM-004 parle de délégation explicite | Lot 1 |
+| D14 | Si une personne perd un droit ou son compte, les délégations qu'elle a accordées continuent jusqu'à leur fin ou leur révocation : à confirmer | Aucun document ne le dit | Lot 1 |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
@@ -60,3 +66,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Tout le travail réuni dans `main` par les PR n° 4, n° 5 et la PR de `lot-1/connexion`. Tableau « Front et back » ajouté dans `AVANCEMENT.md`.
 - **2026-12-22** — Droits par page : `Autorisation::peut()` (compte actif, permission ou délégation, périmètre), une permission par page et par action, menus et boutons filtrés, gabarit `delegue` retiré. D9 tranchée, décision 0009. Refus d'AUT-009 et AUT-011 testés, scénarios à rejouer avec les vraies opérations. Branche `lot-1/droits-par-page`.
 - **2026-12-22** — Gestion des comptes : création avec mot de passe provisoire montré une seule fois (MCD Q2, pas d'invitation par courriel), modification, activation, désactivation, suspension, réinitialisation, première connexion, mot de passe oublié par courriel, lien expiré. Chaque opération est au journal. Agir sur un compte d'administration demande aussi le droit d'en créer un ; le dernier proviseur actif ne peut pas être coupé. AUT-009 conforme. D12 ouverte. Même branche.
+- **2026-12-22** — Back des profils, permissions complémentaires et délégations, sans toucher aux écrans : Actions dans `Administration/Profils` et `Administration/Droits`, règles communes dans `Autorisation\Transmission` (on ne transmet que ses propres droits, dans son périmètre et sa durée ; pas de redélégation ; jamais ses propres droits). Six profils modèles posés sans droits. AUT-011 conforme. D13 et D14 ouvertes. Branche `lot-1/profils-delegations`.

@@ -25,7 +25,13 @@ class ProfilAdministratif extends Model
     /** @use HasFactory<ProfilAdministratifFactory> */
     use HasFactory, NonSupprimable;
 
+    /** Le rôle Spatie d'un profil ne peut pas être confondu avec un rôle de référence. */
+    public const PREFIXE_ROLE = 'profil-';
+
     protected $table = 'profils_administratifs';
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['actif' => true];
 
     /** @return array<string, string> */
     protected function casts(): array

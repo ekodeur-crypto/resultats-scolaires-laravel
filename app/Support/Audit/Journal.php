@@ -45,6 +45,14 @@ final class Journal
             'utilisateurs.suspendre' => 'Suspendre un compte',
             'utilisateurs.choisir_mot_de_passe' => 'Choisir son mot de passe',
             'utilisateurs.creer_proviseur' => 'Créer le premier proviseur',
+            'profils.preparer' => 'Préparer les droits d’un profil',
+            'profils.appliquer' => 'Appliquer les droits d’un profil',
+            'profils.activer' => 'Activer un profil',
+            'profils.desactiver' => 'Désactiver un profil',
+            'profils.attribuer' => 'Attribuer un profil',
+            'profils.retirer' => 'Retirer un profil',
+            'permissions.retirer' => 'Retirer une permission',
+            'permissions.revoquer_delegation' => 'Révoquer une délégation',
             default => $operation,
         };
     }

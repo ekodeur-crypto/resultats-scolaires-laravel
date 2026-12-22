@@ -6,9 +6,11 @@ use App\Enums\TypePerimetre;
 use App\Models\Perimetre;
 use App\Models\ProfilAdministratif;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Role;
 
 /**
  * Point d'entrée unique des droits (MP-001 § 2.1, décision 0004) : compte actif, permission reçue par un
@@ -91,6 +93,37 @@ final class Autorisation
         }
 
         return $portees;
+    }
+
+    /**
+     * Droit que ce compte peut transmettre : reçu par son profil ou à titre individuel, jamais par délégation
+     * (pas de redélégation, MCD Q3). Avec une cible, le périmètre doit la contenir et durer au moins aussi longtemps.
+     */
+    public static function detientEnPropre(User $compte, string $permission, ?Cible $cible = null, ?CarbonInterface $fin = null): bool
+    {
+        if (! $compte->estActif()) {
+            return false;
+        }
+
+        $compte->loadMissing(['roles.permissions', 'permissions', 'perimetres']);
+        $roles = self::rolesEnVigueur($compte)->filter(fn (Role $role): bool => $role->permissions->contains('name', $permission));
+
+        if ($roles->contains('name', 'proviseur')) {
+            return true;
+        }
+
+        // Les droits d'enseignant, d'élève et de parent dépendent de leur dossier : ils ne se transmettent pas.
+        $roles = $roles->whereNotIn('name', ['enseignant', 'eleve', 'parent'])->pluck('id');
+        $directes = $compte->permissions->where('name', $permission)->pluck('id');
+
+        if ($cible === null) {
+            return $roles->isNotEmpty() || $directes->isNotEmpty();
+        }
+
+        return $compte->perimetres->contains(fn (Perimetre $p): bool => $p->estActif()
+            && ($roles->contains($p->role_id) || $directes->contains($p->permission_id))
+            && ($p->fin === null || ($fin !== null && $fin->toDateString() <= $p->fin->toDateString()))
+            && $cible->estDans($p));
     }
 
     /** Un profil administratif désactivé ne donne plus aucun droit (MP-001 § 4.1). */
