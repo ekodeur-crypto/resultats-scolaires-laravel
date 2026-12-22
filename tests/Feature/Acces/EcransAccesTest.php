@@ -5,8 +5,7 @@ namespace Tests\Feature\Acces;
 use Tests\TestCase;
 
 /**
- * Maquettes d'accès (lot 0) : connexion, mot de passe oublié, lien envoyé.
- * Ces tests vérifient l'affichage et la validation, pas l'authentification (lot 1, SEC-001).
+ * Écrans d'accès : affichage et validation des formulaires. L'authentification est dans ConnexionTest.
  */
 class EcransAccesTest extends TestCase
 {
@@ -14,23 +13,17 @@ class EcransAccesTest extends TestCase
     {
         $this->get(route('connexion'))
             ->assertOk()
-            ->assertSee('Adresse e-mail')
+            ->assertSee('Identifiant')
             ->assertSee('Mot de passe oublié ?')
             ->assertSee('Se connecter');
     }
 
-    public function test_la_connexion_exige_un_e_mail_valide_et_un_mot_de_passe(): void
+    public function test_la_connexion_exige_un_identifiant_et_un_mot_de_passe(): void
     {
         $this->from(route('connexion'))
-            ->post(route('connexion.store'), ['email' => 'pas-un-email', 'password' => ''])
+            ->post(route('connexion.store'), ['identifiant' => '', 'password' => ''])
             ->assertRedirect(route('connexion'))
-            ->assertSessionHasErrors(['email', 'password']);
-    }
-
-    public function test_la_connexion_valide_mene_au_choix_de_l_espace(): void
-    {
-        $this->post(route('connexion.store'), ['email' => 'marie@example.test', 'password' => 'secret'])
-            ->assertRedirect(route('espaces'));
+            ->assertSessionHasErrors(['identifiant', 'password']);
     }
 
     public function test_la_page_mot_de_passe_oublie_s_affiche(): void
@@ -70,18 +63,10 @@ class EcransAccesTest extends TestCase
     {
         $this->followingRedirects()
             ->from(route('connexion'))
-            ->post(route('connexion.store'), ['email' => '', 'password' => ''])
-            ->assertSee('aria-describedby="email-erreur"', false)
-            ->assertSee('id="email-erreur"', false)
+            ->post(route('connexion.store'), ['identifiant' => '', 'password' => ''])
+            ->assertSee('aria-describedby="identifiant-erreur"', false)
+            ->assertSee('id="identifiant-erreur"', false)
             ->assertSee('aria-describedby="password-erreur"', false)
             ->assertSee('id="password-erreur"', false);
-    }
-
-    public function test_l_etat_refuse_utilise_la_meme_page_de_connexion(): void
-    {
-        $this->get(route('connexion.erreur'))
-            ->assertOk()
-            ->assertSee('Adresse e-mail ou mot de passe incorrect.')
-            ->assertSee(route('mot-de-passe.oublie'));
     }
 }

@@ -4,15 +4,12 @@
 --}}
 <x-layouts::acces title="Choisir votre espace">
     <x-slot:actions>
-        {{-- Lot 1 : formulaire POST de déconnexion --}}
-        <span class="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-medium text-text-muted">
-            <x-ui.icon nom="log-out" />Se déconnecter
-        </span>
+        <x-layouts::parts.deconnexion />
     </x-slot:actions>
 
     <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-1.5">
-            <h1 class="text-[32px] font-semibold leading-tight tracking-tight">Bonjour {{ strtok($utilisateur['nom'], ' ') }}</h1>
+            <h1 class="text-[32px] font-semibold leading-tight tracking-tight">Bonjour {{ strtok($nom, ' ') }}</h1>
             <p class="text-base text-text-muted">Choisissez votre espace.</p>
         </div>
 
@@ -35,9 +32,7 @@
                             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                 <span class="flex flex-wrap items-center gap-2">
                                     <span class="text-base font-semibold">{{ $espace['titre'] }}</span>
-                                    @if ($espace['cle'] === $dernierUtilise)
-                                        <x-ui.badge etat="info">Dernier utilisé</x-ui.badge>
-                                    @elseif (! $disponible)
+                                    @if (! $disponible)
                                         <x-ui.badge>Bientôt</x-ui.badge>
                                     @endif
                                 </span>
@@ -51,10 +46,5 @@
                 @endforeach
             </ul>
         </nav>
-
-        {{-- Lot 1 : préférence enregistrée sur l'utilisateur --}}
-        <x-ui.checkbox name="ouvrir_directement" class="text-text-muted">
-            Ouvrir directement cet espace la prochaine fois
-        </x-ui.checkbox>
     </div>
 </x-layouts::acces>

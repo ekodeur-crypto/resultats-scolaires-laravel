@@ -19,9 +19,9 @@ tags: [cs2a, avancement]
 | Lot | Intitulé | Modules | Complexité | Statut |
 |---|---|---|---|---|
 | 0 | Cadrage et socle technique | Transversal | Moyenne | 🟡 en cours |
-| 1 | Socle de gouvernance et de sécurité | M01, M02, M17 | Élevée | ⚪ à faire |
-| 2 | Années scolaires et organisation pédagogique | M03, M04 | Moyenne | ⚪ à faire |
-| 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | ⚪ à faire |
+| 1 | Socle de gouvernance et de sécurité | M01, M02, M17 | Élevée | 🟡 en cours |
+| 2 | Années scolaires et organisation pédagogique | M03, M04 | Moyenne | 🟡 en cours (tables et modèles) |
+| 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | 🟡 en cours (tables et modèles) |
 | 4 | Examens | M08 | Moyenne | ⚪ à faire |
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | ⚪ à faire |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | ⚪ à faire |
@@ -31,6 +31,16 @@ tags: [cs2a, avancement]
 | 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
 | 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
 | 12 | Évolutions v1.1 (Should have) | — | Moyenne | ⚪ à faire |
+
+### Front et back
+
+| Partie | Où on en est |
+|---|---|
+| Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
+| Back, lot 1 | Connexion, journal des connexions et accès aux espaces faits ; restent les droits par page, les comptes, les profils et la configuration |
+| Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
+| Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
+| Back, lots 4 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -51,7 +61,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 0 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 0 / 15 |
+| Scénarios AUT conformes | 1 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -110,15 +120,15 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 Modules : M01, M02, M17 · Prérequis : lot 0 validé
 
 **Exigences**
-- [ ] F-ADM-001 Initialisation de la plateforme
-- [ ] F-ADM-002 Comptes
+- [/] F-ADM-001 Initialisation de la plateforme — premier proviseur créé par `php artisan plateforme:creer-proviseur` ; reste l'identité de l'établissement
+- [/] F-ADM-002 Comptes — connexion par identifiant, blocage après 5 échecs, comptes désactivés ou suspendus refusés ; restent la gestion des comptes, le nouveau mot de passe et la réinitialisation
 - [ ] F-ADM-003 Profils administratifs
 - [ ] F-ADM-004 Permissions
 - [ ] F-CFG-001 Identité de l'établissement
 - [ ] F-CFG-002 Configuration pédagogique
 - [ ] F-CFG-003 Règles de notation
 - [ ] F-CFG-004 Paramètres de calcul
-- [ ] F-AUD-001 Journal des connexions
+- [/] F-AUD-001 Journal des connexions — écrit (réussite, échec, blocage, déconnexion) ; reste l'écran
 - [ ] F-AUD-003 Journal des modifications
 - [ ] F-AUD-006 Journal des permissions
 
@@ -126,15 +136,15 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 
 **Livrables**
 - [ ] Espace d'administration générale
-- [ ] Service d'autorisation centralisé (`app/Support/Autorisation`, décision 0004)
-- [ ] Journal d'audit et sa protection
+- [/] Service d'autorisation centralisé (`app/Support/Autorisation`, décision 0004) — liste des permissions et accès aux espaces faits ; reste `Autorisation::peut()` et les Policies
+- [/] Journal d'audit et sa protection — service `Journal` et lecture seule faits ; reste l'écran et son usage par chaque opération
 - [ ] Écrans de configuration de l'établissement
 
 **Scénarios**
 - [ ] REC-001 Création d'un établissement
 - [ ] REC-002 Création d'un profil administratif
 - [ ] AUT-009 Un administrateur délégué ne peut pas créer un autre administrateur
-- [ ] AUT-010 Un utilisateur désactivé ne peut plus effectuer d'opération
+- [x] AUT-010 Un utilisateur désactivé ne peut plus effectuer d'opération — `Aut010CompteDesactiveTest`
 - [ ] AUT-011 Une permission ne peut pas être modifiée sans délégation
 - [ ] Les opérations administratives apparaissent dans le journal d'audit
 

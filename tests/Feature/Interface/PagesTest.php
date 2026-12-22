@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Interface;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -9,6 +10,14 @@ use Tests\TestCase;
 /** Chaque écran s'ouvre sans erreur, avec un seul titre principal et sans message en anglais. */
 class PagesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('proviseur', 'enseignant', 'eleve', 'parent');
+    }
+
     /** Paramètres des routes qui en demandent (identifiants des données de démonstration). */
     private const PARAMETRES = [
         'administration.examens.show' => ['devoir-1-t1'],
@@ -24,7 +33,7 @@ class PagesTest extends TestCase
     ];
 
     /** Routes qui ne rendent pas une page (redirection ou refus voulu). */
-    private const SANS_PAGE = ['acces-refuse', 'enseignant.saisie.index'];
+    private const SANS_PAGE = ['acces-refuse', 'enseignant.saisie.index', 'connexion'];
 
     /** Parcourt les routes déclarées : un nouvel écran est testé sans rien ajouter ici, sauf ses paramètres. */
     public function test_every_screen_opens_with_a_single_main_title(): void

@@ -6,7 +6,7 @@
     Usage dans une page Blade :   <x-layouts::administration title="Notes"> … </x-layouts::administration>
     Usage dans un composant Livewire : gabarit par défaut (config/livewire.php, component_layout).
 
-    MAQUETTE : l'utilisateur vient des données de démonstration ; au lot 1 ce sera auth()->user().
+    L'utilisateur est le compte connecté ; l'année vient encore des données de démonstration.
 --}}
 @props(['title' => null])
 
@@ -15,7 +15,7 @@
 <x-layouts::espace
     :title="$title"
     :menu="\App\Support\Navigation::administration()"
-    :utilisateur="$contexte['utilisateur']"
+    :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'administration')"
     :annee="$contexte['annee']"
 >
     {{ $slot }}

@@ -5,16 +5,14 @@
 
     Usage dans une page Blade :   <x-layouts::parent title="Résultats"> … </x-layouts::parent>
 
-    MAQUETTE : l'utilisateur vient des données de démonstration ; au lot 1 ce sera auth()->user().
+    L'utilisateur est le compte connecté.
 --}}
 @props(['title' => null])
-
-@php($contexte = \App\Support\DonneesDemoParent::contexte())
 
 <x-layouts::famille
     :title="$title"
     :menu="\App\Support\Navigation::parent()"
-    :utilisateur="$contexte['utilisateur']"
+    :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'parent')"
 >
     {{ $slot }}
 </x-layouts::famille>

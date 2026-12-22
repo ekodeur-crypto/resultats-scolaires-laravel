@@ -35,11 +35,10 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Routes de l'espace administration (chargées par routes/web.php, préfixe /administration).
-| Chaque route protégée passe par le middleware 'auth' ET par une Policy
-| (contrôle côté serveur, SEC-002).
+| routes/web.php exige déjà un compte connecté, actif, et le rôle de l'espace.
 |
-| MAQUETTES (lot 0) : les routes ci-dessous affichent des données de démonstration,
-| sans 'auth' ni Policy. À protéger avant toute donnée réelle.
+| MAQUETTES : les pages affichent encore des données de démonstration, sans Policy.
+| Chaque route doit recevoir la sienne avant toute donnée réelle (SEC-002).
 |
 | Ordre : une route fixe (/examens/nouveau) se déclare AVANT la route à paramètre (/examens/{examen}).
 */

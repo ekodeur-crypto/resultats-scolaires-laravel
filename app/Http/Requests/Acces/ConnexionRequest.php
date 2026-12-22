@@ -4,12 +4,7 @@ namespace App\Http\Requests\Acces;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * Saisies du formulaire de connexion (maquette 1).
- *
- * Contrôle de forme seulement : la vérification des identifiants, la limitation des tentatives
- * et le journal des connexions arrivent au lot 1 (SEC-001, F-AUD-001).
- */
+/** Forme des saisies de la connexion ; la vérification est dans l'Action SeConnecter. */
 class ConnexionRequest extends FormRequest
 {
     public function authorize(): bool
@@ -21,7 +16,7 @@ class ConnexionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email'],
+            'identifiant' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ];
     }
@@ -30,8 +25,7 @@ class ConnexionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Saisissez votre adresse e-mail.',
-            'email.email' => 'Cette adresse e-mail ne semble pas valide.',
+            'identifiant.required' => 'Saisissez votre identifiant.',
             'password.required' => 'Saisissez votre mot de passe.',
         ];
     }

@@ -6,7 +6,7 @@
     Usage dans une page Blade :   <x-layouts::enseignant title="Mes classes"> … </x-layouts::enseignant>
     Usage dans un composant Livewire : #[Layout('layouts::enseignant')] sur la classe.
 
-    MAQUETTE : l'utilisateur vient des données de démonstration ; au lot 1 ce sera auth()->user().
+    L'utilisateur est le compte connecté ; l'année vient encore des données de démonstration.
 --}}
 @props(['title' => null])
 
@@ -15,7 +15,7 @@
 <x-layouts::espace
     :title="$title"
     :menu="\App\Support\Navigation::enseignant()"
-    :utilisateur="$contexte['utilisateur']"
+    :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'enseignant')"
     :annee="$contexte['annee']"
 >
     {{ $slot }}

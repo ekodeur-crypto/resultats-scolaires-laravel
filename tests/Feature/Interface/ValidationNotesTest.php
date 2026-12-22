@@ -2,11 +2,20 @@
 
 namespace Tests\Feature\Interface;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /** Validation des notes d'une classe (maquette 24, F-NOT-007). */
 class ValidationNotesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connecter('proviseur');
+    }
+
     public function test_confirmation_dialog_shares_the_alpine_scope_of_its_button(): void
     {
         $page = new \DOMDocument;

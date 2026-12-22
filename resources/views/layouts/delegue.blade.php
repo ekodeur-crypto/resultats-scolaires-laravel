@@ -15,7 +15,7 @@
 <x-layouts::espace
     :title="$title"
     :menu="\App\Support\Navigation::delegue()"
-    :utilisateur="$contexte['utilisateur']"
+    :utilisateur="\App\Support\Autorisation\Espaces::identite(auth()->user(), 'administration')"
     :annee="$contexte['annee']"
 >
     {{ $slot }}

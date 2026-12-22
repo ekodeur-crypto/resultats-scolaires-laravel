@@ -48,9 +48,12 @@
                 <span class="truncate text-xs text-text-muted">{{ $utilisateur['role'] }}</span>
             </div>
         </div>
-        <a href="{{ route('espaces') }}" class="flex min-h-10 items-center gap-2.5 rounded-md px-2 text-[13px] text-text-muted hover:bg-surface-muted hover:text-text">
-            <x-ui.icon nom="log-out" />
-            Changer d’espace
-        </a>
+        @if (count(\App\Support\Autorisation\Espaces::pour(auth()->user())) > 1)
+            <a href="{{ route('espaces') }}" class="flex min-h-11 items-center gap-2.5 rounded-md px-2 text-[13px] text-text-muted hover:bg-surface-muted hover:text-text">
+                <x-ui.icon nom="layout" />
+                Changer d’espace
+            </a>
+        @endif
+        <x-layouts::parts.deconnexion />
     </div>
 </div>
