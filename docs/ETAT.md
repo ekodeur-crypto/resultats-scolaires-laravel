@@ -15,7 +15,7 @@ La gestion des comptes est réelle (F-ADM-002), mots de passe provisoire et oubl
 
 Le back des profils, permissions complémentaires et délégations est fait (F-ADM-003, F-ADM-004) ; ses écrans affichent encore la démo.
 
-**Méthode depuis le 22 décembre : le back se fait et se teste sans être branché aux écrans.**
+**Méthode depuis le 22 décembre** : le back se fait et se teste sans être branché aux écrans ; tout se fait sur une seule branche (`lot-1/profils-delegations`) et une seule PR vers `main`.
 
 **Prochaine étape : la configuration de l'établissement** (F-CFG-001 à F-CFG-004), côté back.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
@@ -67,3 +67,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Droits par page : `Autorisation::peut()` (compte actif, permission ou délégation, périmètre), une permission par page et par action, menus et boutons filtrés, gabarit `delegue` retiré. D9 tranchée, décision 0009. Refus d'AUT-009 et AUT-011 testés, scénarios à rejouer avec les vraies opérations. Branche `lot-1/droits-par-page`.
 - **2026-12-22** — Gestion des comptes : création avec mot de passe provisoire montré une seule fois (MCD Q2, pas d'invitation par courriel), modification, activation, désactivation, suspension, réinitialisation, première connexion, mot de passe oublié par courriel, lien expiré. Chaque opération est au journal. Agir sur un compte d'administration demande aussi le droit d'en créer un ; le dernier proviseur actif ne peut pas être coupé. AUT-009 conforme. D12 ouverte. Même branche.
 - **2026-12-22** — Back des profils, permissions complémentaires et délégations, sans toucher aux écrans : Actions dans `Administration/Profils` et `Administration/Droits`, règles communes dans `Autorisation\Transmission` (on ne transmet que ses propres droits, dans son périmètre et sa durée ; pas de redélégation ; jamais ses propres droits). Six profils modèles posés sans droits. AUT-011 conforme. D13 et D14 ouvertes. Branche `lot-1/profils-delegations`.
+- **2026-12-22** — Suivi mis à jour (indicateurs : 1 exigence, 3 scénarios AUT). Une seule branche et une seule PR à partir de maintenant ; règle § 9 ajustée.

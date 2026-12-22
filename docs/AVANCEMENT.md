@@ -58,10 +58,10 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 
 | Indicateur | Valeur |
 |---|---|
-| Exigences Must have livrées et validées | 0 / 94 |
+| Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 1 / 15 |
+| Scénarios AUT conformes | 3 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -110,7 +110,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
     - Parent : enfants, résultats, documents, notifications
 
 > [!note] Écran codé ≠ exigence livrée
-> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais pas encore les Actions, les Policies, l'audit ni les tests REC et AUT.
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (le lot 1 est en cours).
 
 ---
 
