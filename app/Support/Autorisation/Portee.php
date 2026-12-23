@@ -18,6 +18,7 @@ use App\Models\EpreuveClasse;
 use App\Models\Examen;
 use App\Models\ExamenClasse;
 use App\Models\Inscription;
+use App\Models\Note;
 use App\Models\ParentEleve;
 use App\Models\ParticipationEpreuve;
 use App\Models\Perimetre;
@@ -76,13 +77,14 @@ final class Portee
             EpreuveClasse::class => $enseigne($q),
             Epreuve::class => $q->whereHas('classes', $enseigne),
             ParticipationEpreuve::class => $q->whereHas('epreuveClasse', $enseigne),
+            Note::class => $q->whereHas('presence.epreuveClasse', $enseigne),
             AnneeScolaire::class => $q->whereIn($q->qualifyColumn('id'), Affectation::query()
                 ->whereHas('enseignant', fn (Builder $e) => $e->where('user_id', $compte->id))->select('annee_scolaire_id')),
             default => self::rien($q),
         });
     }
 
-    /** Élève : lui seul. */
+    /** Élève : lui seul. Ses notes ne s'ouvrent qu'une fois publiées (lot 9). */
     public static function personnelle(User $compte): self
     {
         return new self(fn (Builder $q) => match ($q->getModel()::class) {
@@ -178,6 +180,7 @@ final class Portee
             ParticipationEpreuve::class => $p->type === TypePerimetre::Eleve
                 ? $q->whereHas('participation.inscription', $parClasse)
                 : $q->whereHas('epreuveClasse', $parClasse),
+            Note::class => $q->whereHas('presence', $parClasse),
             AnneeScolaire::class => match ($p->type) {
                 TypePerimetre::Annee => $q->whereKey($p->annee_scolaire_id),
                 TypePerimetre::Eleve => $q->whereHas('inscriptions', $parClasse),

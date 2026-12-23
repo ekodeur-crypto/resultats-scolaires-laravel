@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/** Présence d’un élève à une épreuve (F-EXA-007). Sans statut : pas encore relevée. La note s’y rattachera au lot 5. */
+/** Présence d’un élève à une épreuve (F-EXA-007). Sans statut : pas encore relevée. La note s’y rattache. */
 #[Fillable([
     'participation_id',
     'epreuve_classe_id',
@@ -50,5 +51,11 @@ class ParticipationEpreuve extends Model
     public function examen(): BelongsTo
     {
         return $this->belongsTo(Examen::class);
+    }
+
+    /** @return HasOne<Note, $this> */
+    public function note(): HasOne
+    {
+        return $this->hasOne(Note::class);
     }
 }

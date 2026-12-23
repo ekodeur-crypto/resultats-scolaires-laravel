@@ -23,7 +23,7 @@ tags: [cs2a, avancement]
 | 2 | Années scolaires et organisation pédagogique | M03, M04 | Moyenne | 🟡 en cours (tables et modèles) |
 | 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | 🟡 en cours (tables et modèles) |
 | 4 | Examens | M08 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
-| 5 | Saisie et validation des notes | M09, M17 | Élevée | ⚪ à faire |
+| 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | ⚪ à faire |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
 | 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
@@ -41,7 +41,8 @@ tags: [cs2a, avancement]
 | Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) et opérations faites (création, trimestres, activation, reprise, classes, matières, coefficients de l'année) ; reste le branchement des écrans |
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) et opérations faites (dossiers, doublons, inscriptions, changements de classe, départs, associations, comptes, remplacements) ; reste le branchement des écrans |
 | Back, lot 4 | Tables, modèles et opérations faits (types, examens, sessions, épreuves, participants, présences, rattrapages, duplication) ; reste le branchement des écrans |
-| Back, lots 5 à 10 | À faire |
+| Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
+| Back, lots 6 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -62,7 +63,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 5 / 15 |
+| Scénarios AUT conformes | 9 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -252,32 +253,32 @@ Module : M08 · Prérequis : lot 3 validé
 Modules : M09, M17 · Prérequis : lot 4 validé
 
 **Exigences**
-- [ ] F-NOT-001 Saisie
-- [ ] F-NOT-002 Validation des valeurs
-- [ ] F-NOT-003 Notes manquantes
-- [ ] F-NOT-004 Situations particulières
-- [ ] F-NOT-005 Appréciations
-- [ ] F-NOT-006 Contrôle administratif
-- [ ] F-NOT-007 Validation et verrouillage
-- [ ] F-NOT-008 Correction exceptionnelle
-- [ ] F-AUD-004 Journal des notes
+- [/] F-NOT-001 Saisie — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-002 Validation des valeurs — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-003 Notes manquantes — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-004 Situations particulières — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-005 Appréciations — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-006 Contrôle administratif — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-007 Validation et verrouillage — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-008 Correction exceptionnelle — back fait et testé ; reste à brancher l'écran
+- [/] F-AUD-004 Journal des notes — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-NOT-001 à 013, SEC-004, SEC-005
 
 **Livrables**
-- [ ] Espace enseignant de saisie des notes
-- [ ] Contrôles automatiques et liste des anomalies
-- [ ] Écrans de contrôle, validation et verrouillage
-- [ ] Procédure de correction exceptionnelle tracée
+- [/] Espace enseignant de saisie des notes — back fait ; reste à brancher l'écran
+- [/] Contrôles automatiques et liste des anomalies — back fait ; reste à brancher l'écran
+- [/] Écrans de contrôle, validation et verrouillage — back fait ; reste à brancher les écrans
+- [/] Procédure de correction exceptionnelle tracée — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-012 Saisie de notes avec contrôle des valeurs
-- [ ] REC-013 Note manquante identifiée comme anomalie
-- [ ] REC-014 Absence à une épreuve, statut particulier conservé
-- [ ] AUT-002 Un enseignant peut saisir une note dans sa matière affectée
-- [ ] AUT-007 Un secrétaire ne peut pas modifier une note sans permission
-- [ ] AUT-008 Un censeur peut valider dans son périmètre avec permission déléguée
-- [ ] AUT-013 Un enseignant dont l'affectation est terminée ne peut plus saisir
+- [/] REC-012 Saisie de notes avec contrôle des valeurs — conforme côté back (`Rec012A014SaisieNotesTest`) ; à rejouer depuis l'écran
+- [/] REC-013 Note manquante identifiée comme anomalie — conforme côté back (`Rec012A014SaisieNotesTest`) ; à rejouer depuis l'écran
+- [/] REC-014 Absence à une épreuve, statut particulier conservé — conforme côté back (`Rec012A014SaisieNotesTest`) ; à rejouer depuis l'écran
+- [x] AUT-002 Un enseignant peut saisir une note dans sa matière affectée (`Aut002A013NotesTest`)
+- [x] AUT-007 Un secrétaire ne peut pas modifier une note sans permission (`Aut002A013NotesTest`)
+- [x] AUT-008 Un censeur peut valider dans son périmètre avec permission déléguée (`Aut002A013NotesTest`)
+- [x] AUT-013 Un enseignant dont l'affectation est terminée ne peut plus saisir (`Aut002A013NotesTest`)
 
 ---
 

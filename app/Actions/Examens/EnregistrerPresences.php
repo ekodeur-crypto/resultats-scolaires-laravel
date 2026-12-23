@@ -3,6 +3,7 @@
 namespace App\Actions\Examens;
 
 use App\Actions\Concerns\ModifieExamen;
+use App\Enums\EtatSaisie;
 use App\Enums\StatutExamen;
 use App\Enums\StatutNote;
 use App\Enums\StatutParticipation;
@@ -50,7 +51,7 @@ final class EnregistrerPresences
                 $this->refuser('epreuve', 'Cette épreuve n’a pas encore eu lieu.');
             }
 
-            $lignes = $lignes->lockForUpdate()->get();
+            $lignes = $lignes->with(['epreuveClasse', 'note'])->lockForUpdate()->get();
 
             if ($lignes->count() !== count($valides)) {
                 $this->refuser('presences', 'Un élève de la liste ne passe pas cette épreuve.');
@@ -58,6 +59,15 @@ final class EnregistrerPresences
 
             foreach ($lignes as $ligne) {
                 $saisie = $valides[$ligne->participation_id];
+
+                if (in_array($ligne->epreuveClasse->statut_saisie, [EtatSaisie::Validee, EtatSaisie::Verrouillee], true)) {
+                    $this->refuser('presences', 'La feuille de notes est déjà validée : renvoyez-la d’abord en saisie.');
+                }
+
+                // Une note ne s'efface jamais toute seule.
+                if ($ligne->note?->valeur !== null && $saisie['statut'] !== StatutNote::Present->value) {
+                    $this->refuser('presences', 'Un de ces élèves a déjà une note : effacez-la avant de le noter absent.');
+                }
 
                 if ($saisie['statut'] === StatutNote::RattrapagePrevu->value && $examen->regle_rattrapage === null) {
                     $this->refuser('presences', 'Cet examen ne prévoit pas de rattrapage.');

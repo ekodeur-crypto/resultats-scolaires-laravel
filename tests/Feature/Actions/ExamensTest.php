@@ -28,6 +28,7 @@ use App\Models\ClasseAnnuelle;
 use App\Models\Coefficient;
 use App\Models\Enseignant;
 use App\Models\Epreuve;
+use App\Models\EpreuveClasse;
 use App\Models\Examen;
 use App\Models\Inscription;
 use App\Models\MatiereEnseignee;
@@ -292,7 +293,7 @@ class ExamensTest extends TestCase
         return $this->fait(EnregistrerEpreuve::class, $examen, ['matiere_id' => $this->maths->id, 'libelle' => 'Oral', 'date' => '2026-12-11'], null, 'Oubli');
     }
 
-    public function test_la_cloture_attend_toutes_les_presences(): void
+    public function test_la_cloture_attend_les_presences_et_les_feuilles_verrouillees(): void
     {
         [$examen, $maths, $francais] = $this->ouvert();
         $clore = fn () => $this->fait(ChangerStatutExamen::class, $examen, Statut::Clos);
@@ -303,6 +304,11 @@ class ExamensTest extends TestCase
         $this->relever($maths, $this->yao, 'present');
         $this->erreurSur('configuration', $clore);
         $this->relever($francais, $this->yao, 'absence_injustifiee');
+        $this->erreurSur('configuration', $clore);
+
+        foreach ([$maths, $francais] as $epreuve) {
+            $epreuve->classes->each(fn (EpreuveClasse $f) => $this->verrouiller($f, 'Copies perdues'));
+        }
         $this->assertSame(Statut::Clos, $clore()->statut);
         $this->erreurSur('examen', fn () => $this->relever($francais, $this->yao, 'present'));
     }

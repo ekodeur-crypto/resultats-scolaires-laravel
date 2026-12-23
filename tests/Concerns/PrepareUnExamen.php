@@ -7,20 +7,28 @@ use App\Actions\Examens\CreerExamen;
 use App\Actions\Examens\EnregistrerEpreuve;
 use App\Actions\Examens\EnregistrerPresences;
 use App\Actions\Examens\ValiderConfiguration;
+use App\Actions\Notes\ChangerEtatFeuille;
+use App\Actions\Notes\SaisirNotes;
+use App\Enums\EtatSaisie;
 use App\Enums\StatutExamen;
+use App\Models\Affectation;
 use App\Models\AnneeScolaire;
 use App\Models\Bareme;
 use App\Models\ClasseAnnuelle;
 use App\Models\Coefficient;
+use App\Models\Enseignant;
 use App\Models\Epreuve;
+use App\Models\EpreuveClasse;
 use App\Models\Examen;
 use App\Models\Inscription;
 use App\Models\Matiere;
 use App\Models\MatiereEnseignee;
 use App\Models\ParametresCalcul;
 use App\Models\ParametresNotation;
+use App\Models\ParticipationEpreuve;
 use App\Models\Periode;
 use App\Models\TypeExamen;
+use App\Models\User;
 
 /** Une année, deux classes du même niveau, Maths (coef. 4) et Français (coef. 3), un élève par classe, règles en vigueur. */
 trait PrepareUnExamen
@@ -115,6 +123,43 @@ trait PrepareUnExamen
     private function relever(Epreuve $epreuve, Inscription $inscription, string $statut, ?string $justification = null): void
     {
         $this->fait(EnregistrerPresences::class, $epreuve, [$this->participation($epreuve->examen, $inscription) => ['statut' => $statut, 'justification' => $justification]]);
+    }
+
+    private function feuille(Epreuve $epreuve, ?ClasseAnnuelle $classe = null): EpreuveClasse
+    {
+        return $epreuve->classes()->where('classe_annuelle_id', ($classe ?? $this->classeA)->id)->sole();
+    }
+
+    private function presence(Epreuve $epreuve, Inscription $inscription): ParticipationEpreuve
+    {
+        return ParticipationEpreuve::query()->whereRelation('epreuveClasse', 'epreuve_id', $epreuve->id)
+            ->whereRelation('participation', 'inscription_id', $inscription->id)->sole();
+    }
+
+    private function noter(Epreuve $epreuve, Inscription $inscription, ?string $valeur, ?User $auteur = null): void
+    {
+        $presence = $this->presence($epreuve, $inscription);
+        app(SaisirNotes::class)->executer($auteur ?? $this->proviseur, $presence->epreuveClasse, [$presence->participation_id => $valeur]);
+    }
+
+    private function passer(EpreuveClasse $feuille, string $etat, ?string $motif = null, ?User $auteur = null): EpreuveClasse
+    {
+        return app(ChangerEtatFeuille::class)->executer($auteur ?? $this->proviseur, $feuille, EtatSaisie::from($etat), $motif);
+    }
+
+    private function verrouiller(EpreuveClasse $feuille, ?string $motif = null): void
+    {
+        $this->passer($feuille, 'soumise');
+        $this->passer($feuille, 'validee', $motif);
+        $this->passer($feuille, 'verrouillee');
+    }
+
+    private function enseignantDe(ClasseAnnuelle $classe, Matiere $matiere): User
+    {
+        $compte = User::factory()->create()->assignRole('enseignant');
+        Affectation::factory()->create(['enseignant_id' => Enseignant::factory()->create(['user_id' => $compte->id])->id, 'classe_annuelle_id' => $classe->id, 'matiere_id' => $matiere->id]);
+
+        return $compte->fresh();
     }
 
     private function participation(Examen $examen, Inscription $inscription): int

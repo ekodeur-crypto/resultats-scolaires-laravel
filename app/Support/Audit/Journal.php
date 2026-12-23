@@ -68,6 +68,9 @@ final class Journal
             'examens.valider_configuration' => 'Valider la configuration d’un examen',
             'examens.ouvrir' => 'Ouvrir un examen',
             'examens.annuler' => 'Annuler un examen',
+            'notes.renvoyer' => 'Renvoyer une feuille de notes en saisie',
+            'notes.traiter_anomalie' => 'Traiter une anomalie signalée',
+            'notes.apprecier' => 'Écrire une appréciation',
             'enseignants.rattacher_compte' => 'Rattacher un compte à un enseignant',
             default => $operation,
         };

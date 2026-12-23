@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EtatSaisie;
 use App\Models\Concerns\NonSupprimable;
 use Database\Factories\EpreuveClasseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,14 +10,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-/** Classe qui passe une épreuve : la future feuille de notes (lot 5). */
+/** Classe qui passe une épreuve : sa feuille de notes, avec son état (F-NOT-007). */
 #[Fillable([
     'epreuve_id',
     'examen_id',
     'classe_annuelle_id',
     'matiere_id',
     'active',
+    'statut_saisie',
 ])]
 class EpreuveClasse extends Model
 {
@@ -30,6 +33,7 @@ class EpreuveClasse extends Model
     {
         return [
             'active' => 'boolean',
+            'statut_saisie' => EtatSaisie::class,
         ];
     }
 
@@ -61,5 +65,23 @@ class EpreuveClasse extends Model
     public function presences(): HasMany
     {
         return $this->hasMany(ParticipationEpreuve::class);
+    }
+
+    /** @return HasManyThrough<Note, ParticipationEpreuve, $this> */
+    public function notes(): HasManyThrough
+    {
+        return $this->hasManyThrough(Note::class, ParticipationEpreuve::class);
+    }
+
+    /** @return HasMany<OperationNote, $this> */
+    public function operations(): HasMany
+    {
+        return $this->hasMany(OperationNote::class);
+    }
+
+    /** @return HasMany<AnomalieNote, $this> */
+    public function anomaliesSignalees(): HasMany
+    {
+        return $this->hasMany(AnomalieNote::class);
     }
 }

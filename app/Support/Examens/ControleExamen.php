@@ -2,12 +2,14 @@
 
 namespace App\Support\Examens;
 
+use App\Enums\EtatSaisie;
 use App\Enums\StatutExamen;
 use App\Enums\StatutParticipation;
 use App\Models\Epreuve;
 use App\Models\Examen;
 use App\Models\ExamenMatiere;
 use App\Models\ParticipationEpreuve;
+use App\Support\Notes\ControleNotes;
 use Illuminate\Database\Eloquent\Builder;
 
 /** Ce qui empêche de valider ou de clôturer un examen (RB-EXA-003, RB-EXA-008). */
@@ -80,6 +82,13 @@ final class ControleExamen
 
         if ($vides > 0) {
             $blocages[] = "Présences à relever : {$vides}.";
+        }
+
+        $ouvertes = ControleNotes::feuilles($examen)->where('statut_saisie', '!=', EtatSaisie::Verrouillee)
+            ->whereHas('presences', fn (Builder $q) => ControleNotes::attendues($q))->count();
+
+        if ($ouvertes > 0) {
+            $blocages[] = "Feuilles de notes à verrouiller : {$ouvertes}.";
         }
 
         return $blocages;

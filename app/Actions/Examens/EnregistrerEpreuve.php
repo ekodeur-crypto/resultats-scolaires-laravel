@@ -9,6 +9,7 @@ use App\Models\Epreuve;
 use App\Models\Examen;
 use App\Models\ExamenMatiere;
 use App\Models\Matiere;
+use App\Models\Note;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -75,6 +76,7 @@ final class EnregistrerEpreuve
                 $valides += ['libelle' => Matiere::query()->findOrFail($ligne->matiere_id)->libelle];
             }
 
+            $this->protegerNotes($ligne, $valides);
             unset($valides['classes'], $valides['matiere_id']);
             $this->changer($auteur, $ligne, $valides, 'examens.configurer_sessions', $motif, ['bareme_id', 'note_minimale', 'note_maximale', 'pas', 'poids']);
 
@@ -84,6 +86,24 @@ final class EnregistrerEpreuve
 
             return $ligne;
         });
+    }
+
+    /**
+     * Une note reste dans le barème où elle a été saisie (RB-NOT-002).
+     *
+     * @param  array<string, mixed>  $valides
+     */
+    private function protegerNotes(Epreuve $epreuve, array $valides): void
+    {
+        $bareme = isset($valides['bareme_id']) && $valides['bareme_id'] !== $epreuve->bareme_id;
+        $reportee = isset($valides['date']) && $valides['date'] > today()->toDateString();
+
+        if (! $epreuve->exists || (! $bareme && ! $reportee)
+            || ! Note::query()->whereNotNull('valeur')->whereRelation('presence.epreuveClasse', 'epreuve_id', $epreuve->id)->exists()) {
+            return;
+        }
+
+        $this->refuser($bareme ? 'bareme_id' : 'date', 'Des notes sont déjà saisies : ni le barème ni la date ne peuvent changer ainsi.');
     }
 
     /**

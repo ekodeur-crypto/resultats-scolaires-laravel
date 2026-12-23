@@ -1,7 +1,7 @@
 # État du projet
 
 > Mémoire de travail du projet. À relire au début de chaque session, à mettre à jour à la fin.
-> Dernière mise à jour : 22 décembre 2026.
+> Dernière mise à jour : 23 décembre 2026.
 
 ## Où on en est
 
@@ -27,7 +27,9 @@ Le back du lot 3 est fait : élèves, inscriptions, parents, enseignants, affect
 
 Le back du lot 4 est fait : types, examens, sessions, épreuves, participants, présences et rattrapages (décision 0010). Ses écrans restent à brancher.
 
-**Prochaine étape : le back du lot 5** (saisie, contrôle, validation et verrouillage des notes). Ses tables sont à concevoir.
+Le back du lot 5 est fait : saisie, contrôle, validation, verrouillage et correction des notes, anomalies, appréciations (décision 0011). Ses écrans restent à brancher.
+
+**Prochaine étape : le back du lot 6** (moteur de calcul). Avant de commencer : D4, D15 et D21.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -39,7 +41,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 
 | # | Question | Pourquoi c'est bloquant | À trancher avant |
 |---|---|---|---|
-| D4 | Bibliothèque de calcul décimal exact (ex. `brick/math`) | Pas de float dans les notes (règles § 4) | Lot 5 |
+| D4 | Bibliothèque de calcul décimal exact (ex. `brick/math`) | Pas de float dans les moyennes (règles § 4) ; les notes se contrôlent en centièmes entiers | Lot 6 |
 | D5 | Génération PDF des bulletins (DomPDF, Browsershot…) | Mise en page des bulletins | Lot 8 |
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
@@ -56,6 +58,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **Modèle de données des notes** ; on ne valide pas ses propres notes, sauf le proviseur ; une note manquante bloque la validation, sauf dérogation motivée → `docs/decisions/0011`.
 - **Modèle de données des examens** ; un devoir et une composition ont le même poids, un rattrapage n'est jamais obligatoire, un examen clos ne se rouvre pas → `docs/decisions/0010`.
 - **D9** : consultations liées à leurs classes données d'office aux enseignants, le reste accordé un par un → `docs/decisions/0009`.
 - **Modèle de données** des lots 1 à 3, avec H1 à H9 et Q1 à Q7 du document 09 → `docs/decisions/0008`.
@@ -92,3 +95,5 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Symfony, Guzzle et CommonMark mis à jour (failles signalées par `composer audit`, plus aucune). Back du lot 3, sans toucher aux écrans : Actions dans `Eleves`, `Parents`, `Enseignants` et `Administration\Comptes\OuvrirCompte`. Les statuts d'inscription suivent la page 8 du MCD : une inscription validée se suspend ou se termine, elle ne s'annule plus. Le droit est vérifié sur la classe ou l'élève visé (`Autorisation::exiger`). Une affectation finie coupe l'accès seule. Passage et redoublement attendent une décision validée (lot 7). AUT-001 conforme. D18 à D20 ouvertes.
 - **2026-12-22** — Proposition de modèle de données des examens rédigée : dix tables, configuration copiée dans l'examen, rattrapage relié à l'épreuve initiale. Aucune migration.
 - **2026-12-22** — Proposition acceptée (décision 0010), puis back du lot 4 sans toucher aux écrans : 2 migrations, 10 modèles, Actions dans `Examens`. Un examen copie sa configuration ; après l'ouverture, un changement demande un motif et, s'il touche les résultats, une nouvelle validation. Périmètre « examen » ouvert. REC-010 et REC-011 conformes côté back. Schéma et tests des examens vérifiés sur SQLite et MariaDB. D21 ouverte.
+- **2026-12-22** — Proposition de modèle de données des notes rédigée : cinq tables, état de saisie par classe et par épreuve, corrections tracées. Aucune migration. D22 ouverte.
+- **2026-12-23** — Proposition acceptée (décision 0011, D22 tranchée), puis back du lot 5 sans toucher aux écrans : 1 migration, 5 modèles, Actions dans `Notes`, contrôles dans `Support/Notes`. Un examen ne se clôture que si toutes ses feuilles sont verrouillées. REC-012 à 014 conformes côté back ; AUT-002, 007, 008 et 013 conformes.
