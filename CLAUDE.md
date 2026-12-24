@@ -45,6 +45,7 @@ php artisan route:list  # routes par espace
   règles et ses scénarios de test ; écrire les tests REC/AUT concernés.
 - **Ne pas créer de page ni de migration métier** tant que le lot 0 n'est pas validé
   (modèle de données, maquettes, permissions).
+- **Brancher un écran** : corriger son état (« Démonstration » → « Réel ») dans `docs/guide/` et `docs/api.md`, affichés sur `/documentation`.
 - **Fin de session** : mettre à jour `docs/AVANCEMENT.md` (cases, statuts, indicateurs) et `docs/ETAT.md`
   (décisions, journal) avec la commande `/fin-de-session`. Le vault Obsidian lit ces mêmes fichiers.
 - Répondre en français.

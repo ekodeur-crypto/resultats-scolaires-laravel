@@ -7,6 +7,7 @@
                 @if (count(\App\Support\Autorisation\Espaces::pour(auth()->user())) > 1)
                     <a href="{{ route('espaces') }}" class="inline-flex min-h-11 items-center text-[13px] font-medium text-text-muted hover:text-text">Changer d’espace</a>
                 @endif
+                <a href="{{ route('documentation.index') }}" class="flex min-h-11 items-center gap-2 text-[13px] text-text-muted hover:text-text"><x-ui.icon nom="book-open" />Documentation</a>
                 <x-layouts::parts.deconnexion />
             </div>
         </div>

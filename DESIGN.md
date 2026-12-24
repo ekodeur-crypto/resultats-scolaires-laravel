@@ -165,6 +165,7 @@ layouts/app              document HTML commun (head, Vite, Livewire/Alpine, lien
 │   ├── layouts/eleve            menu : Navigation::eleve()
 │   └── layouts/parent           menu : Navigation::parent()
 ├── layouts/acces        pleine page sans menu (choix de l'espace, compte désactivé, pages d'erreur)
+├── layouts/documentation  guides : recherche en haut, menu à gauche, texte (classe `doc`, components.css)
 └── layouts/connexion    logo centré + carte blanche (connexion, mot de passe oublié, lien envoyé)
 layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe et le tiroir mobile)
 ```
