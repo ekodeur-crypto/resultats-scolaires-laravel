@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Jeu de cas de référence du moteur, calculés à la main (PD-001 lot 6). Les mêmes sont expliqués dans docs/modele-resultats.md
+ * Jeu de cas de référence du moteur, calculés à la main (PD-001 lot 6). Les mêmes sont expliqués dans docs/decisions/0012-calcul-des-resultats.md
  * pour être validés par l'établissement. Règles : absence injustifiée et non évalué comptent zéro.
  */
 class CasDeReferenceTest extends TestCase

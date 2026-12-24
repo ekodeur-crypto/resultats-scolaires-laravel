@@ -1,7 +1,7 @@
 ---
 projet: Résultats scolaires CS2A
 source: PD-001 v1.0 (Plan de développement, Drive)
-mise_a_jour: 2026-12-22
+mise_a_jour: 2026-12-24
 lot_en_cours: 1
 tags: [cs2a, avancement]
 ---
@@ -24,7 +24,7 @@ tags: [cs2a, avancement]
 | 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | 🟡 en cours (tables et modèles) |
 | 4 | Examens | M08 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
-| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (moteur testé, tables à valider) |
+| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
 | 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
@@ -42,7 +42,7 @@ tags: [cs2a, avancement]
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) et opérations faites (dossiers, doublons, inscriptions, changements de classe, départs, associations, comptes, remplacements) ; reste le branchement des écrans |
 | Back, lot 4 | Tables, modèles et opérations faits (types, examens, sessions, épreuves, participants, présences, rattrapages, duplication) ; reste le branchement des écrans |
 | Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
-| Back, lot 6 | Moteur de calcul écrit et testé seul ; restent les tables (à valider), les opérations et les écrans |
+| Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
 | Back, lots 7 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
@@ -230,9 +230,9 @@ Module : M08 · Prérequis : lot 3 validé
 - [/] F-EXA-002 Création — back fait et testé ; reste à brancher l'écran
 - [/] F-EXA-003 Sessions et épreuves — back fait et testé ; reste à brancher l'écran
 - [/] F-EXA-004 Participants — back fait et testé ; reste à brancher l'écran
-- [/] F-EXA-005 Rattrapages — back fait et testé ; la note retenue se calcule au lot 6 ; reste à brancher l'écran
+- [/] F-EXA-005 Rattrapages — back fait et testé, note retenue comprise ; reste à brancher l'écran
 - [/] F-EXA-006 Configuration historique — back fait et testé ; reste à brancher l'écran
-- [/] F-EXA-007 Absences — back fait et testé ; effet sur les calculs au lot 6 ; reste à brancher l'écran
+- [/] F-EXA-007 Absences — back fait et testé, effet sur les calculs compris ; reste à brancher l'écran
 
 **Règles** : RB-EXA-001 à 008, RB-PED-005
 
@@ -291,27 +291,27 @@ Module : M10 · Prérequis : lot 5 validé, **règles de calcul arrêtées** · 
 > Une erreur de calcul touche directement bulletins et décisions. Le jeu de cas de référence doit couvrir les deux méthodes de moyenne générale, les coefficients, les absences, les arrondis et les ex æquo.
 
 **Exigences**
-- [/] F-CAL-001 Conversion des notes — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-002 Moyennes par matière — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-003 Moyennes générales — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-004 Absences et statuts particuliers — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-005 Arrondi et troncature — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-006 Classements — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-007 Ex æquo — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
-- [/] F-CAL-008 Consolidation périodique et annuelle — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-001 Conversion des notes — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-002 Moyennes par matière — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-003 Moyennes générales — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-004 Absences et statuts particuliers — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-005 Arrondi et troncature — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-006 Classements — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-007 Ex æquo — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-008 Consolidation périodique et annuelle — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-CAL-001 à 015, RB-NOT-002, RB-NOT-003
 
 **Livrables**
 - [x] Moteur de calcul autonome et testé séparément (`app/Calcul`)
-- [/] Jeu de cas de calcul de référence (`CasDeReferenceTest`, `modele-resultats.md` § 3) ; reste à faire valider par l'établissement
+- [/] Jeu de cas de calcul de référence (`CasDeReferenceTest`, décision 0012 § 3) ; reste à faire valider par l'établissement
 - [ ] Écrans de consultation des résultats calculés
-- [ ] Conservation des paramètres utilisés avec chaque résultat
+- [x] Conservation des paramètres utilisés avec chaque résultat
 
 **Scénarios**
-- [ ] REC-015 Calcul d'une moyenne selon la méthode configurée
-- [ ] REC-016 Rattrapage avec tentatives conservées
-- [ ] REC-017 Classement conforme aux règles
+- [/] REC-015 Calcul d'une moyenne selon la méthode configurée — conforme côté back (`Rec015A017ResultatsTest`) ; à rejouer depuis l'écran
+- [/] REC-016 Rattrapage avec tentatives conservées — conforme côté back (`Rec015A017ResultatsTest`) ; à rejouer depuis l'écran
+- [/] REC-017 Classement conforme aux règles — conforme côté back (`Rec015A017ResultatsTest`) ; à rejouer depuis l'écran
 - [ ] Résultats du jeu de cas de référence identiques aux calculs attendus
 
 ---

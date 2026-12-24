@@ -3,6 +3,7 @@
 namespace App\Support\Autorisation;
 
 use App\Enums\StatutAssociation;
+use App\Enums\StatutCalcul;
 use App\Enums\StatutExamen;
 use App\Enums\StatutInscription;
 use App\Enums\StatutParticipation;
@@ -10,7 +11,9 @@ use App\Enums\TypePerimetre;
 use App\Models\Affectation;
 use App\Models\AnneeScolaire;
 use App\Models\AssociationParentale;
+use App\Models\Calcul;
 use App\Models\ClasseAnnuelle;
+use App\Models\Classement;
 use App\Models\Eleve;
 use App\Models\Enseignant;
 use App\Models\Epreuve;
@@ -22,6 +25,8 @@ use App\Models\Note;
 use App\Models\ParentEleve;
 use App\Models\ParticipationEpreuve;
 use App\Models\Perimetre;
+use App\Models\Resultat;
+use App\Models\ResultatMatiere;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,13 +83,17 @@ final class Portee
             Epreuve::class => $q->whereHas('classes', $enseigne),
             ParticipationEpreuve::class => $q->whereHas('epreuveClasse', $enseigne),
             Note::class => $q->whereHas('presence.epreuveClasse', $enseigne),
+            // Les moyennes validées de sa matière, dans ses classes (décision 0009).
+            ResultatMatiere::class => $q->whereHas('resultat.calcul', fn (Builder $c) => $c->where('statut', StatutCalcul::Valide)
+                ->whereExists($affectations()->whereColumn('affectations.classe_annuelle_id', 'calculs.classe_annuelle_id')
+                    ->whereColumn('affectations.matiere_id', 'resultats_matieres.matiere_id'))),
             AnneeScolaire::class => $q->whereIn($q->qualifyColumn('id'), Affectation::query()
                 ->whereHas('enseignant', fn (Builder $e) => $e->where('user_id', $compte->id))->select('annee_scolaire_id')),
             default => self::rien($q),
         });
     }
 
-    /** Élève : lui seul. Ses notes ne s'ouvrent qu'une fois publiées (lot 9). */
+    /** Élève : lui seul. Ses notes et ses résultats ne s'ouvrent qu'une fois publiées (lot 9). */
     public static function personnelle(User $compte): self
     {
         return new self(fn (Builder $q) => match ($q->getModel()::class) {
@@ -181,6 +190,19 @@ final class Portee
                 ? $q->whereHas('participation.inscription', $parClasse)
                 : $q->whereHas('epreuveClasse', $parClasse),
             Note::class => $q->whereHas('presence', $parClasse),
+            Calcul::class => $q->whereHas('classeAnnuelle', $parClasse),
+            Resultat::class => $p->type === TypePerimetre::Eleve
+                ? $q->whereHas('inscription', $parClasse)
+                : $q->whereHas('calcul', $parClasse),
+            ResultatMatiere::class => $p->type === TypePerimetre::Matiere
+                ? $q->where('matiere_id', $p->matiere_id)
+                : $q->whereHas('resultat', $parClasse),
+            Classement::class => match ($p->type) {
+                TypePerimetre::Annee => $q->where('annee_scolaire_id', $p->annee_scolaire_id),
+                TypePerimetre::Niveau => $q->where('niveau_id', $p->niveau_id),
+                TypePerimetre::Matiere => $q->where('matiere_id', $p->matiere_id),
+                default => $q->whereHas('classeAnnuelle', $parClasse),
+            },
             AnneeScolaire::class => match ($p->type) {
                 TypePerimetre::Annee => $q->whereKey($p->annee_scolaire_id),
                 TypePerimetre::Eleve => $q->whereHas('inscriptions', $parClasse),
