@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Le serveur doit lancer « php artisan schedule:run » chaque minute (F-SAU-001, docs/restauration.md).
+Schedule::command('sauvegardes:automatique')->everyFifteenMinutes()->withoutOverlapping(60);

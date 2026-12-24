@@ -2,7 +2,9 @@
 
 namespace App\Actions\Deliberations;
 
+use App\Actions\Concerns\SauvegardeAvant;
 use App\Actions\Concerns\TraiteDecision;
+use App\Enums\OperationCritique;
 use App\Enums\StatutDecision;
 use App\Models\Deliberation;
 use App\Models\User;
@@ -12,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 /** Rend définitives les décisions d'une classe, ou de quelques élèves (F-DEL-003, F-DEL-005, F-ELE-004, RB-DEL-003, RB-DEL-006, REC-018). */
 final class ValiderDeliberation
 {
-    use TraiteDecision;
+    use SauvegardeAvant, TraiteDecision;
 
     /**
      * Tout ou rien : une seule décision refusée annule les autres.
@@ -23,6 +25,7 @@ final class ValiderDeliberation
     public function executer(User $auteur, Deliberation $deliberation, array $choix = [], ?array $seulement = null): Deliberation
     {
         Autorisation::exiger($auteur, 'deliberations.valider', $deliberation);
+        $this->sauvegarderAvant($auteur, OperationCritique::ValidationDecisions);
 
         return $this->dansAnnee($deliberation->classeAnnuelle->annee_scolaire_id, function () use ($auteur, $deliberation, $choix, $seulement): Deliberation {
             $actuelle = Deliberation::query()->findOrFail($deliberation->id);

@@ -3,6 +3,8 @@
 namespace App\Actions\AnneesScolaires;
 
 use App\Actions\Concerns\ModifieAnnee;
+use App\Actions\Concerns\SauvegardeAvant;
+use App\Enums\OperationCritique;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutReprise;
 use App\Enums\TypeOperationAnnee;
@@ -19,11 +21,12 @@ use App\Support\Autorisation\Autorisation;
  */
 final class ActiverAnnee
 {
-    use ModifieAnnee;
+    use ModifieAnnee, SauvegardeAvant;
 
     public function executer(User $auteur, AnneeScolaire $annee): AnneeScolaire
     {
         Autorisation::exigerPartout($auteur, 'annees.activer');
+        $this->sauvegarderAvant($auteur, OperationCritique::ActivationAnnee);
 
         return $this->dansAnnee($annee->id, function (AnneeScolaire $annee) use ($auteur): AnneeScolaire {
             if ($annee->est_courante) {

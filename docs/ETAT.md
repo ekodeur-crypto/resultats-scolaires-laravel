@@ -37,7 +37,9 @@ Le back du lot 8 est fait, sauf le bulletin : relevés de notes versionnés, lis
 
 Le back du lot 9 est fait : contrôle, publication, suspension, retrait, correction après publication, consultation par l'élève et le parent, notifications internes (décision 0015). Ses écrans restent à brancher.
 
-**Prochaine étape : le lot 10**, statistiques, archives, clôture d'année et sauvegardes.
+Le back du lot 10 est fait : tableau de bord, statistiques, clôture d'année, archives, sauvegardes chiffrées et restauration (décision 0016, notice `docs/restauration.md`). Ses écrans restent à brancher.
+
+**Le back de la version 1.0 est complet, sauf le bulletin (D25).** Prochaine étape : brancher les écrans, lot par lot.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -52,6 +54,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D25 | Modèle du bulletin de l'école : présentation, mentions, signatures, numérotation | Aucun modèle disponible ; F-DOC-001 et REC-019 sont en attente | Lot 9 |
 | D26 | Relevé : montrer aussi les notes qui ne comptent pas, et permettre un relevé d'une année clôturée : à confirmer | Aucun document ne le dit | Mise en service |
 | D29 | Quels changements administratifs préviennent les familles (classe, départ…) ? | F-COM-004 cite l'événement sans le définir | Mise en service |
+| D31 | Durée de conservation des données et des journaux | CF-001 § 7.5 la laisse à fixer. En attendant, rien n'est supprimé (décision 0016, V7) | Mise en service |
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
 | D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
@@ -65,6 +68,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **D30** : clôture, statistiques, sauvegardes et restauration, réponses V1 à V7 (clôture exceptionnelle motivée, droit de restaurer donné sur le serveur, seuil de réussite saisi par l'école) → `docs/decisions/0016`.
 - **D27** : publication et notifications, réponses U1 à U7 (rang au choix, suspension et retrait dès maintenant, correction d'une note publiée sur demande, republication par une personne) → `docs/decisions/0015`.
 - **D28** : écran `auth/verifiez-email` retiré, il doublait « Lien envoyé ».
 - **D5** : `dompdf` pour les PDF et `PhpSpreadsheet` pour Excel, sans rien à installer sur le serveur → `docs/decisions/0014`.
@@ -118,3 +122,5 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-24** — PR n° 9 fusionnée. Back du lot 8 sans toucher aux écrans, bulletin mis en attente à la demande de l'utilisateur : 1 migration, 1 modèle, Actions dans `Documents`, dompdf et PhpSpreadsheet installés avec son accord. AUT-012 conforme. Dossiers `Progression` renommés `Deliberations`, comme prévu dans `architecture.md`. Schéma et tests des documents vérifiés sur SQLite et MariaDB. D5 tranchée, D25 et D26 ouvertes.
 - **2026-12-24** — PR n° 10 relue (écran « Vérifiez votre e-mail ») : aucune route ne l'affiche, ses liens visent l'ancienne version PHP et il double `espaces/acces/lien-envoye`. Notée en anomalie 8, D28 ouverte. Proposition du lot 9 rédigée, aucune migration. D27 ouverte.
 - **2026-12-24** — Proposition acceptée (décision 0015, D27 et D28 tranchées), puis back du lot 9 sans toucher aux écrans : 1 migration, 6 modèles, Actions dans `Publication` et `Notifications`. Ce que lit une famille est figé au moment de publier. Une note publiée ne se corrige plus directement. AUT-003 à 006 conformes ; REC-020 à 023 conformes côté back. Schéma et tests vérifiés sur SQLite et MariaDB. D29 ouverte.
+- **2026-12-24** — Proposition du lot 10 rédigée : quatre tables, clôture et archives sans nouvelle table. Aucune migration. D30 et D31 ouvertes.
+- **2026-12-24** — Proposition acceptée (décision 0016, D30 tranchée), puis back du lot 10 sans toucher aux écrans : 1 migration, 4 modèles, Actions dans `Sauvegardes`, `Statistiques` et `AnneesScolaires`, quatre commandes de serveur. Aucun outil installé. AUT-014 conforme : les 15 scénarios AUT passent ; REC-024 à 026 conformes côté back. Sauvegarde et restauration vérifiées sur SQLite et MariaDB, y compris avec 170 000 lignes. Reste un deuxième emplacement et un essai sur la recette (D6).

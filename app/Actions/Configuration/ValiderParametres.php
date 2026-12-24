@@ -4,6 +4,7 @@ namespace App\Actions\Configuration;
 
 use App\Models\ParametresCalcul;
 use App\Models\ParametresNotation;
+use App\Models\ReglageStatistiques;
 use App\Models\User;
 use App\Models\VersionProgression;
 use App\Support\Audit\Journal;
@@ -18,9 +19,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class ValiderParametres
 {
-    public function executer(User $auteur, ParametresNotation|ParametresCalcul|VersionProgression $parametres): void
+    public function executer(User $auteur, ParametresNotation|ParametresCalcul|VersionProgression|ReglageStatistiques $parametres): void
     {
-        Autorisation::exigerPartout($auteur, $parametres instanceof VersionProgression ? 'configuration.modifier_parametres' : 'configuration.configurer_calcul');
+        Autorisation::exigerPartout($auteur, $parametres instanceof VersionProgression || $parametres instanceof ReglageStatistiques ? 'configuration.modifier_parametres' : 'configuration.configurer_calcul');
 
         DB::transaction(function () use ($auteur, $parametres): void {
             // Toutes les versions sont verrouillées : deux validations en même temps passent l'une après l'autre.

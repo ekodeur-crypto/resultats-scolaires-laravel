@@ -75,6 +75,8 @@ final class Journal
             'publications.reprendre' => 'Reprendre une publication suspendue',
             'notes.refuser_correction' => 'Refuser une demande de correction',
             'notifications.diffuser' => 'Envoyer les notifications d’un événement',
+            'sauvegardes.autoriser_restauration' => 'Autoriser une personne à restaurer',
+            'sauvegardes.retirer_autorisation' => 'Retirer l’autorisation de restaurer',
             'deliberations.reexaminer' => 'Demander le réexamen d’une décision',
             'resultats.recalculer' => 'Refaire un calcul',
             'enseignants.rattacher_compte' => 'Rattacher un compte à un enseignant',

@@ -28,7 +28,7 @@ tags: [cs2a, avancement]
 | 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 8 | Bulletins et documents | M12 | Élevée | 🟡 en cours (back fait sauf le bulletin, en attente du modèle) |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
-| 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
+| 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
 | 12 | Évolutions v1.1 (Should have) | — | Moyenne | ⚪ à faire |
 
@@ -46,7 +46,7 @@ tags: [cs2a, avancement]
 | Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
 | Back, lot 8 | Relevés versionnés, listes, exports PDF et Excel faits ; restent le bulletin (modèle de l'école attendu) et le branchement des écrans |
 | Back, lot 9 | Tables, modèles et opérations faits (contrôle, publication, suspension, retrait, correction, consultation par les familles, notifications internes) ; reste le branchement des écrans |
-| Back, lot 10 | À faire |
+| Back, lot 10 | Tables, modèles et opérations faits (tableau de bord, statistiques, clôture, archives, sauvegardes, restauration) ; reste le branchement des écrans et un essai complet sur la recette |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -67,7 +67,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 14 / 15 |
+| Scénarios AUT conformes | 15 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -411,35 +411,35 @@ Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J
 Modules : M15, M16, M18, M03 · Prérequis : lot 9 validé, **durées de conservation arrêtées** · Jalon : **J5**
 
 **Exigences**
-- [ ] F-STA-001 Tableau de bord administratif
-- [ ] F-STA-002 Statistiques des résultats
-- [ ] F-ARC-001 Archivage par année
-- [ ] F-ARC-002 Conservation des examens
-- [ ] F-ARC-003 Conservation des résultats
-- [ ] F-ARC-004 Conservation des bulletins
-- [ ] F-ARC-005 Consultation des archives
-- [ ] F-ARC-006 Protection des archives
-- [ ] F-SAU-001 Sauvegardes automatiques
-- [ ] F-SAU-002 Sauvegardes critiques
-- [ ] F-SAU-003 Versions
-- [ ] F-SAU-004 Vérification d'intégrité
-- [ ] F-SAU-005 Restauration contrôlée
-- [ ] F-SAU-006 Stockage séparé
-- [ ] F-ANN-005 Clôture d'une année scolaire
+- [/] F-STA-001 Tableau de bord administratif — back fait et testé ; reste à brancher l'écran
+- [/] F-STA-002 Statistiques des résultats — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-001 Archivage par année — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-002 Conservation des examens — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-003 Conservation des résultats — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-004 Conservation des bulletins — fait pour les relevés et leurs versions ; le bulletin attend D25
+- [/] F-ARC-005 Consultation des archives — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-006 Protection des archives — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-001 Sauvegardes automatiques — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-002 Sauvegardes critiques — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-003 Versions — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-004 Vérification d'intégrité — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-005 Restauration contrôlée — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-006 Stockage séparé — prêt côté back ; il manque un vrai deuxième emplacement (D6)
+- [/] F-ANN-005 Clôture d'une année scolaire — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-STA-001 à 005, RB-ARC-001 à 006, RB-SAU-001 à 006, RB-ANN-005
 
 **Livrables**
-- [ ] Tableau de bord de la direction
-- [ ] Consultation des archives selon les permissions
-- [ ] Dispositif de sauvegarde et procédure de restauration documentée
-- [ ] Procédure de clôture de l'année scolaire
+- [/] Tableau de bord de la direction
+- [/] Consultation des archives selon les permissions
+- [/] Dispositif de sauvegarde et procédure de restauration documentée (`docs/restauration.md`)
+- [/] Procédure de clôture de l'année scolaire
 
 **Scénarios**
-- [ ] REC-024 Données historiques accessibles selon les permissions
-- [ ] REC-025 Opérations sensibles traçables sur tous les modules
-- [ ] REC-026 Restauration selon la procédure autorisée
-- [ ] AUT-014 Un administrateur délégué ne peut pas restaurer une sauvegarde sans autorisation
+- [/] REC-024 Données historiques accessibles selon les permissions — conforme côté back
+- [/] REC-025 Opérations sensibles traçables sur tous les modules — conforme côté back
+- [/] REC-026 Restauration selon la procédure autorisée — conforme côté back
+- [x] AUT-014 Un administrateur délégué ne peut pas restaurer une sauvegarde sans autorisation
 - [ ] Restauration complète testée sur l'environnement de recette
 
 ---
