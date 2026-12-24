@@ -64,6 +64,7 @@ final readonly class DonneesAnnuelles implements DonneesCalcul
             ...($this->dossiers === [] ? ['Aucun élève n’est inscrit dans cette classe.'] : []),
             ...($this->periodes->isEmpty() ? ['Cette année n’a aucune période.'] : []),
             ...$this->manques,
+            ...$this->depassees(),
             ...($this->bases()->count() > 1 ? ['Les périodes n’ont pas la même base de notation.'] : []),
         ];
     }
@@ -76,6 +77,14 @@ final readonly class DonneesAnnuelles implements DonneesCalcul
     public function empreinte(): string
     {
         return hash('sha256', json_encode(array_map(fn (array $siens): array => array_map(fn (Resultat $r): int => $r->id, $siens), $this->dossiers), JSON_THROW_ON_ERROR));
+    }
+
+    /** @return list<string> périodes dont une note ou une règle a changé depuis la validation (RB-CAL-012) */
+    private function depassees(): array
+    {
+        return collect($this->dossiers)->flatten()->map(fn (Resultat $r): Calcul => $r->calcul)->unique('id')
+            ->filter(ControleCalcul::perime(...))->map(fn (Calcul $c): string => $this->periodes[$c->periode_id]->libelle)
+            ->unique()->map(fn (string $periode): string => "{$periode} : résultats à refaire.")->values()->all();
     }
 
     /** @return Collection<int, string> */

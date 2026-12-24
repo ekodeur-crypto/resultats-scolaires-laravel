@@ -11,6 +11,7 @@ use App\Enums\PorteeCalcul;
 use App\Enums\TypeDocument;
 use App\Enums\TypeOperationPublication;
 use App\Models\AnneeScolaire;
+use App\Models\ClasseAnnuelle;
 use App\Models\Examen;
 use App\Models\OperationPublication;
 use App\Models\Periode;
@@ -46,6 +47,8 @@ final class PublierResultats
         $aPrevenir = [];
 
         $publication = $this->dansAnnee($choix->anneeId, function () use ($auteur, $source, $classes, $options, $choix, &$aPrevenir): Publication {
+            // Même verrou que la génération des documents, pris avant toute lecture : deux versions ne reçoivent pas le même numéro (RB-DOC-005).
+            ClasseAnnuelle::query()->whereKey($classes)->orderBy('id')->lockForUpdate()->get();
             $controles = $this->controler($auteur, 'publications.publier', $source, $classes, $options);
             $bloquees = $controles->filter(fn (ControlePublication $c): bool => $c->bloquants !== []);
 

@@ -76,7 +76,7 @@ final class MiseEnPage
             'groupes' => array_map(fn (array $g): array => [
                 ...self::entree($g), 'matieres' => array_values(array_unique(array_map(intval(...), array_filter(is_array($g['matieres'] ?? null) ? $g['matieres'] : [], is_numeric(...))))),
             ], self::lignes($brut, 'groupes')),
-            'seuils' => array_map(fn (array $s): array => ['minimum' => str_replace(',', '.', self::texte($s['minimum'] ?? null, 6)), 'libelle' => self::texte($s['libelle'] ?? null, 40)], self::lignes($brut, 'seuils')),
+            'seuils' => array_map(fn (array $s): array => ['minimum' => str_replace(',', '.', trim(self::texte($s['minimum'] ?? null, 10))), 'libelle' => self::texte($s['libelle'] ?? null, 40)], self::lignes($brut, 'seuils')),
             'appreciation_automatique' => (bool) ($brut['appreciation_automatique'] ?? false),
             'rubriques' => array_map(self::entree(...), self::lignes($brut, 'rubriques')),
             'distinctions' => array_map(self::entree(...), self::lignes($brut, 'distinctions')),
@@ -111,13 +111,13 @@ final class MiseEnPage
     }
 
     /**
-     * Mention de l'école pour une moyenne sur 20 ; null : aucun seuil atteint.
+     * Mention de l'école pour une moyenne sur 20 ; null : aucun seuil atteint. Un seuil à moitié saisi est ignoré.
      *
      * @param  array<string, mixed>  $mise
      */
     public static function mention(array $mise, BigDecimal $surVingt): ?string
     {
-        $atteints = array_filter($mise['seuils'], fn (array $s): bool => is_numeric($s['minimum']) && $surVingt->isGreaterThanOrEqualTo($s['minimum']));
+        $atteints = array_filter($mise['seuils'], fn (array $s): bool => preg_match('/^\d{1,2}(\.\d{1,2})?$/D', $s['minimum']) === 1 && $surVingt->isGreaterThanOrEqualTo($s['minimum']));
         usort($atteints, fn (array $a, array $b): int => BigDecimal::of($b['minimum'])->compareTo($a['minimum']));
 
         return $atteints[0]['libelle'] ?? null;

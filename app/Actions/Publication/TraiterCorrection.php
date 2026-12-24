@@ -36,6 +36,11 @@ final class TraiterCorrection
                 $this->refuser('motif', 'Indiquez le motif du refus.');
             }
 
+            // La demande portait sur l'ancienne valeur : l'accepter effacerait une correction plus récente (RB-NOT-011).
+            if ($accepter && $actuelle->presence->note()->first()?->valeur !== $actuelle->ancienne_valeur) {
+                $this->refuser('demande', 'Cette note a changé depuis la demande : refusez-la, puis faites-en une nouvelle si besoin.');
+            }
+
             $correction = $accepter ? $this->corriger($auteur, $actuelle->presence, $actuelle->valeur_proposee, $actuelle->motif) : null;
             $this->enregistrer($auteur, $actuelle, [
                 'statut' => $accepter ? StatutDemandeCorrection::Acceptee : StatutDemandeCorrection::Refusee,

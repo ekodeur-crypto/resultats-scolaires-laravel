@@ -18,10 +18,13 @@ final class CorrigerNote
     {
         Autorisation::exiger($auteur, 'notes.corriger', $presence->epreuveClasse);
 
-        if (NotePubliee::existe($presence)) {
-            $this->refuser('note', 'Cette note est publiée : faites une demande de correction.');
-        }
+        // Sous le verrou de l'année, que prend aussi la publication : elle ne peut pas passer entre le contrôle et l'écriture.
+        return $this->dansAnnee($presence->epreuveClasse->examen->annee_scolaire_id, function () use ($auteur, $presence, $valeur, $motif): CorrectionNote {
+            if (NotePubliee::existe($presence)) {
+                $this->refuser('note', 'Cette note est publiée : faites une demande de correction.');
+            }
 
-        return $this->corriger($auteur, $presence, $valeur, $motif);
+            return $this->corriger($auteur, $presence, $valeur, $motif);
+        });
     }
 }

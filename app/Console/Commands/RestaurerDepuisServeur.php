@@ -19,7 +19,8 @@ use Throwable;
 
 /**
  * Restauration par le responsable technique, quand la plateforme ne s'ouvre plus (MP-001 § 9, docs/restauration.md).
- * Un fichier que le registre ne connaît pas vient d'un autre serveur : il remplace tout, registres compris.
+ * Un fichier se reconnaît à son contenu, pas à son nom. Celui que le registre ne connaît pas vient d'un autre serveur :
+ * il remplace tout, registres compris.
  */
 #[Signature('sauvegardes:restaurer {fichier : Nom d’une sauvegarde du registre, ou chemin d’un fichier}')]
 #[Description('Restaure une sauvegarde depuis le serveur')]
@@ -28,9 +29,11 @@ class RestaurerDepuisServeur extends Command
     public function handle(): int
     {
         $fichier = (string) $this->argument('fichier');
-        $connue = Sauvegarde::query()->where('fichier', basename($fichier))->first();
+        $existe = is_file($fichier);
+        $connue = Sauvegarde::query()->whereNotNull('fichier')
+            ->where($existe ? ['empreinte' => hash_file('sha256', $fichier)] : ['fichier' => basename($fichier)])->first();
 
-        if ($connue === null && ! is_file($fichier)) {
+        if ($connue === null && ! $existe) {
             $this->error('Aucune sauvegarde ni aucun fichier à ce nom.');
 
             return self::FAILURE;
@@ -47,7 +50,7 @@ class RestaurerDepuisServeur extends Command
             return self::FAILURE;
         }
 
-        $erreur = $connue === null ? $this->remplacerTout($fichier, $motif) : Restaurateur::executer($connue, null, $motif)->erreur;
+        $erreur = $connue === null ? $this->remplacerTout($fichier, $motif) : $this->restaurer($connue, $existe ? $fichier : null, $motif);
 
         if ($erreur !== null) {
             $this->error("La restauration n’a pas eu lieu, les données n’ont pas changé. {$erreur}");
@@ -58,6 +61,25 @@ class RestaurerDepuisServeur extends Command
         $this->info('Restauration terminée. Tout le monde doit se reconnecter.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  ?string  $copie  même contenu que la sauvegarde ; sert si le fichier d'origine n'est plus utilisable
+     * @return ?string raison de l'échec
+     */
+    private function restaurer(Sauvegarde $connue, ?string $copie, string $motif): ?string
+    {
+        if ($copie !== null && ! ($connue->utilisable() && Fabrique::controler($connue))) {
+            try {
+                Fabrique::remettre($connue, $copie);
+            } catch (Throwable $erreur) {
+                report($erreur);
+
+                return Fabrique::raison($erreur);
+            }
+        }
+
+        return Restaurateur::executer($connue, null, $motif)->erreur;
     }
 
     /** @return ?string raison de l'échec */

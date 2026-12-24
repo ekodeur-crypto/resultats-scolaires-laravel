@@ -12,7 +12,7 @@ Réécriture en Laravel de la première version en PHP natif. On en reprend les 
 1. `docs/ETAT.md` — décisions en attente et journal (importé ci-dessous).
    `docs/AVANCEMENT.md` — tâches à faire / faites par lot, d'après PD-001 (à lire avant de choisir une tâche).
 2. `docs/regles.md` — règles obligatoires (importées ci-dessous).
-3. Selon la tâche : `docs/architecture.md` (où va le code), `DESIGN.md` (interface),
+3. Selon la tâche : `docs/architecture.md` (où va le code), `docs/api.md` (routes et opérations, pour brancher un écran), `DESIGN.md` (interface),
    `docs/specs.md` (index des documents fonctionnels et de leurs identifiants).
 
 @docs/ETAT.md

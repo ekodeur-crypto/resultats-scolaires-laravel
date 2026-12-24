@@ -12,8 +12,9 @@ final readonly class ResultatEleve
     /**
      * @param  ?BigRational  $moyenne  moyenne générale ; null : une matière est bloquée, ou aucune note à compter
      * @param  array<int|string, ResultatMatiere>  $matieres
+     * @param  bool  $bloque  une donnée manque dans une matière qui compte
      */
-    private function __construct(public ?BigRational $moyenne, public array $matieres) {}
+    private function __construct(public ?BigRational $moyenne, public array $matieres, public bool $bloque) {}
 
     /**
      * @param  array<int|string, MatiereEvaluee>  $matieres  par identifiant de matière
@@ -52,10 +53,15 @@ final readonly class ResultatEleve
 
             $moyenne = $blocages === [] ? Moyenne::ponderee($notes) : null;
             $resultats[$id] = new ResultatMatiere($moyenne, $retenues, $blocages, $blocages === [] ? array_map(Moyenne::ponderee(...), $parNature) : []);
+
+            // Coefficient 0 : la matière a sa moyenne, mais ne compte pas dans la générale et ne la bloque pas (décision 0017).
+            if (BigRational::of($matiere->coefficient)->isZero()) {
+                continue;
+            }
+
             $bloque = $bloque || $blocages !== [];
 
-            // Coefficient 0 : la matière a sa moyenne, mais ne compte pas dans la générale (décision 0017).
-            if ($moyenne === null || BigRational::of($matiere->coefficient)->isZero()) {
+            if ($moyenne === null) {
                 continue;
             }
 
@@ -68,7 +74,7 @@ final readonly class ResultatEleve
             }
         }
 
-        return new self($bloque ? null : Moyenne::ponderee($generale), $resultats);
+        return new self($bloque ? null : Moyenne::ponderee($generale), $resultats, $bloque);
     }
 
     /** @return list<string> */

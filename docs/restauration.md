@@ -34,6 +34,10 @@ le serveur : `php artisan sauvegardes:restaurer nom-de-la-sauvegarde`.
 - **Les rôles et les permissions redeviennent ceux de la sauvegarde** : revoir ceux qui ont changé depuis.
 - Les mots de passe redeviennent ceux de la sauvegarde. Tout le monde se reconnecte.
 
+Si le fichier a été retiré ou perdu, donner le chemin d'une copie gardée ailleurs :
+`php artisan sauvegardes:restaurer /chemin/de/la/copie`. Une copie se reconnaît à son contenu, pas à son nom ; si elle
+est au registre, son fichier est remis à sa place et les journaux restent.
+
 ## 4. Le serveur est perdu
 
 1. Installer la **même version** du projet, avec le même `.env` (dont `SAUVEGARDE_CLE`) et une base vide.

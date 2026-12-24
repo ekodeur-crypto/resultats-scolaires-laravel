@@ -25,8 +25,14 @@ final class ActiverAnnee
     public function executer(User $auteur, AnneeScolaire $annee): AnneeScolaire
     {
         Autorisation::exigerPartout($auteur, 'annees.activer');
-        $this->sauvegarderAvant($auteur, OperationCritique::ActivationAnnee);
+        $activer = fn (): AnneeScolaire => $this->activer($auteur, $annee);
+        $this->sauvegarderAvant($auteur, OperationCritique::ActivationAnnee, $activer);
 
+        return $activer();
+    }
+
+    private function activer(User $auteur, AnneeScolaire $annee): AnneeScolaire
+    {
         return $this->dansAnnee($annee->id, function (AnneeScolaire $annee) use ($auteur): AnneeScolaire {
             if ($annee->est_courante) {
                 $this->refuser('annee', 'Cette année est déjà l’année courante.');

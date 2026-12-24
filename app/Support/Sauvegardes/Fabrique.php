@@ -78,6 +78,23 @@ final class Fabrique
         return $sauvegarde->utilisable();
     }
 
+    /** Remet à sa place un fichier perdu ou retiré, à partir d'une copie gardée ailleurs. L'appelant a comparé son empreinte. */
+    public static function remettre(Sauvegarde $sauvegarde, string $copie): void
+    {
+        $flux = fopen($copie, 'rb');
+
+        try {
+            if (self::disque()->writeStream($sauvegarde->fichier, $flux) === false) {
+                throw new RuntimeException('La copie n’a pas pu être remise à son emplacement.');
+            }
+        } finally {
+            is_resource($flux) && fclose($flux);
+        }
+
+        $sauvegarde->update(['retiree_le' => null]);
+        self::controler($sauvegarde);
+    }
+
     /**
      * Copie locale du fichier, contrôlée par son empreinte, effacée ensuite.
      *

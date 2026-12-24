@@ -30,7 +30,7 @@ trait ConstruitExamen
     /**
      * À appeler dans dansAnnee().
      *
-     * @param  array<string, mixed>  $donnees  intitulé, dates, coefficient et règle de rattrapage déjà validés
+     * @param  array<string, mixed>  $donnees  intitulé, dates, coefficient et règle de rattrapage déjà validés ; nature : celle du type si elle manque
      * @param  Collection<int, ClasseAnnuelle>  $classes
      * @param  list<int>|null  $matieres  matières retenues ; null : tout le programme de chaque classe
      */

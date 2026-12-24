@@ -526,3 +526,14 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 | 6 | 0 | Mineure | Publication programmée sans date : message caché derrière la confirmation | Corrigée le 22/12, avec test |
 | 7 | 0 | Mineure | Délibération : motif annoncé obligatoire, mais ni saisissable ni vérifié. Champ ajouté, à faire valider (non maquetté) | Corrigée le 22/12, avec test |
 | 8 | 1 | Mineure | `auth/verifiez-email.blade.php` (PR n° 10) n'est affiché par aucune route, ses liens visent `connexion.php` et `mot-de-passe-oublie.php` (erreur 404), et il n'utilise ni gabarit ni composants | Corrigée le 24/12 : écran retiré |
+| 9 | 9 | Majeure | Une moyenne annuelle restait publiable après la correction d'une note d'un trimestre (RB-PUB-001) | Corrigée le 24/12, avec test |
+| 10 | 6 | Majeure | Une note manquante dans une matière de coefficient 0 bloquait la moyenne générale (décision 0017) | Corrigée le 24/12, avec test |
+| 11 | 9 | Majeure | Accepter une ancienne demande de correction écrasait une note corrigée depuis (RB-NOT-011) | Corrigée le 24/12, avec test |
+| 12 | 9 | Majeure | Une note publiée pendant sa correction pouvait changer sans demande (RB-PUB-007) | Corrigée le 24/12, avec test |
+| 13 | 4 | Majeure | La copie d'un examen reprenait la nature de son type, pas la sienne | Corrigée le 24/12, avec test |
+| 14 | 8 | Mineure | Un seuil de mention à moitié saisi faisait tomber l'aperçu du bulletin | Corrigée le 24/12, avec test |
+| 15 | 9 | Mineure | Publier et générer des relevés en même temps pouvait donner une erreur 500 | Corrigée le 24/12, avec test (MariaDB) |
+| 16 | 10 | Majeure | Une copie de sauvegarde gardée ailleurs était refusée si son original avait été retiré | Corrigée le 24/12, avec test |
+| 17 | 10 | Mineure | Une activation d'année ou une délibération refusée créait quand même une sauvegarde | Corrigée le 24/12, avec test |
+| 18 | 6 | Mineure | La nature des examens rendait dépassés tous les résultats calculés avant elle ; seuls les devoirs sont encore à recalculer | Corrigée le 24/12, avec test |
+| 19 | 7 | Mineure | Anciens dossiers `Progression` restés à côté de `Deliberations`, sans aucun usage | Corrigée le 24/12 : retirés |

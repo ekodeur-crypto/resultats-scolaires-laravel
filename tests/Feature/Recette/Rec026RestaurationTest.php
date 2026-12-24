@@ -165,4 +165,28 @@ class Rec026RestaurationTest extends TestCase
         $this->assertSame(['Serveur en panne', null], [Restauration::sole()->motif, Restauration::sole()->auteur_id]);
         $this->assertSame($journal, JournalAudit::whereNotIn('operation', ['sauvegardes.declencher', 'sauvegardes.restaurer'])->count());
     }
+
+    /** Une copie gardée ailleurs, dont l'original a été retiré du serveur : ses données reviennent, le registre reste. */
+    public function test_restaurer_depuis_une_copie_dont_l_original_est_retire(): void
+    {
+        $eleve = Eleve::factory()->create(['nom' => 'Mensah']);
+        $sauvegarde = $this->fait(DeclencherSauvegarde::class);
+        $copie = $this->dossier.'/'.$sauvegarde->fichier;
+        copy($this->chemin($sauvegarde), $copie);
+        unlink($this->chemin($sauvegarde));
+        $sauvegarde->update(['retiree_le' => now()]);
+        $eleve->update(['nom' => 'Erreur']);
+        Journal::operation('test.apres', 'x:1', $this->proviseur);
+        $restaurer = fn () => $this->artisan('sauvegardes:restaurer', ['fichier' => $copie])
+            ->expectsQuestion('Motif de la restauration', 'Fichier perdu')->expectsConfirmation('Continuer ?', 'yes');
+
+        $restaurer()->assertSuccessful();
+        $this->assertSame(['Mensah', 1], [$eleve->fresh()->nom, JournalAudit::where('operation', 'test.apres')->count()]);
+        $this->assertSame([$sauvegarde->id, true], [Restauration::sole()->sauvegarde_id, $sauvegarde->fresh()->utilisable()]);
+
+        // Le même nom, mais un autre contenu : ce n'est pas cette sauvegarde.
+        file_put_contents($copie, 'x', FILE_APPEND);
+        $restaurer()->assertFailed();
+        $this->assertSame('Mensah', $eleve->fresh()->nom);
+    }
 }

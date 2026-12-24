@@ -93,7 +93,7 @@ final class CalculerResultats
     {
         foreach ($donnees->dossiers as $inscription => $matieres) {
             $moyennes = ResultatEleve::calculer(array_map($this->matiere(...), $matieres), $parametres->methode_moyenne_matiere, $parametres->methode_moyenne_generale, $parametres->poidsNatures());
-            $resultat = $this->resultat($calcul, $parametres, $inscription, $moyennes->moyenne, $moyennes->blocages() !== []);
+            $resultat = $this->resultat($calcul, $parametres, $inscription, $moyennes->moyenne, $moyennes->bloque);
 
             foreach ($matieres as $id => $matiere) {
                 $moyenne = $moyennes->matieres[$id];

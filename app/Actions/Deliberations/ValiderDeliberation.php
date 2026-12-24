@@ -25,8 +25,18 @@ final class ValiderDeliberation
     public function executer(User $auteur, Deliberation $deliberation, array $choix = [], ?array $seulement = null): Deliberation
     {
         Autorisation::exiger($auteur, 'deliberations.valider', $deliberation);
-        $this->sauvegarderAvant($auteur, OperationCritique::ValidationDecisions);
+        $valider = fn (): Deliberation => $this->validerTout($auteur, $deliberation, $choix, $seulement);
+        $this->sauvegarderAvant($auteur, OperationCritique::ValidationDecisions, $valider);
 
+        return $valider();
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $choix
+     * @param  ?list<int>  $seulement
+     */
+    private function validerTout(User $auteur, Deliberation $deliberation, array $choix, ?array $seulement): Deliberation
+    {
         return $this->dansAnnee($deliberation->classeAnnuelle->annee_scolaire_id, function () use ($auteur, $deliberation, $choix, $seulement): Deliberation {
             $actuelle = Deliberation::query()->findOrFail($deliberation->id);
             $this->exigerResultatsAJour($actuelle);

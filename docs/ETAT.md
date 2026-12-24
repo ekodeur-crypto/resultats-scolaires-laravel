@@ -39,7 +39,7 @@ Le back du lot 9 est fait : contrôle, publication, suspension, retrait, correct
 
 Le back du lot 10 est fait : tableau de bord, statistiques, clôture d'année, archives, sauvegardes chiffrées et restauration (décision 0016, notice `docs/restauration.md`). Ses écrans restent à brancher.
 
-**Le back de la version 1.0 est complet.** Prochaine étape : brancher les écrans, lot par lot.
+**Le back de la version 1.0 est complet** et relu ; `docs/api.md` décrit ses routes et ses opérations. Prochaine étape : brancher les écrans, lot par lot.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -128,3 +128,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-24** — Proposition du lot 10 rédigée : quatre tables, clôture et archives sans nouvelle table. Aucune migration. D30 et D31 ouvertes.
 - **2026-12-24** — Proposition acceptée (décision 0016, D30 tranchée), puis back du lot 10 sans toucher aux écrans : 1 migration, 4 modèles, Actions dans `Sauvegardes`, `Statistiques` et `AnneesScolaires`, quatre commandes de serveur. Aucun outil installé. AUT-014 conforme : les 15 scénarios AUT passent ; REC-024 à 026 conformes côté back. Sauvegarde et restauration vérifiées sur SQLite et MariaDB, y compris avec 170 000 lignes. Reste un deuxième emplacement et un essai sur la recette (D6).
 - **2026-12-24** — Deux bulletins de l'école reçus. Décision 0017 (D25 tranchée) : calcul de l'école (notes de classe puis composition), semestres, coefficient 0, moteur de bulletin et éditeur visuel réellement branché, bulletin publié aux familles. 1 migration, 1 modèle. REC-019 conforme côté back, AUT-006 rejoué sur le bulletin ; le vrai bulletin 2020-2021 sert de cas de calcul. Vérifié sur SQLite et MariaDB, et dans un navigateur. D32 à D34 ouvertes.
+- **2026-12-24** — Revue du back de la version 1.0 : dix problèmes corrigés, chacun avec son test (anomalies 9 à 18 d'`AVANCEMENT.md`), et anciens dossiers `Progression` retirés. Guide du backend écrit (`docs/api.md`), avec un test qui vérifie qu'il cite chaque route et chaque opération. Pas d'API REST : la plateforme n'en a pas besoin aujourd'hui. Vérifié sur SQLite et MariaDB. Aucune décision nouvelle.

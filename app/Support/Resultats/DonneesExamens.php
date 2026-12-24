@@ -3,6 +3,7 @@
 namespace App\Support\Resultats;
 
 use App\Enums\EtatSaisie;
+use App\Enums\NatureExamen;
 use App\Enums\PorteeCalcul;
 use App\Enums\StatutExamen;
 use App\Enums\StatutParticipation;
@@ -101,9 +102,10 @@ final readonly class DonneesExamens implements DonneesCalcul
         foreach ($this->dossiers as $inscription => $matieres) {
             foreach ($matieres as $matiere => $donnees) {
                 foreach ($donnees['examens'] as $lot) {
-                    $resume[] = [$inscription, $matiere, $donnees['coefficient'], array_values($lot['examen']->only([
-                        'id', 'nature', 'coefficient', 'base_commune', 'regle_absence_justifiee', 'regle_absence_injustifiee', 'regle_dispense', 'regle_non_evalue', 'regle_rattrapage',
-                    ])), array_map(fn (array $tentatives): array => array_map(fn (array $t): array => [
+                    $resume[] = [$inscription, $matiere, $donnees['coefficient'], [...array_values($lot['examen']->only([
+                        'id', 'coefficient', 'base_commune', 'regle_absence_justifiee', 'regle_absence_injustifiee', 'regle_dispense', 'regle_non_evalue', 'regle_rattrapage',
+                        // Une composition garde l'empreinte d'avant les notes de classe : ses anciens résultats restent valables.
+                    ])), ...($lot['examen']->nature === NatureExamen::Classe ? ['classe'] : [])], array_map(fn (array $tentatives): array => array_map(fn (array $t): array => [
                         $t['epreuve']->id, $t['epreuve']->poids, $t['epreuve']->note_maximale, $t['presence']?->statut, $t['presence']?->note?->valeur,
                     ], $tentatives), $lot['epreuves'])];
                 }

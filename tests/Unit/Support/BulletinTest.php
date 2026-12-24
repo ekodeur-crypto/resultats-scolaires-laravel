@@ -51,4 +51,17 @@ class BulletinTest extends TestCase
 
         $this->assertSame(['Très bien', 'Assez bien', null], array_map(fn (string $m): ?string => MiseEnPage::mention($mise, BigDecimal::of($m)), ['16.5', '16.49', '11.99']));
     }
+
+    /** L'aperçu suit la saisie : un seuil à moitié tapé ne doit pas le faire tomber. */
+    #[TestWith(['16 ', 'Très bien'])]
+    #[TestWith([' 16,5 ', 'Très bien'])]
+    #[TestWith(['16.', null])]
+    #[TestWith(['1e1', null])]
+    #[TestWith(['abc', null])]
+    public function test_un_seuil_en_cours_de_saisie_ne_fait_pas_echouer_l_apercu(string $saisi, ?string $attendu): void
+    {
+        $mise = MiseEnPage::normaliser(['seuils' => [['minimum' => $saisi, 'libelle' => 'Très bien']]]);
+
+        $this->assertSame($attendu, MiseEnPage::mention($mise, BigDecimal::of('17')));
+    }
 }
