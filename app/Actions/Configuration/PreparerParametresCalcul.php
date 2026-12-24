@@ -36,6 +36,9 @@ final class PreparerParametresCalcul
             'numerotation_ex_aequo' => ['required', Rule::enum(NumerotationRang::class)],
             'poids_periodes' => ['sometimes', 'nullable', 'array:1,2,3,4,5,6'],
             'poids_periodes.*' => ['required', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D', 'not_regex:/^0+([.,]0+)?$/D'],
+            // Les deux ensemble, ou aucun : toutes les notes comptent alors de la même façon.
+            'poids_classe' => ['nullable', 'required_with:poids_composition', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D', 'not_regex:/^0+([.,]0+)?$/D'],
+            'poids_composition' => ['nullable', 'required_with:poids_classe', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D', 'not_regex:/^0+([.,]0+)?$/D'],
             'criteres' => ['present', 'array', 'list'],
             'criteres.*.critere' => ['required', 'string', 'max:120', 'distinct:ignore_case'],
             'criteres.*.sens' => ['required', Rule::enum(Sens::class)],
@@ -43,6 +46,12 @@ final class PreparerParametresCalcul
 
         if (isset($valides['poids_periodes'])) {
             $valides['poids_periodes'] = str_replace(',', '.', $valides['poids_periodes']);
+        }
+
+        foreach (['poids_classe', 'poids_composition'] as $poids) {
+            if (isset($valides[$poids])) {
+                $valides[$poids] = str_replace(',', '.', $valides[$poids]);
+            }
         }
 
         return DB::transaction(function () use ($auteur, $valides): ParametresCalcul {

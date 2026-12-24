@@ -32,7 +32,8 @@ final readonly class Mesures
             MesureProgression::MoyennePeriode => $this->moyenne($this->resultat->sources
                 ->first(fn (SourceResultat $s): bool => $s->source->calcul->periode->numero === $condition->numero_periode)?->source),
             MesureProgression::MoyenneMatiere => $this->moyenne($this->resultat->matieres->firstWhere('matiere_id', $condition->matiere_id)),
-            MesureProgression::MatieresSous => BigRational::of($this->resultat->matieres
+            // Une matière au coefficient 0 ne compte pas pour le passage non plus (décision 0017).
+            MesureProgression::MatieresSous => BigRational::of($this->resultat->matieres->where('coefficient', '>', 0)
                 ->filter(fn (ResultatMatiere $m): bool => $this->moyenne($m)?->isLessThan($condition->seuil) ?? false)->count()),
             MesureProgression::Rang => self::entier(self::rang($this->resultat)),
             MesureProgression::AbsencesInjustifiees => self::entier(self::absences($this->resultat->inscription)),

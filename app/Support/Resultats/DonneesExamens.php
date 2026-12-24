@@ -102,7 +102,7 @@ final readonly class DonneesExamens implements DonneesCalcul
             foreach ($matieres as $matiere => $donnees) {
                 foreach ($donnees['examens'] as $lot) {
                     $resume[] = [$inscription, $matiere, $donnees['coefficient'], array_values($lot['examen']->only([
-                        'id', 'coefficient', 'base_commune', 'regle_absence_justifiee', 'regle_absence_injustifiee', 'regle_dispense', 'regle_non_evalue', 'regle_rattrapage',
+                        'id', 'nature', 'coefficient', 'base_commune', 'regle_absence_justifiee', 'regle_absence_injustifiee', 'regle_dispense', 'regle_non_evalue', 'regle_rattrapage',
                     ])), array_map(fn (array $tentatives): array => array_map(fn (array $t): array => [
                         $t['epreuve']->id, $t['epreuve']->poids, $t['epreuve']->note_maximale, $t['presence']?->statut, $t['presence']?->note?->valeur,
                     ], $tentatives), $lot['epreuves'])];

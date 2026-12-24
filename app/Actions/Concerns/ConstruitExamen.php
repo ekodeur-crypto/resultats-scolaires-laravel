@@ -51,6 +51,7 @@ trait ConstruitExamen
             'periode_id' => $periode->id,
             'type_examen_id' => $type->id,
             'code' => sprintf('%s-%s%d-%02d', $type->code, strtoupper($periode->type->value[0]), $periode->numero, $rang),
+            'nature' => $type->nature,
             'statut' => StatutExamen::Brouillon,
             'parametres_notation_id' => $notation->id,
             'parametres_calcul_id' => ParametresCalcul::query()->where('est_courante', true)->value('id'),

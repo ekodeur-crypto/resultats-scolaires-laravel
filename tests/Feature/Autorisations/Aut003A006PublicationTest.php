@@ -5,12 +5,14 @@ namespace Tests\Feature\Autorisations;
 use App\Actions\Publication\ChangerEtatPublication;
 use App\Actions\Publication\PreparerPublication;
 use App\Actions\Publication\PublierResultats;
+use App\Actions\Publication\TelechargerBulletinPublie;
 use App\Actions\Publication\TelechargerRelevePublie;
 use App\Enums\EtatPublication;
 use App\Models\Publication;
 use App\Models\ResultatPublie;
 use App\Support\Autorisation\Cible;
 use App\Support\Publication\ResultatsPublies;
+use Database\Seeders\ModeleBulletinSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\PublieDesResultats;
 use Tests\TestCase;
@@ -74,5 +76,28 @@ class Aut003A006PublicationTest extends TestCase
         $this->publier();
         $this->compteAma->forceFill(['statut' => 'suspendu'])->save();
         $this->assertSame([], $this->lues($this->compteAma));
+    }
+
+    /** AUT-003 à 006 rejoués sur le bulletin : chacun le sien, et rien de ce que l'école n'a pas publié (décision 0017). */
+    public function test_le_bulletin_publie_ne_montre_que_ce_qui_est_publie(): void
+    {
+        $this->seed(ModeleBulletinSeeder::class);
+        $publication = $this->publier(options: ['avec_rang' => false]);
+        $publie = $this->classePubliee($publication)->resultats()->sole();
+
+        foreach ([$this->compteAma, $this->parentAma] as $compte) {
+            $this->assertStringStartsWith('%PDF-', app(TelechargerBulletinPublie::class)->executer($compte, $publie->id)->contenu);
+        }
+
+        $this->assertThrows(fn () => app(TelechargerBulletinPublie::class)->executer($this->compteYao, $publie->id));
+
+        $contenu = $publie->bulletin->donnees();
+        $contenu['periodes'] = [['periode_id' => 999, 'libelle' => 'Trimestre 0', 'moyenne' => '12,00', 'rang' => '1er']];
+        $contenu['annuelle'] = ['moyenne' => '12,00', 'rang' => '1er'];
+        $contenu['decision'] = 'Admis';
+        $lu = TelechargerBulletinPublie::publiable($publie, $contenu);
+
+        $this->assertNotNull($contenu['rang']);
+        $this->assertSame([[], null, null, null, [null]], [$lu['periodes'], $lu['annuelle'], $lu['decision'], $lu['rang'], array_unique(array_column($lu['groupes'][0]['lignes'], 'rang'))]);
     }
 }

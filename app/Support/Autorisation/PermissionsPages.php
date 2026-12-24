@@ -56,6 +56,7 @@ final class PermissionsPages
         'administration.acces.utilisateurs.edit' => ['utilisateurs.modifier'],
         'administration.acces.profils.permissions' => ['profils.modifier'],
         'administration.configuration.index' => ['configuration.consulter'],
+        'administration.configuration.bulletin' => ['configuration.configurer_bulletins'],
         'administration.configuration.notifications.historique' => ['notifications.consulter_historique'],
         'administration.archives.index' => ['archives.consulter', 'audit.consulter', 'sauvegardes.consulter'],
 

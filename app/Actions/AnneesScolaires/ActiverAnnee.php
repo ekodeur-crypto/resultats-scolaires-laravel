@@ -8,7 +8,6 @@ use App\Enums\OperationCritique;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutReprise;
 use App\Enums\TypeOperationAnnee;
-use App\Enums\TypePeriode;
 use App\Models\AnneeScolaire;
 use App\Models\RepriseConfiguration;
 use App\Models\User;
@@ -33,8 +32,10 @@ final class ActiverAnnee
                 $this->refuser('annee', 'Cette année est déjà l’année courante.');
             }
 
-            if ($annee->periodes()->where('type', TypePeriode::Trimestre)->count() !== 3) {
-                $this->refuser('trimestres', 'Indiquez d’abord les dates des trois trimestres.');
+            $periodes = $annee->periodes()->get();
+
+            if ($periodes->isEmpty() || $periodes->count() !== $periodes->first()->type->nombre()) {
+                $this->refuser('periodes', 'Indiquez d’abord les dates des trimestres ou des semestres.');
             }
 
             if (RepriseConfiguration::query()->where('cible_id', $annee->id)->where('statut', StatutReprise::Preparee)->exists()) {

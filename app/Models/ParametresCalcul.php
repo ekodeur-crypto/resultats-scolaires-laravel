@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MethodeGenerale;
 use App\Enums\MethodeMoyenne;
 use App\Enums\ModePresentation;
+use App\Enums\NatureExamen;
 use App\Enums\NumerotationRang;
 use App\Models\Concerns\FigeApresValidation;
 use App\Models\Concerns\NonSupprimable;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'nombre_decimales',
     'numerotation_ex_aequo',
     'poids_periodes',
+    'poids_classe',
+    'poids_composition',
     'est_courante',
     'validee_le',
     'validee_par_id',
@@ -46,6 +49,8 @@ class ParametresCalcul extends Model
             'nombre_decimales' => 'integer',
             'numerotation_ex_aequo' => NumerotationRang::class,
             'poids_periodes' => 'array',
+            'poids_classe' => 'decimal:2',
+            'poids_composition' => 'decimal:2',
             'est_courante' => 'boolean',
             'validee_le' => 'datetime',
         ];
@@ -61,6 +66,17 @@ class ParametresCalcul extends Model
     public function poidsPeriode(int $numero): string
     {
         return $this->poids_periodes[$numero] ?? '1';
+    }
+
+    /**
+     * Poids de la moyenne de classe et de la composition dans une matière (décision 0017).
+     *
+     * @return ?array<string, string> par nature d'examen ; null : toutes les notes comptent ensemble
+     */
+    public function poidsNatures(): ?array
+    {
+        return $this->poids_classe === null || $this->poids_composition === null ? null
+            : [NatureExamen::Classe->value => $this->poids_classe, NatureExamen::Composition->value => $this->poids_composition];
     }
 
     /** @return HasMany<CritereDepartage, $this> */

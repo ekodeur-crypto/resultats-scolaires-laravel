@@ -9,9 +9,18 @@ use Illuminate\Support\Facades\File;
 /** Transforme une vue en PDF, sans programme à installer sur le serveur (décision 0014). */
 final class Pdf
 {
+    private const MEMOIRE = 256 * 1024 * 1024;
+
     /** @param  array<string, mixed>  $donnees */
     public static function produire(string $vue, array $donnees, bool $paysage = false, bool $numeroter = true): string
     {
+        // Trente bulletins demandent environ 200 Mo ; beaucoup d'hébergements s'arrêtent à 128 au départ.
+        $limite = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        if ($limite > 0 && $limite < self::MEMOIRE) {
+            ini_set('memory_limit', (string) self::MEMOIRE);
+        }
+
         $cache = storage_path('framework/cache/pdf');
         File::ensureDirectoryExists($cache);
 

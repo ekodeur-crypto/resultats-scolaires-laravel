@@ -26,7 +26,7 @@ tags: [cs2a, avancement]
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
-| 8 | Bulletins et documents | M12 | Élevée | 🟡 en cours (back fait sauf le bulletin, en attente du modèle) |
+| 8 | Bulletins et documents | M12 | Élevée | 🟡 en cours (back et éditeur du bulletin faits, autres écrans à brancher) |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
@@ -44,7 +44,7 @@ tags: [cs2a, avancement]
 | Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
 | Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
 | Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
-| Back, lot 8 | Relevés versionnés, listes, exports PDF et Excel faits ; restent le bulletin (modèle de l'école attendu) et le branchement des écrans |
+| Back, lot 8 | Bulletins, relevés versionnés, listes, exports PDF et Excel faits ; éditeur du bulletin branché ; reste le branchement des autres écrans |
 | Back, lot 9 | Tables, modèles et opérations faits (contrôle, publication, suspension, retrait, correction, consultation par les familles, notifications internes) ; reste le branchement des écrans |
 | Back, lot 10 | Tables, modèles et opérations faits (tableau de bord, statistiques, clôture, archives, sauvegardes, restauration) ; reste le branchement des écrans et un essai complet sur la recette |
 
@@ -352,7 +352,7 @@ Modules : M11, M05 · Prérequis : lot 6 validé, **règles de progression arrê
 Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarrer en parallèle du lot 7 pour F-DOC-002/003
 
 **Exigences**
-- [ ] F-DOC-001 Génération des bulletins — en attente du modèle de l'école
+- [/] F-DOC-001 Génération des bulletins — back et éditeur du modèle faits et testés ; reste à brancher l'écran de génération
 - [/] F-DOC-002 Relevés de notes — back fait et testé ; reste à brancher l'écran
 - [/] F-DOC-003 Listes pédagogiques — back fait et testé ; reste à brancher l'écran
 - [/] F-DOC-005 Exportation — PDF et Excel, back fait et testé ; reste à brancher l'écran
@@ -360,14 +360,14 @@ Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarr
 **Règles** : RB-DOC-001 à 007, SEC-010
 
 **Livrables**
-- [ ] Bulletin conforme au modèle retenu par l'établissement
+- [/] Bulletin conforme au modèle retenu par l'établissement — d'après le modèle 2020-2021, à confirmer (D33)
 - [/] Relevés individuels, listes de classe et classements
 - [/] Exports PDF et Excel
 
 **Scénarios**
-- [ ] REC-019 Bulletin conforme au modèle — en attente du modèle de l'école
+- [/] REC-019 Bulletin conforme au modèle — conforme côté back
 - [x] AUT-012 Un export hors périmètre est refusé
-- [/] Un document généré correspond exactement aux résultats validés — vrai pour les relevés ; bulletin à venir
+- [/] Un document généré correspond exactement aux résultats validés — vrai pour les relevés et les bulletins
 
 ---
 
@@ -402,7 +402,7 @@ Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J
 - [x] AUT-003 Un enseignant ne peut pas publier de résultats
 - [x] AUT-004 Un parent accède à ses enfants associés
 - [x] AUT-005 Un parent n'accède à aucun autre élève
-- [x] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève — testé avec le relevé publié ; à rejouer avec le bulletin
+- [x] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève — testé avec le relevé et le bulletin publiés
 
 ---
 
@@ -416,7 +416,7 @@ Modules : M15, M16, M18, M03 · Prérequis : lot 9 validé, **durées de conserv
 - [/] F-ARC-001 Archivage par année — back fait et testé ; reste à brancher l'écran
 - [/] F-ARC-002 Conservation des examens — back fait et testé ; reste à brancher l'écran
 - [/] F-ARC-003 Conservation des résultats — back fait et testé ; reste à brancher l'écran
-- [/] F-ARC-004 Conservation des bulletins — fait pour les relevés et leurs versions ; le bulletin attend D25
+- [/] F-ARC-004 Conservation des bulletins — fait pour les relevés, les bulletins et leurs versions
 - [/] F-ARC-005 Consultation des archives — back fait et testé ; reste à brancher l'écran
 - [/] F-ARC-006 Protection des archives — back fait et testé ; reste à brancher l'écran
 - [/] F-SAU-001 Sauvegardes automatiques — back fait et testé ; reste à brancher l'écran
@@ -468,7 +468,7 @@ Prérequis : lots 1 à 10 validés · Jalon : **J6**
 
 Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidats prioritaires : email/SMS, publication programmée, conseil de classe).
 
-- [ ] F-CFG-005
+- [/] F-CFG-005 — éditeur du modèle de bulletin fait au lot 8 (décision 0017)
 - [ ] F-CFG-006
 - [ ] F-ANN-006 Réouverture exceptionnelle
 - [ ] F-PED-006
@@ -509,7 +509,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] Règles de classement et critères de départage — *lot 6*
 - [/] Seuils de passage, redoublement, passage conditionnel — *lot 7* → configurables (décision 0013) ; valeurs à saisir par l'école
 - [ ] Conseils de classe : composition, votes, PV, recours — *lot 7 ou 12*
-- [ ] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8*
+- [/] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8* → configurable (décision 0017) ; seuils à saisir par l'école
 - [ ] Politique de notification — *lot 9*
 - [ ] Durées de conservation des données et des journaux — *lot 10*
 - [ ] Procédure de restauration après incident et responsabilités — *lot 10*

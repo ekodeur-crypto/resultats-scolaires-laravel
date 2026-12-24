@@ -51,18 +51,6 @@ final class DonneesDemoConfiguration
         ];
     }
 
-    /** @return array<string, array{libelle: string, actif: bool}> */
-    public static function contenuBulletin(): array
-    {
-        return [
-            'moyenne' => ['libelle' => 'Moyenne générale', 'actif' => true],
-            'rang' => ['libelle' => 'Rang', 'actif' => true],
-            'appreciation' => ['libelle' => 'Appréciation de l’enseignant', 'actif' => true],
-            'decision' => ['libelle' => 'Décision du conseil', 'actif' => true],
-            'moyenne_classe' => ['libelle' => 'Moyenne de la classe', 'actif' => false],
-        ];
-    }
-
     /** @return array<string, array{libelle: string, eleve: bool, parent: bool, courriel: bool}> */
     public static function notifications(): array
     {

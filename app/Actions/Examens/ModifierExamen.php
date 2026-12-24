@@ -4,6 +4,7 @@ namespace App\Actions\Examens;
 
 use App\Actions\Concerns\ConstruitExamen;
 use App\Enums\ActionHorsBareme;
+use App\Enums\NatureExamen;
 use App\Enums\RegleRattrapage;
 use App\Enums\RegleStatut;
 use App\Enums\StatutExamen;
@@ -30,6 +31,7 @@ final class ModifierExamen
                 'date_debut' => ['required', 'date_format:Y-m-d'],
                 'date_fin' => ['required', 'date_format:Y-m-d', 'after_or_equal:date_debut'],
                 'coefficient' => ['sometimes', 'required', ...self::DECIMAL],
+                'nature' => ['sometimes', 'required', Rule::enum(NatureExamen::class)],
                 'note_hors_bareme' => ['sometimes', 'required', Rule::enum(ActionHorsBareme::class)],
                 'regle_rattrapage' => ['sometimes', 'nullable', Rule::enum(RegleRattrapage::class)],
                 ...array_fill_keys(self::REGLES, ['sometimes', 'required', Rule::enum(RegleStatut::class)]),
@@ -48,7 +50,7 @@ final class ModifierExamen
             }
 
             $this->changer($auteur, $actuel, self::decimales($valides, 'coefficient'), 'examens.modifier', $motif,
-                ['coefficient', 'note_hors_bareme', 'regle_rattrapage', ...self::REGLES]);
+                ['nature', 'coefficient', 'note_hors_bareme', 'regle_rattrapage', ...self::REGLES]);
 
             return $actuel;
         });

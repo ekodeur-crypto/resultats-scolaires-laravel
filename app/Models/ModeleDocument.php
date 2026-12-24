@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
     'signataire_nom',
     'mentions',
     'gabarit',
+    'mise_en_page',
     'version',
     'actif',
 ])]
@@ -34,6 +35,7 @@ class ModeleDocument extends Model
             'type' => TypeDocument::class,
             'version' => 'integer',
             'actif' => 'boolean',
+            'mise_en_page' => 'array',
         ];
     }
 }

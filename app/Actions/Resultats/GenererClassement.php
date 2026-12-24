@@ -110,7 +110,7 @@ final class GenererClassement
             $this->refuser('calcul', "Résultats à valider d’abord : {$manquants->implode(', ')}.");
         }
 
-        $reglages = fn (Calcul $c): array => [$c->base_commune, $c->parametresCalcul->only(['methode_moyenne_matiere', 'methode_moyenne_generale', 'mode_presentation', 'nombre_decimales', 'numerotation_ex_aequo', 'poids_periodes'])];
+        $reglages = fn (Calcul $c): array => [$c->base_commune, $c->parametresCalcul->only(['methode_moyenne_matiere', 'methode_moyenne_generale', 'mode_presentation', 'nombre_decimales', 'numerotation_ex_aequo', 'poids_periodes', 'poids_classe', 'poids_composition'])];
 
         if ($calculs->contains(fn (Calcul $c): bool => $reglages($c) != $reglages($calculs->first()))) {
             $this->refuser('calcul', 'Ces classes n’ont pas été calculées avec les mêmes règles : refaites les plus anciennes.');

@@ -4,10 +4,11 @@ namespace App\Actions\Publication;
 
 use App\Actions\Concerns\ChoisitPublication;
 use App\Actions\Concerns\EnregistreAvecAudit;
-use App\Actions\Concerns\ProduitReleves;
+use App\Actions\Concerns\ProduitDocuments;
 use App\Enums\Declencheur;
 use App\Enums\EtatPublication;
 use App\Enums\PorteeCalcul;
+use App\Enums\TypeDocument;
 use App\Enums\TypeOperationPublication;
 use App\Models\AnneeScolaire;
 use App\Models\Examen;
@@ -18,6 +19,7 @@ use App\Models\PublicationClasse;
 use App\Models\ResultatPublie;
 use App\Models\User;
 use App\Support\Autorisation\Autorisation;
+use App\Support\Bulletins\ContenuBulletin;
 use App\Support\Notifications\Diffusion;
 use App\Support\Publication\ContenuPublie;
 use App\Support\Publication\ControlePublication;
@@ -31,7 +33,7 @@ use Illuminate\Support\Collection;
  */
 final class PublierResultats
 {
-    use ChoisitPublication, EnregistreAvecAudit, ProduitReleves;
+    use ChoisitPublication, EnregistreAvecAudit, ProduitDocuments;
 
     /**
      * @param  list<int>  $classes
@@ -85,14 +87,17 @@ final class PublierResultats
 
         // Un relevé porte sur une période ou une année, pas sur un seul examen (F-DOC-002).
         $releves = $publication->portee === PorteeCalcul::Examen ? collect()
-            : $this->produireReleves($auteur, $controle->calcul, $controle->resultats)->keyBy('inscription_id');
+            : $this->produire($auteur, TypeDocument::Releve, $controle->calcul, $controle->resultats)->keyBy('inscription_id');
+        // Le bulletin suit le modèle de l'école ; tant qu'elle n'en a pas enregistré, la publication se fait sans lui.
+        $bulletins = $publication->portee !== PorteeCalcul::Periode || ContenuBulletin::modele() === null ? collect()
+            : $this->produire($auteur, TypeDocument::Bulletin, $controle->calcul, $controle->resultats->loadMissing(ContenuBulletin::relations()))->keyBy('inscription_id');
         $anciens = $this->remplacer($publication, $controle);
         $aPrevenir = [];
 
         foreach ($controle->resultats as $resultat) {
             $publie = ResultatPublie::query()->create([
                 'publication_classe_id' => $classe->id, 'inscription_id' => $resultat->inscription_id, 'resultat_id' => $resultat->id,
-                'document_id' => $releves->get($resultat->inscription_id)?->id, 'contenu' => $contenus->pour($resultat), 'courant' => true,
+                'document_id' => $releves->get($resultat->inscription_id)?->id, 'bulletin_id' => $bulletins->get($resultat->inscription_id)?->id, 'contenu' => $contenus->pour($resultat), 'courant' => true,
             ]);
             $ancien = $anciens->get($resultat->inscription_id);
 

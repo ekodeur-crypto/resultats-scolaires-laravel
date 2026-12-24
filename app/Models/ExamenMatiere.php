@@ -57,8 +57,8 @@ class ExamenMatiere extends Model
     protected static function booted(): void
     {
         static::saving(function (self $matiere): void {
-            if ($matiere->coefficient !== null && $matiere->coefficient <= 0) {
-                throw new LogicException('Un coefficient est strictement positif (RB-PED-003).');
+            if ($matiere->coefficient !== null && $matiere->coefficient < 0) {
+                throw new LogicException('Un coefficient n’est pas négatif (RB-PED-003, décision 0017).');
             }
         });
     }

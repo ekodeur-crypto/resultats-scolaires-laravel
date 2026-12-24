@@ -18,6 +18,7 @@ use LogicException;
     'inscription_id',
     'resultat_id',
     'document_id',
+    'bulletin_id',
     'contenu',
     'courant',
 ])]
@@ -59,6 +60,12 @@ class ResultatPublie extends Model
     public function document(): BelongsTo
     {
         return $this->belongsTo(Document::class);
+    }
+
+    /** @return BelongsTo<Document, $this> */
+    public function bulletin(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'bulletin_id');
     }
 
     /**

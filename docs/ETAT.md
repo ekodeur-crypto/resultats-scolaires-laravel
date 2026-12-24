@@ -33,13 +33,13 @@ Le back du lot 6 est fait : calcul des moyennes par examen, trimestre et année,
 
 Le back du lot 7 est fait : décisions, règles de passage et parcours configurables, propositions, délibérations et inscriptions de l'année suivante (décision 0013). Ses écrans restent à brancher. La plateforme n'a aucune règle au départ : l'école doit saisir les siennes.
 
-Le back du lot 8 est fait, sauf le bulletin : relevés de notes versionnés, listes, exports PDF et Excel (décision 0014). Le bulletin attend le modèle de l'école (D25).
+Le back du lot 8 est fait : bulletins, relevés de notes versionnés, listes, exports PDF et Excel (décisions 0014 et 0017). L'éditeur du bulletin est un écran réel ; l'écran qui génère les bulletins reste à brancher.
 
 Le back du lot 9 est fait : contrôle, publication, suspension, retrait, correction après publication, consultation par l'élève et le parent, notifications internes (décision 0015). Ses écrans restent à brancher.
 
 Le back du lot 10 est fait : tableau de bord, statistiques, clôture d'année, archives, sauvegardes chiffrées et restauration (décision 0016, notice `docs/restauration.md`). Ses écrans restent à brancher.
 
-**Le back de la version 1.0 est complet, sauf le bulletin (D25).** Prochaine étape : brancher les écrans, lot par lot.
+**Le back de la version 1.0 est complet.** Prochaine étape : brancher les écrans, lot par lot.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -51,7 +51,9 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 
 | # | Question | Pourquoi c'est bloquant | À trancher avant |
 |---|---|---|---|
-| D25 | Modèle du bulletin de l'école : présentation, mentions, signatures, numérotation | Aucun modèle disponible ; F-DOC-001 et REC-019 sont en attente | Lot 9 |
+| D32 | Calcul de l'école lu sur ses bulletins : moyenne de classe et composition à poids égal, trimestres ou semestres : à confirmer (décision 0017, W1 et W2) | Toutes les moyennes en dépendent | Mise en service |
+| D33 | Seuils des mentions, et modèle 2020-2021 toujours utilisé ? (W3 et W4) | Aucun seuil n'est prérempli | Mise en service |
+| D34 | Qui saisit retards, absences et félicitations ? En attendant, le titulaire ou le proviseur (W5) | MP-001 n'a pas de droit pour cela | Mise en service |
 | D26 | Relevé : montrer aussi les notes qui ne comptent pas, et permettre un relevé d'une année clôturée : à confirmer | Aucun document ne le dit | Mise en service |
 | D29 | Quels changements administratifs préviennent les familles (classe, départ…) ? | F-COM-004 cite l'événement sans le définir | Mise en service |
 | D31 | Durée de conservation des données et des journaux | CF-001 § 7.5 la laisse à fixer. En attendant, rien n'est supprimé (décision 0016, V7) | Mise en service |
@@ -68,6 +70,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **D25** : bulletin réglé par l'école dans un éditeur, à partir de son modèle 2020-2021 ; coefficient 0 permis, contre RB-PED-003 → `docs/decisions/0017`.
 - **D30** : clôture, statistiques, sauvegardes et restauration, réponses V1 à V7 (clôture exceptionnelle motivée, droit de restaurer donné sur le serveur, seuil de réussite saisi par l'école) → `docs/decisions/0016`.
 - **D27** : publication et notifications, réponses U1 à U7 (rang au choix, suspension et retrait dès maintenant, correction d'une note publiée sur demande, republication par une personne) → `docs/decisions/0015`.
 - **D28** : écran `auth/verifiez-email` retiré, il doublait « Lien envoyé ».
@@ -124,3 +127,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-24** — Proposition acceptée (décision 0015, D27 et D28 tranchées), puis back du lot 9 sans toucher aux écrans : 1 migration, 6 modèles, Actions dans `Publication` et `Notifications`. Ce que lit une famille est figé au moment de publier. Une note publiée ne se corrige plus directement. AUT-003 à 006 conformes ; REC-020 à 023 conformes côté back. Schéma et tests vérifiés sur SQLite et MariaDB. D29 ouverte.
 - **2026-12-24** — Proposition du lot 10 rédigée : quatre tables, clôture et archives sans nouvelle table. Aucune migration. D30 et D31 ouvertes.
 - **2026-12-24** — Proposition acceptée (décision 0016, D30 tranchée), puis back du lot 10 sans toucher aux écrans : 1 migration, 4 modèles, Actions dans `Sauvegardes`, `Statistiques` et `AnneesScolaires`, quatre commandes de serveur. Aucun outil installé. AUT-014 conforme : les 15 scénarios AUT passent ; REC-024 à 026 conformes côté back. Sauvegarde et restauration vérifiées sur SQLite et MariaDB, y compris avec 170 000 lignes. Reste un deuxième emplacement et un essai sur la recette (D6).
+- **2026-12-24** — Deux bulletins de l'école reçus. Décision 0017 (D25 tranchée) : calcul de l'école (notes de classe puis composition), semestres, coefficient 0, moteur de bulletin et éditeur visuel réellement branché, bulletin publié aux familles. 1 migration, 1 modèle. REC-019 conforme côté back, AUT-006 rejoué sur le bulletin ; le vrai bulletin 2020-2021 sert de cas de calcul. Vérifié sur SQLite et MariaDB, et dans un navigateur. D32 à D34 ouvertes.

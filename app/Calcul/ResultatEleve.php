@@ -15,13 +15,16 @@ final readonly class ResultatEleve
      */
     private function __construct(public ?BigRational $moyenne, public array $matieres) {}
 
-    /** @param  array<int|string, MatiereEvaluee>  $matieres  par identifiant de matière */
-    public static function calculer(array $matieres, MethodeMoyenne $methodeMatiere, MethodeGenerale $methodeGenerale): self
+    /**
+     * @param  array<int|string, MatiereEvaluee>  $matieres  par identifiant de matière
+     * @param  ?array<string, string>  $poidsNatures  poids de la moyenne de classe et de la composition ; null : pas de séparation
+     */
+    public static function calculer(array $matieres, MethodeMoyenne $methodeMatiere, MethodeGenerale $methodeGenerale, ?array $poidsNatures = null): self
     {
         [$resultats, $generale, $bloque] = [[], [], false];
 
         foreach ($matieres as $id => $matiere) {
-            [$notes, $retenues, $blocages] = [[], [], []];
+            [$notes, $retenues, $blocages, $parNature] = [[], [], [], []];
 
             foreach ($matiere->examens as $examen) {
                 $siennes = array_map(fn (Evaluation $e): NoteRetenue => NoteRetenue::pour($e, $examen->regles), $examen->evaluations);
@@ -39,15 +42,20 @@ final readonly class ResultatEleve
                 $note = Moyenne::ponderee($ponderees);
 
                 if ($note !== null) {
-                    $notes[] = [$note, self::poids($methodeMatiere, $examen->coefficient)];
+                    $parNature[$examen->nature->value][] = [$note, BigRational::of(self::poids($methodeMatiere, $examen->coefficient))];
                 }
             }
 
+            foreach ($parNature as $nature => $siennes) {
+                array_push($notes, ...($poidsNatures === null ? $siennes : self::ramener($siennes, $poidsNatures[$nature])));
+            }
+
             $moyenne = $blocages === [] ? Moyenne::ponderee($notes) : null;
-            $resultats[$id] = new ResultatMatiere($moyenne, $retenues, $blocages);
+            $resultats[$id] = new ResultatMatiere($moyenne, $retenues, $blocages, $blocages === [] ? array_map(Moyenne::ponderee(...), $parNature) : []);
             $bloque = $bloque || $blocages !== [];
 
-            if ($moyenne === null) {
+            // Coefficient 0 : la matière a sa moyenne, mais ne compte pas dans la générale (décision 0017).
+            if ($moyenne === null || BigRational::of($matiere->coefficient)->isZero()) {
                 continue;
             }
 
@@ -55,7 +63,7 @@ final readonly class ResultatEleve
                 $generale[] = [$moyenne, $matiere->coefficient];
             } else {
                 foreach ($notes as [$note, $poids]) {
-                    $generale[] = [$note, BigRational::of($poids)->multipliedBy($matiere->coefficient)];
+                    $generale[] = [$note, $poids->multipliedBy($matiere->coefficient)];
                 }
             }
         }
@@ -67,6 +75,19 @@ final readonly class ResultatEleve
     public function blocages(): array
     {
         return array_merge(...array_values(array_map(fn (ResultatMatiere $m): array => $m->blocages, $this->matieres)));
+    }
+
+    /**
+     * Les notes d'une même nature pèsent ensemble le poids de cette nature : cinq devoirs ne pèsent pas plus qu'un seul.
+     *
+     * @param  list<array{BigRational, BigRational}>  $notes
+     * @return list<array{BigRational, BigRational}>
+     */
+    private static function ramener(array $notes, string $poids): array
+    {
+        $total = array_reduce($notes, fn (BigRational $somme, array $n): BigRational => $somme->plus($n[1]), BigRational::zero());
+
+        return array_map(fn (array $n): array => [$n[0], $n[1]->multipliedBy($poids)->dividedBy($total)], $notes);
     }
 
     /** Moyenne simple : toutes les notes ont le même poids (RB-CAL-002). */

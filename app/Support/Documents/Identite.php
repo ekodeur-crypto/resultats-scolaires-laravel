@@ -22,7 +22,14 @@ final class Identite
     public static function logo(?string $chemin): ?string
     {
         $octets = $chemin === null ? null : Storage::disk('public')->get($chemin);
-        $image = $octets === null ? false : @imagecreatefromstring($octets);
+
+        return $octets === null ? null : self::image($octets);
+    }
+
+    /** Image réduite à la taille utile : un bulletin l'emploie deux fois par page. */
+    public static function image(string $octets): ?string
+    {
+        $image = @imagecreatefromstring($octets);
 
         if ($image === false) {
             return null;
@@ -30,6 +37,17 @@ final class Identite
 
         imagepalettetotruecolor($image);
         imagesavealpha($image, true);
+
+        if (max(imagesx($image), imagesy($image)) > 400) {
+            $rapport = 400 / max(imagesx($image), imagesy($image));
+            [$largeur, $hauteur] = [(int) (imagesx($image) * $rapport), (int) (imagesy($image) * $rapport)];
+            $petite = imagecreatetruecolor($largeur, $hauteur);
+            imagealphablending($petite, false);
+            imagesavealpha($petite, true);
+            imagecopyresampled($petite, $image, 0, 0, 0, 0, $largeur, $hauteur, imagesx($image), imagesy($image));
+            $image = $petite;
+        }
+
         ob_start();
         imagepng($image);
 

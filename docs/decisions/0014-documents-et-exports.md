@@ -1,7 +1,7 @@
 # 0014 — Documents et exports (lot 8)
 
 > **Statut** : acceptée le 24 décembre 2026 pour les outils (D5). Les choix du § 5 restent à confirmer.
-> Le **bulletin** (F-DOC-001, REC-019) est en attente du modèle de l'école.
+> Le **bulletin** (F-DOC-001, REC-019) est traité par la décision 0017.
 > Sources : F-DOC-002, F-DOC-003, F-DOC-005, RB-DOC-001 à 007, SEC-010, AUT-012.
 
 ## 1. Outils

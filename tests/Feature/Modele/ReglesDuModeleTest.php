@@ -216,9 +216,7 @@ class ReglesDuModeleTest extends TestCase
         $this->assertSame('2.00', $matiere->coefficientAu(Carbon::parse('2026-12-31')));
         $this->assertSame('3.50', $matiere->coefficientAu(Carbon::parse('2027-01-01')));
 
-        foreach (['0', '-1', '0.001'] as $valeur) {
-            $this->assertThrows(fn () => Coefficient::factory()->create(['valeur' => $valeur]), LogicException::class);
-        }
+        $this->assertThrows(fn () => Coefficient::factory()->create(['valeur' => '-1']), LogicException::class);
     }
 
     /** RB-PED-001. */

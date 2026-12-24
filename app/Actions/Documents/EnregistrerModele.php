@@ -3,6 +3,7 @@
 namespace App\Actions\Documents;
 
 use App\Actions\Concerns\EnregistreAvecAudit;
+use App\Actions\Concerns\RefuseOperation;
 use App\Enums\TypeDocument;
 use App\Models\ModeleDocument;
 use App\Models\User;
@@ -16,12 +17,16 @@ use Illuminate\Support\Facades\Validator;
  */
 final class EnregistrerModele
 {
-    use EnregistreAvecAudit;
+    use EnregistreAvecAudit, RefuseOperation;
 
     /** @param  array{intitule: string, signataire_fonction?: ?string, signataire_nom?: ?string, mentions?: ?string}  $donnees */
     public function executer(User $auteur, TypeDocument $type, array $donnees): ModeleDocument
     {
         Autorisation::exigerPartout($auteur, 'documents.modifier_modeles');
+
+        if ($type === TypeDocument::Bulletin) {
+            $this->refuser('type', 'Le bulletin se règle dans son éditeur.');
+        }
         $valides = Validator::make($donnees, [
             'intitule' => ['required', 'string', 'max:120'],
             'signataire_fonction' => ['nullable', 'string', 'max:120'],

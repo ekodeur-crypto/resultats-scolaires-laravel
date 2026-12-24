@@ -6,11 +6,12 @@ use App\Actions\Administration\Droits\AttribuerPermission;
 use App\Actions\AnneesScolaires\ActiverAnnee;
 use App\Actions\AnneesScolaires\AnnulerReprise;
 use App\Actions\AnneesScolaires\CreerAnnee;
-use App\Actions\AnneesScolaires\DefinirTrimestres;
+use App\Actions\AnneesScolaires\DefinirPeriodes;
 use App\Actions\AnneesScolaires\ModifierAnnee;
 use App\Actions\AnneesScolaires\PreparerReprise;
 use App\Actions\AnneesScolaires\ValiderReprise;
 use App\Enums\StatutReprise;
+use App\Enums\TypePeriode;
 use App\Models\AnneeScolaire;
 use App\Models\ClasseAnnuelle;
 use App\Models\Coefficient;
@@ -83,23 +84,23 @@ class AnneesScolairesTest extends TestCase
     #[DataProvider('trimestresRefuses')]
     public function test_des_trimestres_incoherents_sont_refuses(array $changement, string $champ): void
     {
-        $this->erreurSur($champ, fn () => $this->fait(DefinirTrimestres::class, $this->annee, array_replace_recursive(self::TRIMESTRES, $changement)));
+        $this->erreurSur($champ, fn () => $this->fait(DefinirPeriodes::class, $this->annee, array_replace_recursive(self::TRIMESTRES, $changement)));
         $this->assertSame(0, $this->annee->periodes()->count());
     }
 
     /** @return iterable<string, array{array<int, array<string, string>>, string}> */
     public static function trimestresRefuses(): iterable
     {
-        yield 'se chevauchent' => [[1 => ['date_debut' => '2026-12-18']], 'trimestres.1.date_debut'];
-        yield 'hors de l’année' => [[2 => ['date_fin' => '2027-07-16']], 'trimestres.2.date_debut'];
-        yield 'finit avant de commencer' => [[0 => ['date_fin' => '2026-08-01']], 'trimestres.0.date_fin'];
+        yield 'se chevauchent' => [[1 => ['date_debut' => '2026-12-18']], 'periodes.1.date_debut'];
+        yield 'hors de l’année' => [[2 => ['date_fin' => '2027-07-16']], 'periodes.2.date_debut'];
+        yield 'finit avant de commencer' => [[0 => ['date_fin' => '2026-08-01']], 'periodes.0.date_fin'];
     }
 
     public function test_les_trimestres_se_corrigent_sans_doublon_et_l_audit_ne_note_que_les_changements(): void
     {
-        $this->erreurSur('trimestres', fn () => $this->fait(DefinirTrimestres::class, $this->annee, array_slice(self::TRIMESTRES, 0, 2)));
-        $this->fait(DefinirTrimestres::class, $this->annee, self::TRIMESTRES);
-        $this->fait(DefinirTrimestres::class, $this->annee, array_replace_recursive(self::TRIMESTRES, [1 => ['date_fin' => '2027-03-30']]));
+        $this->erreurSur('periodes', fn () => $this->fait(DefinirPeriodes::class, $this->annee, array_slice(self::TRIMESTRES, 0, 2)));
+        $this->fait(DefinirPeriodes::class, $this->annee, self::TRIMESTRES);
+        $this->fait(DefinirPeriodes::class, $this->annee, array_replace_recursive(self::TRIMESTRES, [1 => ['date_fin' => '2027-03-30']]));
 
         $this->assertSame(3, $this->annee->periodes()->count());
         $this->assertSame(4, JournalAudit::count());
@@ -116,7 +117,7 @@ class AnneesScolairesTest extends TestCase
         $this->assertSame('2026-09-07', $coefficient->fresh()->applicable_du->toDateString());
 
         $this->fait(ModifierAnnee::class, $this->annee, ['date_debut' => '2026-09-01'] + $saisie);
-        $this->fait(DefinirTrimestres::class, $this->annee, self::TRIMESTRES);
+        $this->fait(DefinirPeriodes::class, $this->annee, self::TRIMESTRES);
         $this->erreurSur('date_fin', fn () => $this->fait(ModifierAnnee::class, $this->annee, $saisie));
 
         $this->fait(ActiverAnnee::class, $this->annee);
@@ -127,8 +128,8 @@ class AnneesScolairesTest extends TestCase
 
     public function test_une_annee_ne_s_active_que_preparee(): void
     {
-        $this->erreurSur('trimestres', fn () => $this->fait(ActiverAnnee::class, $this->annee));
-        $this->fait(DefinirTrimestres::class, $this->annee, self::TRIMESTRES);
+        $this->erreurSur('periodes', fn () => $this->fait(ActiverAnnee::class, $this->annee));
+        $this->fait(DefinirPeriodes::class, $this->annee, self::TRIMESTRES);
 
         $source = ClasseAnnuelle::factory()->create();
         $reprise = $this->fait(PreparerReprise::class, $source->anneeScolaire, $this->annee, ['classes' => [$source->id]]);
@@ -199,5 +200,17 @@ class AnneesScolairesTest extends TestCase
 
         $this->assertThrows(fn () => app(ActiverAnnee::class)->executer($delegue->fresh(), $this->annee), AuthorizationException::class);
         $this->assertThrows(fn () => app(CreerAnnee::class)->executer($delegue->fresh(), []), AuthorizationException::class);
+    }
+
+    /** Décision 0017 : l'école a déjà travaillé en semestres ; une année garde le découpage choisi. */
+    public function test_une_annee_peut_se_decouper_en_deux_semestres(): void
+    {
+        $semestres = [['date_debut' => '2026-09-01', 'date_fin' => '2027-01-29'], ['date_debut' => '2027-02-08', 'date_fin' => '2027-07-15']];
+        $this->erreurSur('periodes', fn () => $this->fait(DefinirPeriodes::class, $this->annee, self::TRIMESTRES, TypePeriode::Semestre));
+        $this->fait(DefinirPeriodes::class, $this->annee, $semestres, TypePeriode::Semestre);
+        $this->erreurSur('type', fn () => $this->fait(DefinirPeriodes::class, $this->annee, self::TRIMESTRES));
+        $this->fait(ActiverAnnee::class, $this->annee);
+
+        $this->assertSame(['Semestre 1', 'Semestre 2'], $this->annee->periodes()->orderBy('numero')->pluck('libelle')->all());
     }
 }

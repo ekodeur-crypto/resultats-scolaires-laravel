@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'etat',
     'moyenne_exacte',
     'moyenne_officielle',
+    'moyenne_classe',
+    'moyenne_composition',
 ])]
 class ResultatMatiere extends Model
 {
