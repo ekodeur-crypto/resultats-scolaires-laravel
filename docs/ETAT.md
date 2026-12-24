@@ -1,7 +1,7 @@
 # État du projet
 
 > Mémoire de travail du projet. À relire au début de chaque session, à mettre à jour à la fin.
-> Dernière mise à jour : 23 décembre 2026.
+> Dernière mise à jour : 24 décembre 2026.
 
 ## Où on en est
 
@@ -29,7 +29,9 @@ Le back du lot 4 est fait : types, examens, sessions, épreuves, participants, p
 
 Le back du lot 5 est fait : saisie, contrôle, validation, verrouillage et correction des notes, anomalies, appréciations (décision 0011). Ses écrans restent à brancher.
 
-**Prochaine étape : le back du lot 6** (moteur de calcul). Avant de commencer : D4, D15 et D21.
+Le moteur de calcul est écrit et testé seul (`app/Calcul`, 31 cas de référence) ; il n'est pas encore relié à la base.
+
+**Prochaine étape : les tables et opérations du lot 6.** La proposition attend la validation dans [`modele-resultats.md`](modele-resultats.md) (D23).
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -41,23 +43,24 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 
 | # | Question | Pourquoi c'est bloquant | À trancher avant |
 |---|---|---|---|
-| D4 | Bibliothèque de calcul décimal exact (ex. `brick/math`) | Pas de float dans les moyennes (règles § 4) ; les notes se contrôlent en centièmes entiers | Lot 6 |
 | D5 | Génération PDF des bulletins (DomPDF, Browsershot…) | Mise en page des bulletins | Lot 8 |
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
 | D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
 | D13 | Un droit marqué « N » (créer un administrateur, clôturer une année, valider une décision finale…) ne peut pas être délégué : à confirmer | MP-001 § 3 le ferme, RB-ADM-004 parle de délégation explicite | Lot 1 |
 | D14 | Si une personne perd un droit ou son compte, les délégations qu'elle a accordées continuent jusqu'à leur fin ou leur révocation : à confirmer | Aucun document ne le dit | Lot 1 |
-| D15 | Règles à saisir pour de vrai : absence injustifiée, non évalué, arrondi, critères de départage | Le système les enregistre, mais aucun document ne donne les valeurs | Lot 6 |
 | D16 | Peut-on retirer une matière déjà associée à une année (erreur de saisie, matière abandonnée) ? | Le modèle n'a ni statut ni date de fin pour elle, et rien ne se supprime : il faudrait une colonne | Lot 4 |
 | D17 | L'ancienne année reste modifiable après l'activation de la nouvelle, jusqu'à sa clôture : à confirmer | Aucun document ne le dit | Lot 10 |
 | D18 | Une classe complète refuse une validation ou un changement (effectif maximum bloquant) : à confirmer | Aucun document ne dit s'il bloque ou s'il avertit | Mise en service |
 | D19 | Pendant un remplacement temporaire, l'enseignant remplacé garde son accès : à confirmer | F-ENS-004 ne le dit pas | Lot 5 |
 | D20 | Une demande de changement de classe s'enregistre avec le droit « Modifier un dossier élève » : à confirmer | MP-001 ne dit pas qui peut demander | Mise en service |
-| D21 | Rattrapage : différence entre « dernière note » et « remplacement de la note initiale » | F-EXA-005 cite les deux sans les définir | Lot 6 |
+| D21 | Rattrapage : la définition de « dernière note » et « remplacement » appliquée par le moteur ([`modele-resultats.md`](modele-resultats.md) § 4) est-elle la bonne ? | F-EXA-005 cite les deux sans les définir | Lot 6 |
+| D23 | Tables des résultats et questions R1 à R9, surtout R1 (méthode de la moyenne générale) et R2 (rang après deux ex æquo) → [`modele-resultats.md`](modele-resultats.md) | Aucune migration du lot 6 avant validation | Lot 6 |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **D4** : `brick/math` pour les calculs exacts, déclarée dans `composer.json`.
+- **D15** : absence injustifiée et non évalué comptent zéro ; arrondi à 3 décimales au départ, modifiable de 0 à 4 ; pas de départage, même rang à égalité → `docs/modele-resultats.md` § 1.
 - **Modèle de données des notes** ; on ne valide pas ses propres notes, sauf le proviseur ; une note manquante bloque la validation, sauf dérogation motivée → `docs/decisions/0011`.
 - **Modèle de données des examens** ; un devoir et une composition ont le même poids, un rattrapage n'est jamais obligatoire, un examen clos ne se rouvre pas → `docs/decisions/0010`.
 - **D9** : consultations liées à leurs classes données d'office aux enseignants, le reste accordé un par un → `docs/decisions/0009`.
@@ -97,3 +100,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Proposition acceptée (décision 0010), puis back du lot 4 sans toucher aux écrans : 2 migrations, 10 modèles, Actions dans `Examens`. Un examen copie sa configuration ; après l'ouverture, un changement demande un motif et, s'il touche les résultats, une nouvelle validation. Périmètre « examen » ouvert. REC-010 et REC-011 conformes côté back. Schéma et tests des examens vérifiés sur SQLite et MariaDB. D21 ouverte.
 - **2026-12-22** — Proposition de modèle de données des notes rédigée : cinq tables, état de saisie par classe et par épreuve, corrections tracées. Aucune migration. D22 ouverte.
 - **2026-12-23** — Proposition acceptée (décision 0011, D22 tranchée), puis back du lot 5 sans toucher aux écrans : 1 migration, 5 modèles, Actions dans `Notes`, contrôles dans `Support/Notes`. Un examen ne se clôture que si toutes ses feuilles sont verrouillées. REC-012 à 014 conformes côté back ; AUT-002, 007, 008 et 013 conformes.
+- **2026-12-24** — D4 et D15 tranchées. Moteur de calcul écrit en PHP pur : conversion, absences, rattrapages, moyennes par matière et générale (deux méthodes), arrondi ou troncature, classement. Calculs en fractions exactes. Proposition de tables rédigée, aucune migration. D23 ouverte.

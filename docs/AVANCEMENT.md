@@ -24,7 +24,7 @@ tags: [cs2a, avancement]
 | 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | 🟡 en cours (tables et modèles) |
 | 4 | Examens | M08 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
-| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | ⚪ à faire |
+| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (moteur testé, tables à valider) |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
 | 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
@@ -42,7 +42,8 @@ tags: [cs2a, avancement]
 | Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) et opérations faites (dossiers, doublons, inscriptions, changements de classe, départs, associations, comptes, remplacements) ; reste le branchement des écrans |
 | Back, lot 4 | Tables, modèles et opérations faits (types, examens, sessions, épreuves, participants, présences, rattrapages, duplication) ; reste le branchement des écrans |
 | Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
-| Back, lots 6 à 10 | À faire |
+| Back, lot 6 | Moteur de calcul écrit et testé seul ; restent les tables (à valider), les opérations et les écrans |
+| Back, lots 7 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -290,20 +291,20 @@ Module : M10 · Prérequis : lot 5 validé, **règles de calcul arrêtées** · 
 > Une erreur de calcul touche directement bulletins et décisions. Le jeu de cas de référence doit couvrir les deux méthodes de moyenne générale, les coefficients, les absences, les arrondis et les ex æquo.
 
 **Exigences**
-- [ ] F-CAL-001 Conversion des notes
-- [ ] F-CAL-002 Moyennes par matière
-- [ ] F-CAL-003 Moyennes générales
-- [ ] F-CAL-004 Absences et statuts particuliers
-- [ ] F-CAL-005 Arrondi et troncature
-- [ ] F-CAL-006 Classements
-- [ ] F-CAL-007 Ex æquo
-- [ ] F-CAL-008 Consolidation périodique et annuelle
+- [/] F-CAL-001 Conversion des notes — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-002 Moyennes par matière — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-003 Moyennes générales — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-004 Absences et statuts particuliers — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-005 Arrondi et troncature — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-006 Classements — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-007 Ex æquo — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
+- [/] F-CAL-008 Consolidation périodique et annuelle — moteur fait et testé ; reste à enregistrer les résultats et à brancher l'écran
 
 **Règles** : RB-CAL-001 à 015, RB-NOT-002, RB-NOT-003
 
 **Livrables**
-- [ ] Moteur de calcul autonome et testé séparément (`app/Calcul`)
-- [ ] Jeu de cas de calcul de référence, validé par l'établissement
+- [x] Moteur de calcul autonome et testé séparément (`app/Calcul`)
+- [/] Jeu de cas de calcul de référence (`CasDeReferenceTest`, `modele-resultats.md` § 3) ; reste à faire valider par l'établissement
 - [ ] Écrans de consultation des résultats calculés
 - [ ] Conservation des paramètres utilisés avec chaque résultat
 
