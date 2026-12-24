@@ -1,7 +1,7 @@
 ---
 projet: Résultats scolaires CS2A
 source: PD-001 v1.0 (Plan de développement, Drive)
-mise_a_jour: 2026-12-22
+mise_a_jour: 2026-12-24
 lot_en_cours: 1
 tags: [cs2a, avancement]
 ---
@@ -22,10 +22,10 @@ tags: [cs2a, avancement]
 | 1 | Socle de gouvernance et de sécurité | M01, M02, M17 | Élevée | 🟡 en cours |
 | 2 | Années scolaires et organisation pédagogique | M03, M04 | Moyenne | 🟡 en cours (tables et modèles) |
 | 3 | Élèves, parents et enseignants | M05, M06, M07, M01 | Élevée | 🟡 en cours (tables et modèles) |
-| 4 | Examens | M08 | Moyenne | ⚪ à faire |
-| 5 | Saisie et validation des notes | M09, M17 | Élevée | ⚪ à faire |
-| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | ⚪ à faire |
-| 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
+| 4 | Examens | M08 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
+| 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
+| 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
+| 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
 | 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
@@ -38,9 +38,13 @@ tags: [cs2a, avancement]
 |---|---|
 | Front | Écrans des quatre espaces codés avec des données de démo ; à faire valider par le proviseur |
 | Back, lot 1 | Connexion, journal des connexions, accès aux espaces, droits par page, gestion des comptes, profils et délégations (back), configuration (back), consultation des journaux (back) faits ; reste le branchement et les écrans des journaux |
-| Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) ; restent les opérations et le branchement des écrans |
-| Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) ; restent les opérations et le branchement des écrans |
-| Back, lots 4 à 10 | À faire |
+| Back, lot 2 | Tables et modèles faits (années, périodes, niveaux, séries, classes, matières, coefficients) et opérations faites (création, trimestres, activation, reprise, classes, matières, coefficients de l'année) ; reste le branchement des écrans |
+| Back, lot 3 | Tables et modèles faits (élèves, parents, enseignants, inscriptions, affectations) et opérations faites (dossiers, doublons, inscriptions, changements de classe, départs, associations, comptes, remplacements) ; reste le branchement des écrans |
+| Back, lot 4 | Tables, modèles et opérations faits (types, examens, sessions, épreuves, participants, présences, rattrapages, duplication) ; reste le branchement des écrans |
+| Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
+| Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
+| Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
+| Back, lots 8 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -61,7 +65,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 3 / 15 |
+| Scénarios AUT conformes | 9 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -90,7 +94,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 
 **Critères de validation**
 - [/] Les choix techniques sont documentés et validés — documentés
-- [/] Le modèle de données sépare dossier permanent et inscription annuelle (fait), et historise les configurations d'examens (paramètres versionnés ; la copie par examen vient au lot 4)
+- [/] Le modèle de données sépare dossier permanent et inscription annuelle (fait), et historise les configurations d'examens (fait, décision 0010)
 - [ ] Les maquettes sont validées par le proviseur ou son représentant
 - [ ] Un déploiement de test sur l'environnement de recette fonctionne
 
@@ -110,7 +114,7 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
     - Parent : enfants, résultats, documents, notifications
 
 > [!note] Écran codé ≠ exigence livrée
-> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (le lot 1 est en cours).
+> Les exigences F-… des lots 1 à 10 restent à faire : les écrans existent, les tables et modèles des lots 1 à 3 aussi, mais les Actions, l'audit et les tests REC et AUT n'arrivent que lot par lot (back des lots 1 à 4 fait, écrans à brancher).
 
 ---
 
@@ -154,28 +158,28 @@ Modules : M01, M02, M17 · Prérequis : lot 0 validé
 Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 
 **Exigences**
-- [ ] F-ANN-001 Création d'une année scolaire
-- [ ] F-ANN-002 Reprise de configuration
-- [ ] F-ANN-003 Activation
-- [ ] F-ANN-004 Consultation des années antérieures
+- [/] F-ANN-001 Création d'une année scolaire — back fait et testé (`AnneesScolairesTest`) ; les « informations administratives » ne sont pas dans le modèle ; reste à brancher l'écran
+- [/] F-ANN-002 Reprise de configuration — back fait et testé (`AnneesScolairesTest`) : classes, matières et coefficients au choix ; un examen se reprend avec `DupliquerExamen` ; affectations pas encore reprises ; reste à brancher l'écran
+- [/] F-ANN-003 Activation — back fait et testé (`AnneesScolairesTest`) ; reste à brancher l'écran
+- [/] F-ANN-004 Consultation des années antérieures — back fait et testé (`Aut015AncienneAnneeTest`) ; reste à brancher l'écran
 - [/] F-PED-001 Niveaux — catalogue : back fait (F-CFG-002)
 - [/] F-PED-002 Séries et filières — catalogue : back fait (F-CFG-002)
-- [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; reste l'ouverture par année
-- [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; reste l'enseignement par année
-- [ ] F-PED-005 Coefficients
+- [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; ouverture par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
+- [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; enseignement par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
+- [/] F-PED-005 Coefficients — back fait et testé : par classe, série ou niveau, changements datés ; par examen (`ConfigurerMatiere`) et poids par épreuve ; reste à brancher l'écran
 
 **Règles** : RB-ANN-001 à 004, RB-ANN-007, RB-PED-001 à 004
 
 **Livrables**
-- [ ] Cycle de vie des années scolaires (hors clôture)
-- [ ] Catalogue des matières et gestion des coefficients
-- [ ] Niveaux, séries, filières et classes
+- [/] Cycle de vie des années scolaires (hors clôture) — back fait ; reste à brancher l'écran
+- [/] Catalogue des matières et gestion des coefficients — back fait ; reste à brancher l'écran
+- [/] Niveaux, séries, filières et classes — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-003 Création d'une année scolaire
-- [ ] REC-004 Reprise d'une configuration, nouvelle configuration indépendante
-- [ ] AUT-015 Consultation d'une ancienne année sans droit de modification automatique
-- [ ] Une modification de coefficient ne modifie pas les années antérieures
+- [/] REC-003 Création d'une année scolaire — conforme côté back (`Rec003CreationAnneeTest`) ; à rejouer depuis l'écran
+- [/] REC-004 Reprise d'une configuration, nouvelle configuration indépendante — conforme côté back (`Rec004RepriseConfigurationTest`) ; à rejouer depuis l'écran
+- [x] AUT-015 Consultation d'une ancienne année sans droit de modification automatique (`Aut015AncienneAnneeTest`)
+- [x] Une modification de coefficient ne modifie pas les années antérieures (`Rec004RepriseConfigurationTest`)
 
 ---
 
@@ -184,37 +188,37 @@ Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
 
 **Exigences**
-- [ ] F-ELE-001 Dossier permanent
-- [ ] F-ELE-002 Détection des doublons
-- [ ] F-ELE-003 Inscription annuelle
-- [ ] F-ELE-006 Changement de classe
-- [ ] F-ELE-007 Admission en cours d'année
-- [ ] F-ELE-008 Départ
-- [ ] F-ELE-010 Consultation du parcours
-- [ ] F-PAR-001 Dossiers parents
-- [ ] F-PAR-002 Association parent-élève
-- [ ] F-PAR-003 Comptes parents
-- [ ] F-PAR-004 Suivi de plusieurs enfants
-- [ ] F-ENS-001 Dossiers enseignants
-- [ ] F-ENS-002 Affectations
-- [ ] F-ENS-004 Remplacements
-- [ ] F-ENS-005 Contrôle des accès pédagogiques
-- [ ] F-ADM-005 Comptes élèves et parents
+- [/] F-ELE-001 Dossier permanent — back fait et testé (`ElevesTest`), matricule attribué tout seul ; reste à brancher l'écran
+- [/] F-ELE-002 Détection des doublons — back fait et testé ; la fusion de deux dossiers n'est pas faite ; reste à brancher l'écran
+- [/] F-ELE-003 Inscription annuelle — back fait et testé ; passage et redoublement au lot 7 ; reste à brancher l'écran
+- [/] F-ELE-006 Changement de classe — back fait et testé : direct ou sur demande ; reste à brancher l'écran
+- [/] F-ELE-007 Admission en cours d'année — back fait et testé, résultats d'un autre établissement compris ; reste à brancher l'écran
+- [/] F-ELE-008 Départ — back fait et testé ; documents joints pas encore prévus ; reste à brancher l'écran
+- [/] F-ELE-010 Consultation du parcours — back fait et testé (`ParcoursEleve`) ; résultats et décisions avec leurs lots ; reste à brancher l'écran
+- [/] F-PAR-001 Dossiers parents — back fait et testé (`ParentsEtComptesTest`) ; reste à brancher l'écran
+- [/] F-PAR-002 Association parent-élève — back fait et testé ; reste à brancher l'écran
+- [/] F-PAR-003 Comptes parents — back fait et testé ; reste à brancher l'écran
+- [/] F-PAR-004 Suivi de plusieurs enfants — back fait et testé ; reste à brancher l'écran
+- [/] F-ENS-001 Dossiers enseignants — back fait et testé (`EnseignantsTest`) ; reste à brancher l'écran
+- [/] F-ENS-002 Affectations — back fait et testé ; reste à brancher l'écran
+- [/] F-ENS-004 Remplacements — back fait et testé ; reste à brancher l'écran
+- [/] F-ENS-005 Contrôle des accès pédagogiques — back fait et testé (`Aut001ClasseNonAffecteeTest`) ; reste à brancher l'écran
+- [/] F-ADM-005 Comptes élèves et parents — back fait et testé (`OuvrirCompte`) ; reste à brancher l'écran
 
 **Règles** : RB-ELE-001 à 004, RB-ELE-007 à 009, RB-PAR-001 à 005, RB-ENS-001 à 006
 
 **Livrables**
-- [ ] Dossiers élèves et inscriptions annuelles
-- [ ] Parents et associations
-- [ ] Enseignants et affectations par classe et matière
-- [ ] Provisionnement des comptes élèves et parents
+- [/] Dossiers élèves et inscriptions annuelles — back fait ; reste à brancher l'écran
+- [/] Parents et associations — back fait ; reste à brancher l'écran
+- [/] Enseignants et affectations par classe et matière — back fait ; reste à brancher l'écran
+- [/] Provisionnement des comptes élèves et parents — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-005 Création d'un élève
-- [ ] REC-006 Inscription annuelle liée à l'année et à la classe
-- [ ] REC-007 Changement de classe avec historique préservé
-- [ ] REC-009 Remplacement d'un enseignant, ancienne affectation conservée
-- [ ] AUT-001 Un enseignant ne peut pas consulter une classe non affectée
+- [/] REC-005 Création d'un élève — conforme côté back (`Rec005A007DossierEleveTest`) ; à rejouer depuis l'écran
+- [/] REC-006 Inscription annuelle liée à l'année et à la classe — conforme côté back (`Rec005A007DossierEleveTest`) ; à rejouer depuis l'écran
+- [/] REC-007 Changement de classe avec historique préservé — conforme côté back (`Rec005A007DossierEleveTest`) ; à rejouer depuis l'écran
+- [/] REC-009 Remplacement d'un enseignant, ancienne affectation conservée — conforme côté back (`Rec009RemplacementEnseignantTest`) ; à rejouer depuis l'écran
+- [x] AUT-001 Un enseignant ne peut pas consulter une classe non affectée (`Aut001ClasseNonAffecteeTest`)
 
 ---
 
@@ -223,26 +227,26 @@ Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
 Module : M08 · Prérequis : lot 3 validé
 
 **Exigences**
-- [ ] F-EXA-001 Types d'examens
-- [ ] F-EXA-002 Création
-- [ ] F-EXA-003 Sessions et épreuves
-- [ ] F-EXA-004 Participants
-- [ ] F-EXA-005 Rattrapages
-- [ ] F-EXA-006 Configuration historique
-- [ ] F-EXA-007 Absences
+- [/] F-EXA-001 Types d'examens — back fait et testé (`ExamensTest`) ; reste à brancher l'écran
+- [/] F-EXA-002 Création — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-003 Sessions et épreuves — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-004 Participants — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-005 Rattrapages — back fait et testé, note retenue comprise ; reste à brancher l'écran
+- [/] F-EXA-006 Configuration historique — back fait et testé ; reste à brancher l'écran
+- [/] F-EXA-007 Absences — back fait et testé, effet sur les calculs compris ; reste à brancher l'écran
 
 **Règles** : RB-EXA-001 à 008, RB-PED-005
 
 **Livrables**
-- [ ] Catalogue des types et modèles d'examens
-- [ ] Création et configuration des examens
-- [ ] Sessions, épreuves et participants
-- [ ] Rattrapages et absences
+- [/] Catalogue des types et modèles d'examens — back fait ; reste à brancher l'écran
+- [/] Création et configuration des examens — back fait ; reste à brancher l'écran
+- [/] Sessions, épreuves et participants — back fait ; reste à brancher l'écran
+- [/] Rattrapages et absences — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-010 Création d'un examen correctement configuré
-- [ ] REC-011 Examen multisessions, sessions et épreuves indépendantes
-- [ ] Une modification de la configuration générale ne modifie pas un examen déjà configuré
+- [/] REC-010 Création d'un examen correctement configuré — conforme côté back (`Rec010CreationExamenTest`) ; à rejouer depuis l'écran
+- [/] REC-011 Examen multisessions, sessions et épreuves indépendantes — conforme côté back (`Rec011ExamenMultisessionsTest`) ; à rejouer depuis l'écran
+- [x] Une modification de la configuration générale ne modifie pas un examen déjà configuré (`Rec010CreationExamenTest`)
 
 ---
 
@@ -251,32 +255,32 @@ Module : M08 · Prérequis : lot 3 validé
 Modules : M09, M17 · Prérequis : lot 4 validé
 
 **Exigences**
-- [ ] F-NOT-001 Saisie
-- [ ] F-NOT-002 Validation des valeurs
-- [ ] F-NOT-003 Notes manquantes
-- [ ] F-NOT-004 Situations particulières
-- [ ] F-NOT-005 Appréciations
-- [ ] F-NOT-006 Contrôle administratif
-- [ ] F-NOT-007 Validation et verrouillage
-- [ ] F-NOT-008 Correction exceptionnelle
-- [ ] F-AUD-004 Journal des notes
+- [/] F-NOT-001 Saisie — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-002 Validation des valeurs — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-003 Notes manquantes — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-004 Situations particulières — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-005 Appréciations — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-006 Contrôle administratif — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-007 Validation et verrouillage — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-008 Correction exceptionnelle — back fait et testé ; reste à brancher l'écran
+- [/] F-AUD-004 Journal des notes — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-NOT-001 à 013, SEC-004, SEC-005
 
 **Livrables**
-- [ ] Espace enseignant de saisie des notes
-- [ ] Contrôles automatiques et liste des anomalies
-- [ ] Écrans de contrôle, validation et verrouillage
-- [ ] Procédure de correction exceptionnelle tracée
+- [/] Espace enseignant de saisie des notes — back fait ; reste à brancher l'écran
+- [/] Contrôles automatiques et liste des anomalies — back fait ; reste à brancher l'écran
+- [/] Écrans de contrôle, validation et verrouillage — back fait ; reste à brancher les écrans
+- [/] Procédure de correction exceptionnelle tracée — back fait ; reste à brancher l'écran
 
 **Scénarios**
-- [ ] REC-012 Saisie de notes avec contrôle des valeurs
-- [ ] REC-013 Note manquante identifiée comme anomalie
-- [ ] REC-014 Absence à une épreuve, statut particulier conservé
-- [ ] AUT-002 Un enseignant peut saisir une note dans sa matière affectée
-- [ ] AUT-007 Un secrétaire ne peut pas modifier une note sans permission
-- [ ] AUT-008 Un censeur peut valider dans son périmètre avec permission déléguée
-- [ ] AUT-013 Un enseignant dont l'affectation est terminée ne peut plus saisir
+- [/] REC-012 Saisie de notes avec contrôle des valeurs — conforme côté back (`Rec012A014SaisieNotesTest`) ; à rejouer depuis l'écran
+- [/] REC-013 Note manquante identifiée comme anomalie — conforme côté back (`Rec012A014SaisieNotesTest`) ; à rejouer depuis l'écran
+- [/] REC-014 Absence à une épreuve, statut particulier conservé — conforme côté back (`Rec012A014SaisieNotesTest`) ; à rejouer depuis l'écran
+- [x] AUT-002 Un enseignant peut saisir une note dans sa matière affectée (`Aut002A013NotesTest`)
+- [x] AUT-007 Un secrétaire ne peut pas modifier une note sans permission (`Aut002A013NotesTest`)
+- [x] AUT-008 Un censeur peut valider dans son périmètre avec permission déléguée (`Aut002A013NotesTest`)
+- [x] AUT-013 Un enseignant dont l'affectation est terminée ne peut plus saisir (`Aut002A013NotesTest`)
 
 ---
 
@@ -288,27 +292,27 @@ Module : M10 · Prérequis : lot 5 validé, **règles de calcul arrêtées** · 
 > Une erreur de calcul touche directement bulletins et décisions. Le jeu de cas de référence doit couvrir les deux méthodes de moyenne générale, les coefficients, les absences, les arrondis et les ex æquo.
 
 **Exigences**
-- [ ] F-CAL-001 Conversion des notes
-- [ ] F-CAL-002 Moyennes par matière
-- [ ] F-CAL-003 Moyennes générales
-- [ ] F-CAL-004 Absences et statuts particuliers
-- [ ] F-CAL-005 Arrondi et troncature
-- [ ] F-CAL-006 Classements
-- [ ] F-CAL-007 Ex æquo
-- [ ] F-CAL-008 Consolidation périodique et annuelle
+- [/] F-CAL-001 Conversion des notes — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-002 Moyennes par matière — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-003 Moyennes générales — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-004 Absences et statuts particuliers — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-005 Arrondi et troncature — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-006 Classements — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-007 Ex æquo — back fait et testé ; reste à brancher l'écran
+- [/] F-CAL-008 Consolidation périodique et annuelle — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-CAL-001 à 015, RB-NOT-002, RB-NOT-003
 
 **Livrables**
-- [ ] Moteur de calcul autonome et testé séparément (`app/Calcul`)
-- [ ] Jeu de cas de calcul de référence, validé par l'établissement
+- [x] Moteur de calcul autonome et testé séparément (`app/Calcul`)
+- [/] Jeu de cas de calcul de référence (`CasDeReferenceTest`, décision 0012 § 3) ; reste à faire valider par l'établissement
 - [ ] Écrans de consultation des résultats calculés
-- [ ] Conservation des paramètres utilisés avec chaque résultat
+- [x] Conservation des paramètres utilisés avec chaque résultat
 
 **Scénarios**
-- [ ] REC-015 Calcul d'une moyenne selon la méthode configurée
-- [ ] REC-016 Rattrapage avec tentatives conservées
-- [ ] REC-017 Classement conforme aux règles
+- [/] REC-015 Calcul d'une moyenne selon la méthode configurée — conforme côté back (`Rec015A017ResultatsTest`) ; à rejouer depuis l'écran
+- [/] REC-016 Rattrapage avec tentatives conservées — conforme côté back (`Rec015A017ResultatsTest`) ; à rejouer depuis l'écran
+- [/] REC-017 Classement conforme aux règles — conforme côté back (`Rec015A017ResultatsTest`) ; à rejouer depuis l'écran
 - [ ] Résultats du jeu de cas de référence identiques aux calculs attendus
 
 ---
@@ -318,26 +322,26 @@ Module : M10 · Prérequis : lot 5 validé, **règles de calcul arrêtées** · 
 Modules : M11, M05 · Prérequis : lot 6 validé, **règles de progression arrêtées**
 
 **Exigences**
-- [ ] F-DEL-001 Préparation
-- [ ] F-DEL-002 Proposition automatique de décisions
-- [ ] F-DEL-003 Délibération directe
-- [ ] F-DEL-005 Validation des décisions
-- [ ] F-DEL-006 Progression scolaire
-- [ ] F-ELE-004 Promotions
-- [ ] F-ELE-005 Redoublements
+- [/] F-DEL-001 Préparation — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-002 Proposition automatique de décisions — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-003 Délibération directe — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-005 Validation des décisions — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-006 Progression scolaire — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-ELE-004 Promotions — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-ELE-005 Redoublements — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
 
 **Règles** : RB-DEL-001 à 008, RB-ELE-005, RB-ELE-006, RB-ANN-004
 
 **Livrables**
-- [ ] Dossiers de délibération
-- [ ] Propositions automatiques de décisions
+- [/] Dossiers de délibération (back)
+- [/] Propositions automatiques de décisions (back)
 - [ ] Écrans de décision et de validation par le proviseur
-- [ ] Préparation des inscriptions de l'année suivante
+- [/] Préparation des inscriptions de l'année suivante (back)
 
 **Scénarios**
-- [ ] REC-008 Promotion validée et nouvelle inscription préparée
-- [ ] REC-018 Décisions historisées
-- [ ] Une proposition automatique n'est jamais appliquée sans validation humaine habilitée
+- [/] REC-008 Promotion validée et nouvelle inscription préparée — conforme côté back (`Rec008A018ProgressionTest`) ; à rejouer depuis l'écran
+- [/] REC-018 Décisions historisées — conforme côté back (`Rec008A018ProgressionTest`) ; à rejouer depuis l'écran
+- [x] Une proposition automatique n'est jamais appliquée sans validation humaine habilitée
 
 ---
 
@@ -501,7 +505,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] Matières non évaluées, dispenses et notes éliminatoires — *lot 5*
 - [ ] Moyennes trimestrielles, semestrielles, annuelles et pondérations — *lot 6*
 - [ ] Règles de classement et critères de départage — *lot 6*
-- [ ] Seuils de passage, redoublement, passage conditionnel — *lot 7*
+- [/] Seuils de passage, redoublement, passage conditionnel — *lot 7* → configurables (décision 0013) ; valeurs à saisir par l'école
 - [ ] Conseils de classe : composition, votes, PV, recours — *lot 7 ou 12*
 - [ ] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8*
 - [ ] Politique de notification — *lot 9*

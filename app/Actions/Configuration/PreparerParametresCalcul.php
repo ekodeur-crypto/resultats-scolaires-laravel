@@ -23,7 +23,7 @@ use Illuminate\Validation\Rule;
  */
 final class PreparerParametresCalcul
 {
-    /** @param  array<string, mixed>  $donnees  colonnes de parametres_calcul, et « criteres » : liste ordonnée de {critere, sens} */
+    /** @param  array<string, mixed>  $donnees  colonnes de parametres_calcul, « poids_periodes » par numéro de période, et « criteres » : liste ordonnée de {critere, sens} */
     public function executer(User $auteur, array $donnees): ParametresCalcul
     {
         Autorisation::exigerPartout($auteur, 'configuration.configurer_calcul');
@@ -34,10 +34,16 @@ final class PreparerParametresCalcul
             'mode_presentation' => ['required', Rule::enum(ModePresentation::class)],
             'nombre_decimales' => ['required', 'integer', 'between:0,4'],
             'numerotation_ex_aequo' => ['required', Rule::enum(NumerotationRang::class)],
+            'poids_periodes' => ['sometimes', 'nullable', 'array:1,2,3,4,5,6'],
+            'poids_periodes.*' => ['required', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D', 'not_regex:/^0+([.,]0+)?$/D'],
             'criteres' => ['present', 'array', 'list'],
             'criteres.*.critere' => ['required', 'string', 'max:120', 'distinct:ignore_case'],
             'criteres.*.sens' => ['required', Rule::enum(Sens::class)],
         ])->validate();
+
+        if (isset($valides['poids_periodes'])) {
+            $valides['poids_periodes'] = str_replace(',', '.', $valides['poids_periodes']);
+        }
 
         return DB::transaction(function () use ($auteur, $valides): ParametresCalcul {
             $parametres = ParametresCalcul::query()->create([

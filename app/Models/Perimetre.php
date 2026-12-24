@@ -27,6 +27,7 @@ use Spatie\Permission\Models\Role;
     'classe_annuelle_id',
     'matiere_id',
     'eleve_id',
+    'examen_id',
     'debut',
     'fin',
     'revoque_le',
@@ -110,6 +111,12 @@ class Perimetre extends Model
         return $this->belongsTo(Eleve::class);
     }
 
+    /** @return BelongsTo<Examen, $this> */
+    public function examen(): BelongsTo
+    {
+        return $this->belongsTo(Examen::class);
+    }
+
     private const PORTEURS = ['delegation_id', 'permission_id', 'role_id'];
 
     private const CIBLES = [
@@ -119,6 +126,7 @@ class Perimetre extends Model
         'classe' => 'classe_annuelle_id',
         'matiere' => 'matiere_id',
         'eleve' => 'eleve_id',
+        'examen' => 'examen_id',
     ];
 
     protected static function booted(): void
@@ -128,10 +136,6 @@ class Perimetre extends Model
 
             if (count(array_filter(self::PORTEURS, $rempli)) !== 1) {
                 throw new LogicException('Un périmètre est porté par une délégation, une permission ou un rôle, un seul des trois.');
-            }
-
-            if ($perimetre->type === TypePerimetre::Examen) {
-                throw new LogicException('Le périmètre « examen » arrive avec les examens (lot 4).');
             }
 
             $attendue = $perimetre->type === TypePerimetre::Etablissement ? [] : [self::CIBLES[$perimetre->type->value]];

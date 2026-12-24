@@ -6,6 +6,7 @@ use App\Enums\TypePerimetre;
 use App\Models\AnneeScolaire;
 use App\Models\ClasseAnnuelle;
 use App\Models\Eleve;
+use App\Models\Examen;
 use App\Models\Matiere;
 use App\Models\Niveau;
 use App\Models\Perimetre;
@@ -32,6 +33,7 @@ final readonly class Cible
             ClasseAnnuelle::class => TypePerimetre::Classe,
             Matiere::class => TypePerimetre::Matiere,
             Eleve::class => TypePerimetre::Eleve,
+            Examen::class => TypePerimetre::Examen,
             default => throw new InvalidArgumentException('Aucun périmètre ne porte sur '.class_basename($cible).'.'),
         }, $cible->getKey());
     }
@@ -51,7 +53,7 @@ final readonly class Cible
         return ['type' => $this->type] + ($colonne === null ? [] : [$colonne => $this->id]);
     }
 
-    /** Vrai si ce périmètre contient toute la cible. Une classe est contenue dans son année, son niveau et sa série. */
+    /** Vrai si ce périmètre contient toute la cible. Une classe est contenue dans son année, son niveau et sa série ; un examen, dans son année. */
     public function estDans(Perimetre $perimetre): bool
     {
         if ($perimetre->type === TypePerimetre::Etablissement) {
@@ -62,6 +64,11 @@ final readonly class Cible
 
         if ($perimetre->type === $this->type) {
             return $perimetre->getAttribute($colonne) === $this->id;
+        }
+
+        if ($this->type === TypePerimetre::Examen) {
+            return $perimetre->type === TypePerimetre::Annee
+                && Examen::query()->whereKey($this->id)->where('annee_scolaire_id', $perimetre->annee_scolaire_id)->exists();
         }
 
         return $this->type === TypePerimetre::Classe
@@ -84,7 +91,8 @@ final readonly class Cible
             TypePerimetre::Classe => 'classe_annuelle_id',
             TypePerimetre::Matiere => 'matiere_id',
             TypePerimetre::Eleve => 'eleve_id',
-            TypePerimetre::Etablissement, TypePerimetre::Examen => null,
+            TypePerimetre::Examen => 'examen_id',
+            TypePerimetre::Etablissement => null,
         };
     }
 }

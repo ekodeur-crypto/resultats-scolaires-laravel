@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'mode_presentation',
     'nombre_decimales',
     'numerotation_ex_aequo',
+    'poids_periodes',
     'est_courante',
     'validee_le',
     'validee_par_id',
@@ -44,6 +45,7 @@ class ParametresCalcul extends Model
             'mode_presentation' => ModePresentation::class,
             'nombre_decimales' => 'integer',
             'numerotation_ex_aequo' => NumerotationRang::class,
+            'poids_periodes' => 'array',
             'est_courante' => 'boolean',
             'validee_le' => 'datetime',
         ];
@@ -53,6 +55,12 @@ class ParametresCalcul extends Model
     public function valideePar(): BelongsTo
     {
         return $this->belongsTo(User::class, 'validee_par_id');
+    }
+
+    /** Poids d'une période dans l'année (F-CAL-008). Sans réglage, toutes comptent autant (décision 0012, R4). */
+    public function poidsPeriode(int $numero): string
+    {
+        return $this->poids_periodes[$numero] ?? '1';
     }
 
     /** @return HasMany<CritereDepartage, $this> */

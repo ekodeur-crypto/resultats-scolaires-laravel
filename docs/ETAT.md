@@ -1,7 +1,7 @@
 # État du projet
 
 > Mémoire de travail du projet. À relire au début de chaque session, à mettre à jour à la fin.
-> Dernière mise à jour : 22 décembre 2026.
+> Dernière mise à jour : 24 décembre 2026.
 
 ## Où on en est
 
@@ -21,7 +21,19 @@ Le back de la configuration est fait (F-CFG-001 à F-CFG-004) : identité, catal
 
 Le back de la consultation des journaux est fait. **Le back du lot 1 est complet** ; ses écrans de profils, délégations, configuration et journaux restent à brancher.
 
-**Prochaine étape : le back du lot 2** (années scolaires, périodes, ouverture des classes, matières et coefficients par année).
+Le back du lot 2 est fait : années scolaires, trimestres, activation, reprise de configuration, classes, matières et coefficients de l'année. Ses écrans restent à brancher.
+
+Le back du lot 3 est fait : élèves, inscriptions, parents, enseignants, affectations et ouverture des comptes. Ses écrans restent à brancher.
+
+Le back du lot 4 est fait : types, examens, sessions, épreuves, participants, présences et rattrapages (décision 0010). Ses écrans restent à brancher.
+
+Le back du lot 5 est fait : saisie, contrôle, validation, verrouillage et correction des notes, anomalies, appréciations (décision 0011). Ses écrans restent à brancher.
+
+Le back du lot 6 est fait : calcul des moyennes par examen, trimestre et année, validation, recalcul et classements (décision 0012). Ses écrans restent à brancher. Le proviseur doit encore valider les règles de calcul préparées et relire les exemples.
+
+Le back du lot 7 est fait : décisions, règles de passage et parcours configurables, propositions, délibérations et inscriptions de l'année suivante (décision 0013). Ses écrans restent à brancher. La plateforme n'a aucune règle au départ : l'école doit saisir les siennes.
+
+**Prochaine étape : le lot 8**, bulletins et documents (D5 à trancher).
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -33,17 +45,26 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 
 | # | Question | Pourquoi c'est bloquant | À trancher avant |
 |---|---|---|---|
-| D4 | Bibliothèque de calcul décimal exact (ex. `brick/math`) | Pas de float dans les notes (règles § 4) | Lot 5 |
 | D5 | Génération PDF des bulletins (DomPDF, Browsershot…) | Mise en page des bulletins | Lot 8 |
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
 | D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
 | D13 | Un droit marqué « N » (créer un administrateur, clôturer une année, valider une décision finale…) ne peut pas être délégué : à confirmer | MP-001 § 3 le ferme, RB-ADM-004 parle de délégation explicite | Lot 1 |
 | D14 | Si une personne perd un droit ou son compte, les délégations qu'elle a accordées continuent jusqu'à leur fin ou leur révocation : à confirmer | Aucun document ne le dit | Lot 1 |
-| D15 | Règles à saisir pour de vrai : absence injustifiée, non évalué, arrondi, critères de départage | Le système les enregistre, mais aucun document ne donne les valeurs | Lot 6 |
+| D16 | Peut-on retirer une matière déjà associée à une année (erreur de saisie, matière abandonnée) ? | Le modèle n'a ni statut ni date de fin pour elle, et rien ne se supprime : il faudrait une colonne | Lot 4 |
+| D17 | L'ancienne année reste modifiable après l'activation de la nouvelle, jusqu'à sa clôture : à confirmer | Aucun document ne le dit | Lot 10 |
+| D18 | Une classe complète refuse une validation ou un changement (effectif maximum bloquant) : à confirmer | Aucun document ne dit s'il bloque ou s'il avertit | Mise en service |
+| D19 | Pendant un remplacement temporaire, l'enseignant remplacé garde son accès : à confirmer | F-ENS-004 ne le dit pas | Lot 5 |
+| D20 | Une demande de changement de classe s'enregistre avec le droit « Modifier un dossier élève » : à confirmer | MP-001 ne dit pas qui peut demander | Mise en service |
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **D4** : `brick/math` pour les calculs exacts, déclarée dans `composer.json`.
+- **D24** : délibérations et progression, tout se configure ; fin d'année seulement ; une personne choisit la classe suivante ; une décision validée peut changer avant la nouvelle inscription → `docs/decisions/0013`.
+- **D21, D23** : calcul des résultats, réponses R1 à R9 (moyenne générale par matière ; rangs 1, 1, 3 ; trimestres à poids égal ; « remplacement » efface toujours la première note) → `docs/decisions/0012`.
+- **D15** : absence injustifiée et non évalué comptent zéro ; arrondi à 3 décimales au départ, modifiable de 0 à 4 ; pas de départage, même rang à égalité → `docs/decisions/0012` § 1.
+- **Modèle de données des notes** ; on ne valide pas ses propres notes, sauf le proviseur ; une note manquante bloque la validation, sauf dérogation motivée → `docs/decisions/0011`.
+- **Modèle de données des examens** ; un devoir et une composition ont le même poids, un rattrapage n'est jamais obligatoire, un examen clos ne se rouvre pas → `docs/decisions/0010`.
 - **D9** : consultations liées à leurs classes données d'office aux enseignants, le reste accordé un par un → `docs/decisions/0009`.
 - **Modèle de données** des lots 1 à 3, avec H1 à H9 et Q1 à Q7 du document 09 → `docs/decisions/0008`.
 - **D7** : reprise de l'identité seulement, pas des notes (Q6 du document 09).
@@ -75,3 +96,13 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-22** — Suivi mis à jour (indicateurs : 1 exigence, 3 scénarios AUT). Une seule branche et une seule PR à partir de maintenant ; règle § 9 ajustée.
 - **2026-12-22** — PR n° 7 fusionnée dans `main` (droits, comptes, profils, délégations) ; la suite part de la même branche dans une nouvelle PR. Back de la configuration, sans toucher aux écrans : Actions dans `Configuration` et `Pedagogie`. Les règles de notation et de calcul se préparent puis se valident ; une version validée se fige et reste dans l'historique. Un barème utilisé garde ses valeurs. Ces opérations demandent un droit sur tout l'établissement (`Autorisation::exigerPartout`). `Manques::liste()` dit ce qui manque avant de calculer (RB-CFG-004). D15 ouverte.
 - **2026-12-22** — Back de la consultation des journaux (`Audit\ConsultationJournal`) : chacun ne lit que sa part (global, notes, permissions, ses propres opérations), avec filtres. Les journaux refusent aussi les modifications en masse par les modèles (RB-AUD-003). Fuite corrigée : la fiche d'un compte montrait les changements de permissions à un délégué. Sept branches déjà fusionnées supprimées, en local et sur GitHub. Back du lot 1 complet.
+- **2026-12-22** — PR n° 8 fusionnée. Back du lot 2, sans toucher aux écrans : Actions dans `AnneesScolaires` et `Pedagogie`, `Pedagogie\ProgrammeClasse` pour les matières et le coefficient d'une classe (classe, puis série, puis niveau). Une année clôturée refuse toute écriture (`ModifieAnnee`). Une reprise se prépare puis se valide, et copie de nouvelles lignes. Un changement de coefficient ne vaut jamais pour des jours passés. AUT-015 conforme. D16 et D17 ouvertes. `composer audit` signale des failles dans Symfony, Guzzle et CommonMark : mise à jour à autoriser.
+- **2026-12-22** — Symfony, Guzzle et CommonMark mis à jour (failles signalées par `composer audit`, plus aucune). Back du lot 3, sans toucher aux écrans : Actions dans `Eleves`, `Parents`, `Enseignants` et `Administration\Comptes\OuvrirCompte`. Les statuts d'inscription suivent la page 8 du MCD : une inscription validée se suspend ou se termine, elle ne s'annule plus. Le droit est vérifié sur la classe ou l'élève visé (`Autorisation::exiger`). Une affectation finie coupe l'accès seule. Passage et redoublement attendent une décision validée (lot 7). AUT-001 conforme. D18 à D20 ouvertes.
+- **2026-12-22** — Proposition de modèle de données des examens rédigée : dix tables, configuration copiée dans l'examen, rattrapage relié à l'épreuve initiale. Aucune migration.
+- **2026-12-22** — Proposition acceptée (décision 0010), puis back du lot 4 sans toucher aux écrans : 2 migrations, 10 modèles, Actions dans `Examens`. Un examen copie sa configuration ; après l'ouverture, un changement demande un motif et, s'il touche les résultats, une nouvelle validation. Périmètre « examen » ouvert. REC-010 et REC-011 conformes côté back. Schéma et tests des examens vérifiés sur SQLite et MariaDB. D21 ouverte.
+- **2026-12-22** — Proposition de modèle de données des notes rédigée : cinq tables, état de saisie par classe et par épreuve, corrections tracées. Aucune migration. D22 ouverte.
+- **2026-12-23** — Proposition acceptée (décision 0011, D22 tranchée), puis back du lot 5 sans toucher aux écrans : 1 migration, 5 modèles, Actions dans `Notes`, contrôles dans `Support/Notes`. Un examen ne se clôture que si toutes ses feuilles sont verrouillées. REC-012 à 014 conformes côté back ; AUT-002, 007, 008 et 013 conformes.
+- **2026-12-24** — D4 et D15 tranchées. Moteur de calcul écrit en PHP pur : conversion, absences, rattrapages, moyennes par matière et générale (deux méthodes), arrondi ou troncature, classement. Calculs en fractions exactes. Proposition de tables rédigée, aucune migration. D23 ouverte.
+- **2026-12-24** — Proposition acceptée (décision 0012, D21 et D23 tranchées), puis back du lot 6 sans toucher aux écrans : 1 migration, 7 modèles, Actions dans `Resultats`, lecture des notes dans `Support/Resultats`. Chaque calcul est une version ; l'officielle reste jusqu'à la validation de la suivante. REC-015 à 017 conformes côté back. Schéma et tests des résultats vérifiés sur SQLite et MariaDB. Règles de l'école préparées, à valider par le proviseur.
+- **2026-12-24** — Proposition du lot 7 rédigée : décisions, règles, seuils et parcours entièrement configurables, à la demande de l'utilisateur. Aucune migration. D24 ouverte.
+- **2026-12-24** — Proposition acceptée (décision 0013, D24 tranchée), puis back du lot 7 sans toucher aux écrans : 1 migration, 8 modèles, Actions dans `Progression`, moteur de règles dans `app/Calcul`. Aucun seuil dans le code. REC-008 et REC-018 conformes côté back. Schéma et tests vérifiés sur SQLite et MariaDB. L'énumération `DecisionDeliberation` (maquette) disparaîtra au branchement de l'écran.

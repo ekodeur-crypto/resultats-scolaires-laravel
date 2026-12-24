@@ -29,7 +29,7 @@ Elles s'appliquent à toute personne et à tout agent (Claude ou autre) qui modi
 
 - Une **note manquante n'est jamais zéro** (RB-NOT-004). `null` + un statut (`manquante`, `absence_justifiee`, `dispense`…), jamais `0`.
 - La note est conservée **dans son barème d'origine** (35/40 reste 35/40) ; la conversion est calculée à côté (RB-NOT-002).
-- **Pas de float pour les notes et moyennes.** Stockage en `DECIMAL` ; calculs en décimal exact (bibliothèque à choisir, voir `ETAT.md`). La valeur exacte est conservée ; l'arrondi ou la troncature ne sert qu'à l'affichage officiel (RB-CAL-008 à 011).
+- **Pas de float pour les notes et moyennes.** Stockage en `DECIMAL` ; calculs en valeur exacte avec `brick/math`. La valeur exacte est conservée ; l'arrondi ou la troncature ne sert qu'à l'affichage officiel (RB-CAL-008 à 011).
 - Le moteur `app/Calcul` n'accède ni à la base ni à la requête. Toute règle de calcul a un test unitaire.
 
 ## 5. Base de données
