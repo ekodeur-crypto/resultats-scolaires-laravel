@@ -3,9 +3,9 @@
 namespace Tests\Concerns;
 
 use App\Actions\Configuration\ValiderParametres;
-use App\Actions\Progression\EnregistrerTypeDecision;
-use App\Actions\Progression\PreparerDeliberation;
-use App\Actions\Progression\PreparerProgression;
+use App\Actions\Deliberations\EnregistrerTypeDecision;
+use App\Actions\Deliberations\PreparerDeliberation;
+use App\Actions\Deliberations\PreparerProgression;
 use App\Models\ClasseAnnuelle;
 use App\Models\Decision;
 use App\Models\Deliberation;

@@ -26,7 +26,7 @@ tags: [cs2a, avancement]
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
-| 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
+| 8 | Bulletins et documents | M12 | Élevée | 🟡 en cours (back fait sauf le bulletin, en attente du modèle) |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
 | 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
 | 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
@@ -44,7 +44,8 @@ tags: [cs2a, avancement]
 | Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
 | Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
 | Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
-| Back, lots 8 à 10 | À faire |
+| Back, lot 8 | Relevés versionnés, listes, exports PDF et Excel faits ; restent le bulletin (modèle de l'école attendu) et le branchement des écrans |
+| Back, lots 9 et 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -65,7 +66,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 9 / 15 |
+| Scénarios AUT conformes | 10 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -350,22 +351,22 @@ Modules : M11, M05 · Prérequis : lot 6 validé, **règles de progression arrê
 Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarrer en parallèle du lot 7 pour F-DOC-002/003
 
 **Exigences**
-- [ ] F-DOC-001 Génération des bulletins
-- [ ] F-DOC-002 Relevés de notes
-- [ ] F-DOC-003 Listes pédagogiques
-- [ ] F-DOC-005 Exportation
+- [ ] F-DOC-001 Génération des bulletins — en attente du modèle de l'école
+- [/] F-DOC-002 Relevés de notes — back fait et testé ; reste à brancher l'écran
+- [/] F-DOC-003 Listes pédagogiques — back fait et testé ; reste à brancher l'écran
+- [/] F-DOC-005 Exportation — PDF et Excel, back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-DOC-001 à 007, SEC-010
 
 **Livrables**
 - [ ] Bulletin conforme au modèle retenu par l'établissement
-- [ ] Relevés individuels, listes de classe et classements
-- [ ] Exports PDF et Excel
+- [/] Relevés individuels, listes de classe et classements
+- [/] Exports PDF et Excel
 
 **Scénarios**
-- [ ] REC-019 Bulletin conforme au modèle
-- [ ] AUT-012 Un export hors périmètre est refusé
-- [ ] Un document généré correspond exactement aux résultats validés
+- [ ] REC-019 Bulletin conforme au modèle — en attente du modèle de l'école
+- [x] AUT-012 Un export hors périmètre est refusé
+- [/] Un document généré correspond exactement aux résultats validés — vrai pour les relevés ; bulletin à venir
 
 ---
 

@@ -16,6 +16,7 @@ use App\Models\ClasseAnnuelle;
 use App\Models\Classement;
 use App\Models\Decision;
 use App\Models\Deliberation;
+use App\Models\Document;
 use App\Models\Eleve;
 use App\Models\Enseignant;
 use App\Models\Epreuve;
@@ -95,7 +96,7 @@ final class Portee
         });
     }
 
-    /** Élève : lui seul. Ses notes, ses résultats et sa décision ne s'ouvrent qu'une fois publiées (lot 9). */
+    /** Élève : lui seul. Ses notes, ses résultats, ses documents et sa décision ne s'ouvrent qu'une fois publiées (lot 9). */
     public static function personnelle(User $compte): self
     {
         return new self(fn (Builder $q) => match ($q->getModel()::class) {
@@ -199,6 +200,7 @@ final class Portee
             Resultat::class => $p->type === TypePerimetre::Eleve
                 ? $q->whereHas('inscription', $parClasse)
                 : $q->whereHas('calcul', $parClasse),
+            Document::class => $q->whereHas('resultat', $parClasse),
             ResultatMatiere::class => $p->type === TypePerimetre::Matiere
                 ? $q->where('matiere_id', $p->matiere_id)
                 : $q->whereHas('resultat', $parClasse),

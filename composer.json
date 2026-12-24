@@ -8,9 +8,11 @@
     "require": {
         "php": "^8.3",
         "brick/math": "^1.0",
+        "dompdf/dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",
+        "phpoffice/phpspreadsheet": "^5.13",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {

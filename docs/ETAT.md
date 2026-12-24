@@ -33,7 +33,9 @@ Le back du lot 6 est fait : calcul des moyennes par examen, trimestre et année,
 
 Le back du lot 7 est fait : décisions, règles de passage et parcours configurables, propositions, délibérations et inscriptions de l'année suivante (décision 0013). Ses écrans restent à brancher. La plateforme n'a aucune règle au départ : l'école doit saisir les siennes.
 
-**Prochaine étape : le lot 8**, bulletins et documents (D5 à trancher).
+Le back du lot 8 est fait, sauf le bulletin : relevés de notes versionnés, listes, exports PDF et Excel (décision 0014). Le bulletin attend le modèle de l'école (D25).
+
+**Prochaine étape : le lot 9**, publication, consultation et notifications.
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -45,7 +47,8 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 
 | # | Question | Pourquoi c'est bloquant | À trancher avant |
 |---|---|---|---|
-| D5 | Génération PDF des bulletins (DomPDF, Browsershot…) | Mise en page des bulletins | Lot 8 |
+| D25 | Modèle du bulletin de l'école : présentation, mentions, signatures, numérotation | Aucun modèle disponible ; F-DOC-001 et REC-019 sont en attente | Lot 9 |
+| D26 | Relevé : montrer aussi les notes qui ne comptent pas, et permettre un relevé d'une année clôturée : à confirmer | Aucun document ne le dit | Mise en service |
 | D6 | Hébergement et base de production (MySQL 8.0.16+ ou MariaDB 10.5+, Q1 du document 09) | Contraintes, sauvegardes | Lot 0 |
 | D11 | Blocage de la connexion : 5 essais puis 5 minutes (`config/auth.php`), à confirmer | Valeurs choisies faute de règle dans les documents | Lot 1 |
 | D12 | Mot de passe : 8 caractères au minimum, lien de récupération valable 60 minutes, à confirmer | Valeurs par défaut de Laravel, CF-001 § 7.5 laisse la politique à préciser | Lot 1 |
@@ -59,6 +62,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 | D10 | Droits exacts des six profils modèles (censeur, secrétaire…) | MP-001 § 4.2 les dit indicatifs, à définir par le proviseur | Lot 1 |
 
 Tranchées :
+- **D5** : `dompdf` pour les PDF et `PhpSpreadsheet` pour Excel, sans rien à installer sur le serveur → `docs/decisions/0014`.
 - **D4** : `brick/math` pour les calculs exacts, déclarée dans `composer.json`.
 - **D24** : délibérations et progression, tout se configure ; fin d'année seulement ; une personne choisit la classe suivante ; une décision validée peut changer avant la nouvelle inscription → `docs/decisions/0013`.
 - **D21, D23** : calcul des résultats, réponses R1 à R9 (moyenne générale par matière ; rangs 1, 1, 3 ; trimestres à poids égal ; « remplacement » efface toujours la première note) → `docs/decisions/0012`.
@@ -106,3 +110,4 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-24** — Proposition acceptée (décision 0012, D21 et D23 tranchées), puis back du lot 6 sans toucher aux écrans : 1 migration, 7 modèles, Actions dans `Resultats`, lecture des notes dans `Support/Resultats`. Chaque calcul est une version ; l'officielle reste jusqu'à la validation de la suivante. REC-015 à 017 conformes côté back. Schéma et tests des résultats vérifiés sur SQLite et MariaDB. Règles de l'école préparées, à valider par le proviseur.
 - **2026-12-24** — Proposition du lot 7 rédigée : décisions, règles, seuils et parcours entièrement configurables, à la demande de l'utilisateur. Aucune migration. D24 ouverte.
 - **2026-12-24** — Proposition acceptée (décision 0013, D24 tranchée), puis back du lot 7 sans toucher aux écrans : 1 migration, 8 modèles, Actions dans `Progression`, moteur de règles dans `app/Calcul`. Aucun seuil dans le code. REC-008 et REC-018 conformes côté back. Schéma et tests vérifiés sur SQLite et MariaDB. L'énumération `DecisionDeliberation` (maquette) disparaîtra au branchement de l'écran.
+- **2026-12-24** — PR n° 9 fusionnée. Back du lot 8 sans toucher aux écrans, bulletin mis en attente à la demande de l'utilisateur : 1 migration, 1 modèle, Actions dans `Documents`, dompdf et PhpSpreadsheet installés avec son accord. AUT-012 conforme. Dossiers `Progression` renommés `Deliberations`, comme prévu dans `architecture.md`. Schéma et tests des documents vérifiés sur SQLite et MariaDB. D5 tranchée, D25 et D26 ouvertes.
