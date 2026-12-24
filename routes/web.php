@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ChoixEspaceController;
 use App\Http\Controllers\ConnexionController;
+use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\MotDePasseOublieController;
 use App\Http\Controllers\NouveauMotDePasseController;
 use App\Http\Controllers\PremierMotDePasseController;
@@ -37,6 +38,10 @@ Route::middleware(['auth', CompteActif::class, 'auth.session'])->group(function 
 
 Route::middleware(['auth', CompteActif::class, 'auth.session', MotDePasseAChanger::class])->group(function (): void {
     Route::get('/', ChoixEspaceController::class)->name('espaces');
+
+    // Guides : chaque page est contrôlée par App\Support\Documentation, selon les espaces du compte.
+    Route::get('/documentation', [DocumentationController::class, 'index'])->name('documentation.index');
+    Route::get('/documentation/{page}', [DocumentationController::class, 'show'])->name('documentation.page');
 
     foreach (['administration', 'enseignant', 'eleve', 'parent'] as $espace) {
         Route::prefix($espace)->name("{$espace}.")

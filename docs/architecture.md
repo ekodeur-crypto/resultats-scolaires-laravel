@@ -51,6 +51,7 @@ tests/
 ├── Feature/Recette/         REC-001 à REC-026
 └── Feature/Autorisations/   AUT-001 à AUT-015
 docs/                        Ce dossier : architecture, règles, état, décisions
+└── guide/                   Guides affichés sur /documentation (App\Support\Documentation), avec api.md et restauration.md
 ```
 
 ## Le trajet d'une requête

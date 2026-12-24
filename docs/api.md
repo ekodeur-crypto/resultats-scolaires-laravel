@@ -80,6 +80,8 @@ des données de démonstration, le backend est prêt mais pas branché.
 | POST | `/connexion` | `connexion.store` | Visiteur | Réel |
 | GET | `/connexion/compte-desactive` | `connexion.compte-desactive` | Tout le monde | Réel |
 | POST | `/deconnexion` | `deconnexion` | Compte connecté | Réel |
+| GET | `/documentation` | `documentation.index` | Compte connecté | Réel |
+| GET | `/documentation/{page}` | `documentation.page` | Selon le guide : ses espaces, ou le proviseur pour la partie technique | Réel |
 | GET | `/mon-mot-de-passe` | `mot-de-passe.premier` | Compte connecté | Réel |
 | POST | `/mon-mot-de-passe` | `mot-de-passe.premier.store` | Compte connecté | Réel |
 | GET | `/mot-de-passe-oublie` | `mot-de-passe.oublie` | Tout le monde | Réel |

@@ -54,6 +54,10 @@
                 Changer d’espace
             </a>
         @endif
+        <a href="{{ route('documentation.index') }}" class="flex min-h-11 items-center gap-2.5 rounded-md px-2 text-[13px] text-text-muted hover:bg-surface-muted hover:text-text">
+            <x-ui.icon nom="book-open" />
+            Documentation
+        </a>
         <x-layouts::parts.deconnexion />
     </div>
 </div>

@@ -34,6 +34,9 @@
 
             <div class="flex items-center gap-1">
                 <x-ui.badge class="border border-line bg-surface">Démo</x-ui.badge>
+                <a href="{{ route('documentation.index') }}" class="flex size-11 items-center justify-center rounded-full text-text-muted hover:text-text" aria-label="Documentation">
+                    <x-ui.icon nom="book-open" />
+                </a>
                 <a href="{{ route('espaces') }}" class="flex size-11 items-center justify-center rounded-full"
                    aria-label="{{ count(\App\Support\Autorisation\Espaces::pour(auth()->user())) > 1 ? 'Changer d’espace' : 'Accueil' }} ({{ $utilisateur['nom'] }}, {{ $utilisateur['role'] }})">
                     <span class="flex size-8 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white" aria-hidden="true">{{ $utilisateur['initiales'] }}</span>
