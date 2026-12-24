@@ -71,6 +71,7 @@ final class Journal
             'notes.renvoyer' => 'Renvoyer une feuille de notes en saisie',
             'notes.traiter_anomalie' => 'Traiter une anomalie signalée',
             'notes.apprecier' => 'Écrire une appréciation',
+            'deliberations.reexaminer' => 'Demander le réexamen d’une décision',
             'resultats.recalculer' => 'Refaire un calcul',
             'enseignants.rattacher_compte' => 'Rattacher un compte à un enseignant',
             default => $operation,

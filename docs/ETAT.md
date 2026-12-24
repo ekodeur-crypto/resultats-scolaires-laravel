@@ -31,7 +31,9 @@ Le back du lot 5 est fait : saisie, contrôle, validation, verrouillage et corre
 
 Le back du lot 6 est fait : calcul des moyennes par examen, trimestre et année, validation, recalcul et classements (décision 0012). Ses écrans restent à brancher. Le proviseur doit encore valider les règles de calcul préparées et relire les exemples.
 
-**Prochaine étape : le lot 7**, délibérations et progression.
+Le back du lot 7 est fait : décisions, règles de passage et parcours configurables, propositions, délibérations et inscriptions de l'année suivante (décision 0013). Ses écrans restent à brancher. La plateforme n'a aucune règle au départ : l'école doit saisir les siennes.
+
+**Prochaine étape : le lot 8**, bulletins et documents (D5 à trancher).
 Pour clore le lot 0, il reste : validation des maquettes par le proviseur, CI et environnement de recette (D6), planning.
 
 Le projet remplace la première version en PHP natif (dépôt `resultats_scolaires`), dont on reprend les acquis (sécurité, années scolaires, droits) mais pas le code.
@@ -58,6 +60,7 @@ Ce fichier-ci garde les **décisions** et le **journal**.
 
 Tranchées :
 - **D4** : `brick/math` pour les calculs exacts, déclarée dans `composer.json`.
+- **D24** : délibérations et progression, tout se configure ; fin d'année seulement ; une personne choisit la classe suivante ; une décision validée peut changer avant la nouvelle inscription → `docs/decisions/0013`.
 - **D21, D23** : calcul des résultats, réponses R1 à R9 (moyenne générale par matière ; rangs 1, 1, 3 ; trimestres à poids égal ; « remplacement » efface toujours la première note) → `docs/decisions/0012`.
 - **D15** : absence injustifiée et non évalué comptent zéro ; arrondi à 3 décimales au départ, modifiable de 0 à 4 ; pas de départage, même rang à égalité → `docs/decisions/0012` § 1.
 - **Modèle de données des notes** ; on ne valide pas ses propres notes, sauf le proviseur ; une note manquante bloque la validation, sauf dérogation motivée → `docs/decisions/0011`.
@@ -101,3 +104,5 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-23** — Proposition acceptée (décision 0011, D22 tranchée), puis back du lot 5 sans toucher aux écrans : 1 migration, 5 modèles, Actions dans `Notes`, contrôles dans `Support/Notes`. Un examen ne se clôture que si toutes ses feuilles sont verrouillées. REC-012 à 014 conformes côté back ; AUT-002, 007, 008 et 013 conformes.
 - **2026-12-24** — D4 et D15 tranchées. Moteur de calcul écrit en PHP pur : conversion, absences, rattrapages, moyennes par matière et générale (deux méthodes), arrondi ou troncature, classement. Calculs en fractions exactes. Proposition de tables rédigée, aucune migration. D23 ouverte.
 - **2026-12-24** — Proposition acceptée (décision 0012, D21 et D23 tranchées), puis back du lot 6 sans toucher aux écrans : 1 migration, 7 modèles, Actions dans `Resultats`, lecture des notes dans `Support/Resultats`. Chaque calcul est une version ; l'officielle reste jusqu'à la validation de la suivante. REC-015 à 017 conformes côté back. Schéma et tests des résultats vérifiés sur SQLite et MariaDB. Règles de l'école préparées, à valider par le proviseur.
+- **2026-12-24** — Proposition du lot 7 rédigée : décisions, règles, seuils et parcours entièrement configurables, à la demande de l'utilisateur. Aucune migration. D24 ouverte.
+- **2026-12-24** — Proposition acceptée (décision 0013, D24 tranchée), puis back du lot 7 sans toucher aux écrans : 1 migration, 8 modèles, Actions dans `Progression`, moteur de règles dans `app/Calcul`. Aucun seuil dans le code. REC-008 et REC-018 conformes côté back. Schéma et tests vérifiés sur SQLite et MariaDB. L'énumération `DecisionDeliberation` (maquette) disparaîtra au branchement de l'écran.

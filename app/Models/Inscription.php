@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'date_effet',
     'decision_administrative',
     'validee_le',
+    'decision_id',
 ])]
 class Inscription extends Model
 {
@@ -60,6 +61,12 @@ class Inscription extends Model
     public function classeAnnuelle(): BelongsTo
     {
         return $this->belongsTo(ClasseAnnuelle::class);
+    }
+
+    /** Décision qui a préparé cette inscription (RB-DEL-008). @return BelongsTo<Decision, $this> */
+    public function decision(): BelongsTo
+    {
+        return $this->belongsTo(Decision::class);
     }
 
     /** @return HasMany<ChangementClasse, $this> */

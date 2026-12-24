@@ -25,7 +25,7 @@ tags: [cs2a, avancement]
 | 4 | Examens | M08 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
-| 7 | Délibérations et progression | M11, M05 | Moyenne | ⚪ à faire |
+| 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
 | 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
 | 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
@@ -43,7 +43,8 @@ tags: [cs2a, avancement]
 | Back, lot 4 | Tables, modèles et opérations faits (types, examens, sessions, épreuves, participants, présences, rattrapages, duplication) ; reste le branchement des écrans |
 | Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
 | Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
-| Back, lots 7 à 10 | À faire |
+| Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
+| Back, lots 8 à 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -321,26 +322,26 @@ Module : M10 · Prérequis : lot 5 validé, **règles de calcul arrêtées** · 
 Modules : M11, M05 · Prérequis : lot 6 validé, **règles de progression arrêtées**
 
 **Exigences**
-- [ ] F-DEL-001 Préparation
-- [ ] F-DEL-002 Proposition automatique de décisions
-- [ ] F-DEL-003 Délibération directe
-- [ ] F-DEL-005 Validation des décisions
-- [ ] F-DEL-006 Progression scolaire
-- [ ] F-ELE-004 Promotions
-- [ ] F-ELE-005 Redoublements
+- [/] F-DEL-001 Préparation — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-002 Proposition automatique de décisions — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-003 Délibération directe — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-005 Validation des décisions — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-DEL-006 Progression scolaire — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-ELE-004 Promotions — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
+- [/] F-ELE-005 Redoublements — back fait et testé (`ProgressionTest`) ; reste à brancher l'écran
 
 **Règles** : RB-DEL-001 à 008, RB-ELE-005, RB-ELE-006, RB-ANN-004
 
 **Livrables**
-- [ ] Dossiers de délibération
-- [ ] Propositions automatiques de décisions
+- [/] Dossiers de délibération (back)
+- [/] Propositions automatiques de décisions (back)
 - [ ] Écrans de décision et de validation par le proviseur
-- [ ] Préparation des inscriptions de l'année suivante
+- [/] Préparation des inscriptions de l'année suivante (back)
 
 **Scénarios**
-- [ ] REC-008 Promotion validée et nouvelle inscription préparée
-- [ ] REC-018 Décisions historisées
-- [ ] Une proposition automatique n'est jamais appliquée sans validation humaine habilitée
+- [/] REC-008 Promotion validée et nouvelle inscription préparée — conforme côté back (`Rec008A018ProgressionTest`) ; à rejouer depuis l'écran
+- [/] REC-018 Décisions historisées — conforme côté back (`Rec008A018ProgressionTest`) ; à rejouer depuis l'écran
+- [x] Une proposition automatique n'est jamais appliquée sans validation humaine habilitée
 
 ---
 
@@ -504,7 +505,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] Matières non évaluées, dispenses et notes éliminatoires — *lot 5*
 - [ ] Moyennes trimestrielles, semestrielles, annuelles et pondérations — *lot 6*
 - [ ] Règles de classement et critères de départage — *lot 6*
-- [ ] Seuils de passage, redoublement, passage conditionnel — *lot 7*
+- [/] Seuils de passage, redoublement, passage conditionnel — *lot 7* → configurables (décision 0013) ; valeurs à saisir par l'école
 - [ ] Conseils de classe : composition, votes, PV, recours — *lot 7 ou 12*
 - [ ] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8*
 - [ ] Politique de notification — *lot 9*

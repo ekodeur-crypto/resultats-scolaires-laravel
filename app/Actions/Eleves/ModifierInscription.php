@@ -35,6 +35,14 @@ final class ModifierInscription
                 $this->refuser('classe', 'Choisissez une classe ouverte de la même année.');
             }
 
+            $decision = $actuelle->decision;
+
+            // La décision fixe le niveau et la série ; seule la classe reste à choisir (décision 0013, P2).
+            if ($decision !== null && ($classe->niveau_id !== $decision->niveau_vise_id
+                || ($decision->serie_visee_id !== null && $classe->serie_id !== $decision->serie_visee_id))) {
+                $this->refuser('classe', 'Choisissez une classe du niveau et de la série décidés.');
+            }
+
             $valides = Validator::make($donnees, [
                 'date_effet' => ['required', 'date_format:Y-m-d',
                     'after_or_equal:'.$annee->date_debut->toDateString(), 'before_or_equal:'.$annee->date_fin->toDateString()],
