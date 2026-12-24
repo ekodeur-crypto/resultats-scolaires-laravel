@@ -39,6 +39,12 @@ final readonly class ContenuReleve
             ->whereHas('rangs.resultat', fn (Builder $q) => $q->where('calcul_id', $calcul->id))->orderByDesc('version')->first();
     }
 
+    /** Classement dont viennent les rangs de ces relevés. */
+    public function classement(): ?Classement
+    {
+        return $this->classement;
+    }
+
     /** @return list<string> relations à charger sur les résultats */
     public static function relations(): array
     {
@@ -64,7 +70,7 @@ final readonly class ContenuReleve
                 'date_naissance' => $eleve->date_naissance?->format('d/m/Y'), 'lieu_naissance' => $eleve->lieu_naissance,
             ],
             'annee' => $this->calcul->anneeScolaire->intitule,
-            'periode' => $this->calcul->portee === PorteeCalcul::Annee ? null : $this->calcul->periode->libelle,
+            'periode' => $this->calcul->portee === PorteeCalcul::Annee ? null : $this->calcul->periode?->libelle,
             'classe' => $this->calcul->classeAnnuelle->libelle,
             'base' => (string) Nombre::simple($this->calcul->base_commune),
             'periodes' => $periodes->map(fn (SourceResultat $s): array => [

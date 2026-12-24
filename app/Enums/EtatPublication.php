@@ -9,12 +9,14 @@ enum EtatPublication: string
 {
     case Publiee = 'publiee';
     case Suspendue = 'suspendue';
+    case Retiree = 'retiree';
 
     public function libelle(): string
     {
         return match ($this) {
             self::Publiee => 'Publiée',
             self::Suspendue => 'Suspendue',
+            self::Retiree => 'Retirée',
         };
     }
 
@@ -23,6 +25,7 @@ enum EtatPublication: string
         return match ($this) {
             self::Publiee => 'succes',
             self::Suspendue => 'alerte',
+            self::Retiree => 'neutre',
         };
     }
 
@@ -31,6 +34,7 @@ enum EtatPublication: string
         return match ($this) {
             self::Publiee => 'check-circle',
             self::Suspendue => 'alert',
+            self::Retiree => 'lock',
         };
     }
 }

@@ -27,7 +27,7 @@ tags: [cs2a, avancement]
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
 | 8 | Bulletins et documents | M12 | Élevée | 🟡 en cours (back fait sauf le bulletin, en attente du modèle) |
-| 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
+| 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
 | 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
 | 12 | Évolutions v1.1 (Should have) | — | Moyenne | ⚪ à faire |
@@ -45,7 +45,8 @@ tags: [cs2a, avancement]
 | Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
 | Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
 | Back, lot 8 | Relevés versionnés, listes, exports PDF et Excel faits ; restent le bulletin (modèle de l'école attendu) et le branchement des écrans |
-| Back, lots 9 et 10 | À faire |
+| Back, lot 9 | Tables, modèles et opérations faits (contrôle, publication, suspension, retrait, correction, consultation par les familles, notifications internes) ; reste le branchement des écrans |
+| Back, lot 10 | À faire |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -66,7 +67,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 10 / 15 |
+| Scénarios AUT conformes | 14 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -375,33 +376,33 @@ Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarr
 Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J4**
 
 **Exigences**
-- [ ] F-PUB-001 Préparation
-- [ ] F-PUB-002 Contrôle préalable
-- [ ] F-PUB-003 Publication immédiate
-- [ ] F-PUB-005 Gestion du périmètre
-- [ ] F-PUB-007 Historique des publications
-- [ ] F-COM-001 Notifications internes
-- [ ] F-COM-004 Gestion des déclencheurs
-- [ ] F-AUD-005 Journal des validations et publications
-- [ ] Espaces élève et parent (consultation)
+- [/] F-PUB-001 Préparation — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-002 Contrôle préalable — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-003 Publication immédiate — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-005 Gestion du périmètre — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-007 Historique des publications — back fait et testé ; reste à brancher l'écran
+- [/] F-COM-001 Notifications internes — back fait et testé ; reste à brancher l'écran
+- [/] F-COM-004 Gestion des déclencheurs — back fait et testé ; reste à brancher l'écran
+- [/] F-AUD-005 Journal des validations et publications — back fait et testé ; reste à brancher l'écran
+- [/] Espaces élève et parent (consultation) — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-PUB-001 à 004, RB-PUB-007 à 009, RB-COM-001 à 004, RB-COM-006, RB-ADM-006
 
 **Livrables**
-- [ ] Préparation et publication des résultats
-- [ ] Espace élève et espace parent
-- [ ] Notifications internes
-- [ ] Correction après publication avec gestion des versions
+- [/] Préparation et publication des résultats
+- [/] Espace élève et espace parent
+- [/] Notifications internes
+- [/] Correction après publication avec gestion des versions
 
 **Scénarios**
-- [ ] REC-020 Seuls les résultats autorisés sont diffusés
-- [ ] REC-021 Un élève ne voit que ses propres résultats
-- [ ] REC-022 Un parent ne voit que les enfants associés
-- [ ] REC-023 Correction après publication, historique et versions conservés
-- [ ] AUT-003 Un enseignant ne peut pas publier de résultats
-- [ ] AUT-004 Un parent accède à ses enfants associés
-- [ ] AUT-005 Un parent n'accède à aucun autre élève
-- [ ] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève
+- [/] REC-020 Seuls les résultats autorisés sont diffusés — conforme côté back
+- [/] REC-021 Un élève ne voit que ses propres résultats — conforme côté back
+- [/] REC-022 Un parent ne voit que les enfants associés — conforme côté back
+- [/] REC-023 Correction après publication, historique et versions conservés — conforme côté back
+- [x] AUT-003 Un enseignant ne peut pas publier de résultats
+- [x] AUT-004 Un parent accède à ses enfants associés
+- [x] AUT-005 Un parent n'accède à aucun autre élève
+- [x] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève — testé avec le relevé publié ; à rejouer avec le bulletin
 
 ---
 
@@ -477,7 +478,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] F-DOC-004 Procès-verbaux
 - [ ] F-DOC-006 Modèles
 - [ ] F-PUB-004 Publication programmée
-- [ ] F-PUB-006
+- [/] F-PUB-006 — back fait au lot 9 (décision 0015)
 - [ ] F-COM-002 Email
 - [ ] F-COM-003 SMS
 - [ ] F-COM-005
@@ -524,3 +525,4 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 | 5 | 0 | Majeure | Associer un enfant prenait le premier nom ressemblant : risque de montrer un autre élève au parent (SEC-003) | Corrigée le 22/12, avec test |
 | 6 | 0 | Mineure | Publication programmée sans date : message caché derrière la confirmation | Corrigée le 22/12, avec test |
 | 7 | 0 | Mineure | Délibération : motif annoncé obligatoire, mais ni saisissable ni vérifié. Champ ajouté, à faire valider (non maquetté) | Corrigée le 22/12, avec test |
+| 8 | 1 | Mineure | `auth/verifiez-email.blade.php` (PR n° 10) n'est affiché par aucune route, ses liens visent `connexion.php` et `mot-de-passe-oublie.php` (erreur 404), et il n'utilise ni gabarit ni composants | Corrigée le 24/12 : écran retiré |

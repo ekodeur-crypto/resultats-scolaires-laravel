@@ -2,17 +2,15 @@
 
 namespace App\Actions\Documents;
 
+use App\Actions\Concerns\ProduitReleves;
 use App\Actions\Concerns\RefuseOperation;
-use App\Enums\TypeDocument;
 use App\Models\AnneeScolaire;
-use App\Models\Calcul;
 use App\Models\ClasseAnnuelle;
 use App\Models\Document;
 use App\Models\Inscription;
 use App\Models\Periode;
 use App\Models\Resultat;
 use App\Models\User;
-use App\Support\Audit\Journal;
 use App\Support\Autorisation\Autorisation;
 use App\Support\Documents\ContenuReleve;
 use App\Support\Resultats\ControleCalcul;
@@ -28,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class GenererReleves
 {
-    use RefuseOperation;
+    use ProduitReleves, RefuseOperation;
 
     /** @return Collection<int, Document> relevés à jour, un par élève que ce compte peut atteindre */
     public function executer(User $auteur, Periode|AnneeScolaire $source, ClasseAnnuelle $classe, ?Inscription $eleve = null): Collection
@@ -53,36 +51,7 @@ final class GenererReleves
                 $this->refuser('calcul', 'Des notes ou des règles ont changé depuis ces résultats : refaites le calcul.');
             }
 
-            return $this->produire($auteur, $calcul, $resultats);
-        });
-    }
-
-    /**
-     * @param  Collection<int, Resultat>  $resultats
-     * @return Collection<int, Document>
-     */
-    private function produire(User $auteur, Calcul $calcul, Collection $resultats): Collection
-    {
-        $contenus = new ContenuReleve($calcul);
-
-        return $resultats->map(function (Resultat $resultat) use ($auteur, $calcul, $contenus): Document {
-            $cle = ['type' => TypeDocument::Releve, 'inscription_id' => $resultat->inscription_id, 'periode_id' => $calcul->periode_id];
-            $contenu = json_encode($contenus->pour($resultat), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-            $empreinte = hash('sha256', $contenu);
-            $dernier = Document::query()->where($cle)->orderByDesc('version')->first();
-
-            if ($dernier?->empreinte === $empreinte) {
-                return $dernier;
-            }
-
-            $document = Document::query()->create([
-                ...$cle, 'resultat_id' => $resultat->id, 'version' => ($dernier->version ?? 0) + 1,
-                'contenu' => $contenu, 'empreinte' => $empreinte, 'genere_par_id' => $auteur->id, 'genere_le' => now(),
-            ]);
-            Journal::operation('documents.generer_releves', "document:{$document->id}", $auteur,
-                $dernier === null ? null : ['version' => $dernier->version], ['version' => $document->version, 'resultat_id' => $resultat->id]);
-
-            return $document;
+            return $this->produireReleves($auteur, $calcul, $resultats);
         });
     }
 }

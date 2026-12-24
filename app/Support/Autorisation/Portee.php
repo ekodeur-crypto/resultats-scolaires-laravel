@@ -16,6 +16,7 @@ use App\Models\ClasseAnnuelle;
 use App\Models\Classement;
 use App\Models\Decision;
 use App\Models\Deliberation;
+use App\Models\DemandeCorrection;
 use App\Models\Document;
 use App\Models\Eleve;
 use App\Models\Enseignant;
@@ -28,8 +29,10 @@ use App\Models\Note;
 use App\Models\ParentEleve;
 use App\Models\ParticipationEpreuve;
 use App\Models\Perimetre;
+use App\Models\PublicationClasse;
 use App\Models\Resultat;
 use App\Models\ResultatMatiere;
+use App\Models\ResultatPublie;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,6 +86,8 @@ final class Portee
             // Les examens de ses classes, dans ses matières, une fois la configuration validée (MP-001 § 3.7).
             Examen::class => self::diffuses($q)->whereHas('matieres', fn (Builder $m) => $enseigne($m->where('active', true))),
             EpreuveClasse::class => $enseigne($q),
+            // L'état des publications de ses classes, sans les résultats des autres matières.
+            PublicationClasse::class => $q->whereIn($q->qualifyColumn('classe_annuelle_id'), $affectations()->select('classe_annuelle_id')),
             Epreuve::class => $q->whereHas('classes', $enseigne),
             ParticipationEpreuve::class => $q->whereHas('epreuveClasse', $enseigne),
             Note::class => $q->whereHas('presence.epreuveClasse', $enseigne),
@@ -96,12 +101,13 @@ final class Portee
         });
     }
 
-    /** Élève : lui seul. Ses notes, ses résultats, ses documents et sa décision ne s'ouvrent qu'une fois publiées (lot 9). */
+    /** Élève : lui seul. Ses notes, ses résultats et sa décision ne se lisent que dans ce qui est publié (RB-PUB-001, RB-ADM-006). */
     public static function personnelle(User $compte): self
     {
         return new self(fn (Builder $q) => match ($q->getModel()::class) {
             Eleve::class => $q->where($q->qualifyColumn('user_id'), $compte->id),
             Inscription::class => $q->whereHas('eleve', fn (Builder $e) => $e->where('user_id', $compte->id)),
+            ResultatPublie::class => ResultatPublie::visibles($q)->whereHas('inscription.eleve', fn (Builder $e) => $e->where('user_id', $compte->id)),
             AnneeScolaire::class => $q->whereHas('inscriptions.eleve', fn (Builder $e) => $e->where('user_id', $compte->id)),
             Examen::class => self::diffuses($q)->whereHas('participations', fn (Builder $p) => $p->where('statut', StatutParticipation::Active)
                 ->whereHas('inscription.eleve', fn (Builder $e) => $e->where('user_id', $compte->id))),
@@ -121,6 +127,7 @@ final class Portee
             ParentEleve::class => $q->where($q->qualifyColumn('user_id'), $compte->id),
             Eleve::class => $q->whereIn($q->qualifyColumn('id'), $enfants()),
             Inscription::class => $q->whereIn($q->qualifyColumn('eleve_id'), $enfants()),
+            ResultatPublie::class => ResultatPublie::visibles($q)->whereHas('inscription', fn (Builder $i) => $i->whereIn('eleve_id', $enfants())),
             AnneeScolaire::class => $q->whereHas('inscriptions', fn (Builder $i) => $i->whereIn('eleve_id', $enfants())),
             Examen::class => self::diffuses($q)->whereHas('participations', fn (Builder $p) => $p->where('statut', StatutParticipation::Active)
                 ->whereHas('inscription', fn (Builder $i) => $i->whereIn('eleve_id', $enfants()))),
@@ -201,6 +208,11 @@ final class Portee
                 ? $q->whereHas('inscription', $parClasse)
                 : $q->whereHas('calcul', $parClasse),
             Document::class => $q->whereHas('resultat', $parClasse),
+            PublicationClasse::class => $q->whereHas('classeAnnuelle', $parClasse),
+            ResultatPublie::class => $p->type === TypePerimetre::Eleve
+                ? $q->whereHas('inscription', $parClasse)
+                : $q->whereHas('publicationClasse', $parClasse),
+            DemandeCorrection::class => $q->whereHas('presence', $parClasse),
             ResultatMatiere::class => $p->type === TypePerimetre::Matiere
                 ? $q->where('matiere_id', $p->matiere_id)
                 : $q->whereHas('resultat', $parClasse),
