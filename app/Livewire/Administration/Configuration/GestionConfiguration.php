@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Administration\Configuration;
 
+use App\Support\Bulletins\ContenuBulletin;
 use App\Support\DonneesDemoConfiguration;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -11,7 +12,7 @@ use Livewire\Component;
 /**
  * Configuration de l'établissement : identité, calcul, bulletin, notifications, en quatre onglets
  * (maquettes « Configuration · Établissement », « Calcul », « Bulletin », « Notifications »).
- * MAQUETTE : rien n'est enregistré. L'onglet est dans l'adresse (?onglet=calcul).
+ * MAQUETTE : rien n'est enregistré, sauf le bulletin, réglé dans EditerBulletin. L'onglet est dans l'adresse (?onglet=calcul).
  *
  * Les règles de calcul s'appliquent aux nouveaux examens ; les examens ouverts conservent leur configuration
  * (RB-CFG-002). Les notifications ne contiennent jamais les notes : elles invitent à consulter l'application.
@@ -32,13 +33,6 @@ class GestionConfiguration extends Component
     /** @var array<string, string> */
     public array $calcul = [];
 
-    /** @var array<string, bool> */
-    public array $contenu = [];
-
-    public string $intitule = 'Bulletin de notes';
-
-    public string $signataire = 'Le Proviseur';
-
     /** @var array<string, array{eleve: bool, parent: bool, courriel: bool}> */
     public array $notifications = [];
 
@@ -50,10 +44,6 @@ class GestionConfiguration extends Component
 
         $this->etablissement = DonneesDemoConfiguration::etablissement();
         $this->calcul = DonneesDemoConfiguration::calcul();
-
-        foreach (DonneesDemoConfiguration::contenuBulletin() as $cle => $ligne) {
-            $this->contenu[$cle] = $ligne['actif'];
-        }
 
         foreach (DonneesDemoConfiguration::notifications() as $cle => $ligne) {
             $this->notifications[$cle] = ['eleve' => $ligne['eleve'], 'parent' => $ligne['parent'], 'courriel' => $ligne['courriel']];
@@ -104,24 +94,6 @@ class GestionConfiguration extends Component
         $this->enregistre('Règles de calcul enregistrées');
     }
 
-    public function enregistrerBulletin(): void
-    {
-        $this->authorize('configuration.configurer_bulletins');
-
-        $this->validate([
-            'intitule' => ['required', 'string', 'max:120'],
-            'signataire' => ['required', 'string', 'max:120'],
-            'contenu.*' => ['boolean'],
-        ], [
-            'intitule.required' => 'Indiquez l’intitulé du document.',
-            'signataire.required' => 'Indiquez le signataire.',
-        ]);
-
-        $this->contenu = array_intersect_key($this->contenu, DonneesDemoConfiguration::contenuBulletin());
-
-        $this->enregistre('Modèle du bulletin enregistré');
-    }
-
     public function enregistrerNotifications(): void
     {
         $this->authorize('notifications.configurer');
@@ -150,7 +122,7 @@ class GestionConfiguration extends Component
                 'notifications' => 'Notifications automatiques',
             ],
             'optionsCalcul' => DonneesDemoConfiguration::optionsCalcul(),
-            'libellesContenu' => array_map(fn (array $l): string => $l['libelle'], DonneesDemoConfiguration::contenuBulletin()),
+            'modeleBulletin' => ContenuBulletin::modele(),
             'declencheurs' => array_map(fn (array $l): string => $l['libelle'], DonneesDemoConfiguration::notifications()),
         ]);
     }

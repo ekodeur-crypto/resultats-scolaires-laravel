@@ -44,7 +44,7 @@ final class DupliquerExamen
 
         return $this->dansAnnee($periode->annee_scolaire_id, function () use ($auteur, $source, $periode, $valides, $anciennes, $nouvelles): Examen {
             $matieres = $source->matieres()->where('active', true)->distinct()->pluck('matiere_id')->all();
-            $examen = $this->construire($auteur, $periode->refresh(), $source->type, $valides + $source->only(['coefficient', 'regle_rattrapage']), $nouvelles->values(), $matieres);
+            $examen = $this->construire($auteur, $periode->refresh(), $source->type, $valides + $source->only(['nature', 'coefficient', 'regle_rattrapage']), $nouvelles->values(), $matieres);
             $correspondance = $anciennes->mapWithKeys(fn (ClasseAnnuelle $c): array => [$c->id => $nouvelles[$c->classe_id]->id]);
 
             $epreuves = $source->epreuves()->where('active', true)->whereNull('epreuve_initiale_id')->with(['classes' => fn ($q) => $q->where('active', true)])->orderBy('id')->get();

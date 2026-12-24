@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActionHorsBareme;
+use App\Enums\NatureExamen;
 use App\Enums\RegleRattrapage;
 use App\Enums\RegleStatut;
 use App\Enums\StatutExamen;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'date_debut',
     'date_fin',
     'statut',
+    'nature',
     'coefficient',
     'base_commune',
     'regle_absence_justifiee',
@@ -48,6 +50,7 @@ class Examen extends Model
     protected function casts(): array
     {
         return [
+            'nature' => NatureExamen::class,
             'date_debut' => 'date',
             'date_fin' => 'date',
             'statut' => StatutExamen::class,

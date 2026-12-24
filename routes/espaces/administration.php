@@ -17,6 +17,7 @@ use App\Livewire\Administration\Acces\ModifierUtilisateur;
 use App\Livewire\Administration\Acces\PermissionsProfil;
 use App\Livewire\Administration\Annees\CreerAnnee;
 use App\Livewire\Administration\Archives\GestionArchives;
+use App\Livewire\Administration\Configuration\EditerBulletin;
 use App\Livewire\Administration\Configuration\GestionConfiguration;
 use App\Livewire\Administration\Deliberations\DeliberationClasse;
 use App\Livewire\Administration\Documents\ListeDocuments;
@@ -88,6 +89,7 @@ Route::get('/acces/utilisateurs/{utilisateur}/modifier', ModifierUtilisateur::cl
 Route::get('/acces/profils/{profil}/permissions', PermissionsProfil::class)->name('acces.profils.permissions');
 
 Route::get('/configuration', GestionConfiguration::class)->name('configuration.index');
+Route::get('/configuration/bulletin', EditerBulletin::class)->name('configuration.bulletin');
 Route::get('/configuration/notifications/historique', [ConfigurationController::class, 'historiqueNotifications'])->name('configuration.notifications.historique');
 
 Route::get('/archives', GestionArchives::class)->name('archives.index');

@@ -5,7 +5,7 @@ namespace Tests\Feature\Autorisations;
 use App\Actions\Administration\Droits\AttribuerPermission;
 use App\Actions\AnneesScolaires\ActiverAnnee;
 use App\Actions\AnneesScolaires\AnnulerReprise;
-use App\Actions\AnneesScolaires\DefinirTrimestres;
+use App\Actions\AnneesScolaires\DefinirPeriodes;
 use App\Actions\AnneesScolaires\ModifierAnnee;
 use App\Actions\AnneesScolaires\PreparerReprise;
 use App\Actions\AnneesScolaires\ValiderReprise;
@@ -127,7 +127,7 @@ class Aut015AncienneAnneeTest extends TestCase
     {
         return [
             [ModifierAnnee::class, [$this->ancienne, ['intitule' => 'Autre', ...$dates]]],
-            [DefinirTrimestres::class, [$this->ancienne, [$dates, $dates, $dates]]],
+            [DefinirPeriodes::class, [$this->ancienne, [$dates, $dates, $dates]]],
             [ActiverAnnee::class, [$this->ancienne]],
             [PreparerReprise::class, [AnneeScolaire::courante(), $this->ancienne, []]],
             [ValiderReprise::class, [$reprise]],

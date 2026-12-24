@@ -4,7 +4,7 @@ namespace Tests\Feature\Recette;
 
 use App\Actions\AnneesScolaires\ActiverAnnee;
 use App\Actions\AnneesScolaires\CreerAnnee;
-use App\Actions\AnneesScolaires\DefinirTrimestres;
+use App\Actions\AnneesScolaires\DefinirPeriodes;
 use App\Enums\StatutAnnee;
 use App\Models\AnneeScolaire;
 use App\Models\Inscription;
@@ -27,7 +27,7 @@ class Rec003CreationAnneeTest extends TestCase
         $this->assertSame(StatutAnnee::EnPreparation, $annee->statut);
         $this->assertTrue(AnneeScolaire::courante()->is($ancienne));
 
-        app(DefinirTrimestres::class)->executer($proviseur, $annee, [
+        app(DefinirPeriodes::class)->executer($proviseur, $annee, [
             ['date_debut' => '2026-09-01', 'date_fin' => '2026-12-18'],
             ['date_debut' => '2027-01-04', 'date_fin' => '2027-03-26'],
             ['date_debut' => '2027-04-12', 'date_fin' => '2027-07-15'],

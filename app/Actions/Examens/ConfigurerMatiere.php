@@ -21,10 +21,10 @@ final class ConfigurerMatiere
     public function executer(User $auteur, Examen $examen, ClasseAnnuelle $classe, Matiere $matiere, array $donnees, ?string $motif = null): ExamenMatiere
     {
         $valides = Validator::make($donnees, [
-            'coefficient' => ['sometimes', 'required', ...self::DECIMAL],
+            'coefficient' => ['sometimes', 'required', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D'],
             'obligatoire' => ['sometimes', 'boolean'],
             'active' => ['sometimes', 'boolean'],
-        ], ['coefficient.not_regex' => 'Un coefficient est supérieur à zéro.'])->validate();
+        ])->validate();
 
         return $this->modifierExamen($auteur, $examen, 'examens.modifier', $motif, function (Examen $actuel) use ($auteur, $classe, $matiere, $valides, $motif): ExamenMatiere {
             if (! $actuel->classes()->where(['classe_annuelle_id' => $classe->id, 'active' => true])->exists()) {

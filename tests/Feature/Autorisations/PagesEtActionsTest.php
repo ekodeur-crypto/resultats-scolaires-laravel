@@ -8,6 +8,7 @@ use App\Livewire\Administration\Acces\GestionAcces;
 use App\Livewire\Administration\Acces\PermissionsProfil;
 use App\Livewire\Administration\Annees\CreerAnnee;
 use App\Livewire\Administration\Archives\GestionArchives;
+use App\Livewire\Administration\Configuration\EditerBulletin;
 use App\Livewire\Administration\Configuration\GestionConfiguration;
 use App\Livewire\Administration\Deliberations\DeliberationClasse;
 use App\Livewire\Administration\Eleves\AssocierEnfants;
@@ -125,7 +126,9 @@ class PagesEtActionsTest extends TestCase
         yield 'créer une sauvegarde' => [GestionArchives::class, [], 'creerSauvegarde'];
         yield 'identité' => [GestionConfiguration::class, [], 'enregistrerEtablissement'];
         yield 'calcul' => [GestionConfiguration::class, [], 'enregistrerCalcul'];
-        yield 'bulletin' => [GestionConfiguration::class, [], 'enregistrerBulletin'];
+        yield 'bulletin' => [EditerBulletin::class, [], 'enregistrer'];
+        yield 'reprendre un bulletin' => [EditerBulletin::class, [], 'reprendre', [1]];
+        yield 'aperçu du bulletin' => [EditerBulletin::class, [], 'telechargerApercu'];
         yield 'notifications' => [GestionConfiguration::class, [], 'enregistrerNotifications'];
         yield 'valider les décisions' => [DeliberationClasse::class, ['classe' => '6e-a'], 'validerLesDecisions'];
         yield 'choisir un enfant' => [AssocierEnfants::class, ['parent' => 'dogbe-kossi'], 'choisir', ['x']];

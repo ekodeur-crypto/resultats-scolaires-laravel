@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\NatureExamen;
 use App\Enums\RegleRattrapage;
 use App\Models\Concerns\NonSupprimable;
 use Database\Factories\TypeExamenFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'code',
     'libelle',
+    'nature',
     'coefficient_defaut',
     'regle_rattrapage_defaut',
     'actif',
@@ -29,6 +31,7 @@ class TypeExamen extends Model
     protected function casts(): array
     {
         return [
+            'nature' => NatureExamen::class,
             'coefficient_defaut' => 'decimal:2',
             'regle_rattrapage_defaut' => RegleRattrapage::class,
             'actif' => 'boolean',

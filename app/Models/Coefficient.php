@@ -47,9 +47,9 @@ class Coefficient extends Model
     protected static function booted(): void
     {
         static::saving(function (self $coefficient): void {
-            // Comparé après arrondi à deux décimales, comme en base : 0,001 est refusé aussi.
-            if ((float) $coefficient->valeur <= 0) {
-                throw new LogicException('Un coefficient est strictement positif (RB-PED-003).');
+            // Zéro : la matière s'affiche sans compter dans la moyenne générale.
+            if ((float) $coefficient->valeur < 0) {
+                throw new LogicException('Un coefficient n’est pas négatif (RB-PED-003, décision 0017).');
             }
         });
     }

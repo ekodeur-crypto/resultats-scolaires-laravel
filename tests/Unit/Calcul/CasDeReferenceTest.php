@@ -15,6 +15,7 @@ use App\Calcul\Tentative;
 use App\Enums\MethodeGenerale;
 use App\Enums\MethodeMoyenne;
 use App\Enums\ModePresentation;
+use App\Enums\NatureExamen;
 use App\Enums\NumerotationRang;
 use App\Enums\RegleRattrapage;
 use App\Enums\RegleStatut;
@@ -227,5 +228,26 @@ class CasDeReferenceTest extends TestCase
         return ResultatEleve::calculer(array_map(fn (array $m): MatiereEvaluee => new MatiereEvaluee($m[0], array_map(
             fn (array $e): ExamenEvalue => new ExamenEvalue($this->regles(), array_map(
                 fn (Tentative|array $t): Evaluation => is_array($t) ? new Evaluation($t[0], $t[1]) : new Evaluation($t), $e[1]), $e[0]), $m[1])), $matieres), $matiere, $generale);
+    }
+
+    /** Décision 0017 : un vrai bulletin 2020-2021 de l'école. Moyenne de classe et composition comptent autant ; l'Ewé, coefficient 0, ne compte pas. */
+    public function test_le_calcul_retrouve_un_vrai_bulletin_de_l_ecole(): void
+    {
+        $regles = new ReglesNotes('20', RegleStatut::ExclureDuCalcul, RegleStatut::CompterZero, RegleStatut::ExclureDuCalcul, RegleStatut::CompterZero);
+        // Notes de classe, composition, coefficient, moyenne imprimée.
+        $bulletin = [
+            'pct' => [['20', '20'], '18', '2', '19.00'], 'svt' => [['16.5', '19'], '17', '2', '17.38'], 'maths' => [['18', '15'], '15.5', '2', '16.00'],
+            'francais' => [['13', '15'], '20', '3', '17.00'], 'anglais' => [['17.5', '17.5'], '17', '2', '17.25'], 'ecm' => [['18', '20'], '19.5', '2', '19.25'],
+            'histoire' => [['18.5', '19'], '17.5', '2', '18.13'], 'musique' => [['20'], '20', '1', '20.00'], 'menager' => [['14'], '16', '1', '15.00'],
+            'ewe' => [[], '19', '0', '19.00'], 'eps' => [['15'], '16', '1', '15.50'],
+        ];
+        $matieres = array_map(fn (array $m): MatiereEvaluee => new MatiereEvaluee($m[2], [
+            ...array_map(fn (string $n): ExamenEvalue => new ExamenEvalue($regles, [new Evaluation($this->note($n))], nature: NatureExamen::Classe), $m[0]),
+            new ExamenEvalue($regles, [new Evaluation($this->note($m[1]))]),
+        ]), $bulletin);
+        $resultat = ResultatEleve::calculer($matieres, MethodeMoyenne::Ponderee, MethodeGenerale::ParMatiere, ['classe' => '1', 'composition' => '1']);
+
+        $this->assertSame(array_map(fn (array $m): string => $m[3], $bulletin), array_map(fn ($m): string => $this->officielle($m->moyenne, 2), $resultat->matieres));
+        $this->assertSame('17.53', $this->officielle($resultat->moyenne, 2));
     }
 }

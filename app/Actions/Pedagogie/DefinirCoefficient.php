@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 /**
  * Fixe ou change un coefficient (F-PED-005, RB-PED-003, RB-PED-004). Le premier vaut dès le début de l'année. Ensuite,
  * un changement ferme l'ancien la veille et ne vaut jamais pour des jours déjà passés (RB-PED-005).
+ * Zéro : la matière s'affiche au bulletin sans compter dans la moyenne générale (décision 0017).
  */
 final class DefinirCoefficient
 {
@@ -27,10 +28,10 @@ final class DefinirCoefficient
         Autorisation::exigerPartout($auteur, 'configuration.configurer_coefficients');
 
         $valides = Validator::make($donnees, [
-            'valeur' => ['bail', 'required', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D', 'not_regex:/^0+([.,]0+)?$/D'],
+            'valeur' => ['bail', 'required', 'string', 'regex:/^\d{1,3}([.,]\d{1,2})?$/D'],
             'applicable_du' => ['nullable', 'date_format:Y-m-d'],
             'motif' => ['nullable', 'string', 'max:1000'],
-        ], ['valeur.not_regex' => 'Un coefficient est supérieur à zéro.'])->validate();
+        ])->validate();
 
         return $this->dansAnnee($matiere->annee_scolaire_id, function (AnneeScolaire $annee) use ($auteur, $matiere, $valides): Coefficient {
             $dernier = Coefficient::query()->where('matiere_enseignee_id', $matiere->id)->orderByDesc('applicable_du')->first();

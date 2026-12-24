@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Hors de storage/app/public : ces fichiers ne sont jamais servis (décision 0016).
+        'sauvegardes' => [
+            'driver' => 'local',
+            'root' => env('SAUVEGARDE_DOSSIER', storage_path('app/sauvegardes')),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

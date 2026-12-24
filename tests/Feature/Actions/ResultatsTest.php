@@ -260,7 +260,7 @@ class ResultatsTest extends TestCase
         ParametresCalcul::query()->toBase()->delete();
         $this->seed(ReglesCalculSeeder::class);
         [$notation, $calcul] = [ParametresNotation::sole(), ParametresCalcul::sole()];
-        $this->assertSame(['compter_zero', 'compter_zero', 3, false], [$notation->regle_absence_injustifiee->value, $notation->regle_non_evalue->value, $calcul->nombre_decimales, (bool) $calcul->est_courante]);
+        $this->assertSame(['compter_zero', 'compter_zero', 2, '1.00', '1.00', false], [$notation->regle_absence_injustifiee->value, $notation->regle_non_evalue->value, $calcul->nombre_decimales, $calcul->poids_classe, $calcul->poids_composition, (bool) $calcul->est_courante]);
         $this->fait(ValiderParametres::class, $notation);
         $this->fait(ValiderParametres::class, $calcul);
         $this->assertTrue($calcul->fresh()->est_courante);

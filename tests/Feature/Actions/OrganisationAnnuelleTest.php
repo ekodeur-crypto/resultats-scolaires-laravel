@@ -112,7 +112,7 @@ class OrganisationAnnuelleTest extends TestCase
         $this->erreurSur('matiere', $associer(['classe_annuelle_id' => $classe->id]));
     }
 
-    /** RB-PED-003 : jamais nul, jamais négatif, jamais arrondi en silence. */
+    /** RB-PED-003 : jamais négatif, jamais arrondi en silence. */
     #[DataProvider('coefficientsRefuses')]
     public function test_un_coefficient_incorrect_est_refuse(string $valeur): void
     {
@@ -124,8 +124,6 @@ class OrganisationAnnuelleTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function coefficientsRefuses(): iterable
     {
-        yield 'zéro' => ['0'];
-        yield 'zéro décimal' => ['0,00'];
         yield 'négatif' => ['-1'];
         yield 'trois décimales' => ['1.005'];
         yield 'texte' => ['deux'];

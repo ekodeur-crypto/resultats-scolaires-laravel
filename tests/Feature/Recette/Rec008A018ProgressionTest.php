@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Recette;
 
+use App\Actions\Deliberations\PreparerInscriptions;
+use App\Actions\Deliberations\ProposerDecision;
+use App\Actions\Deliberations\ValiderDeliberation;
 use App\Actions\Eleves\ChangerStatutInscription;
 use App\Actions\Eleves\ModifierInscription;
-use App\Actions\Progression\PreparerInscriptions;
-use App\Actions\Progression\ProposerDecision;
-use App\Actions\Progression\ValiderDeliberation;
 use App\Enums\EtapeDecision;
 use App\Enums\StatutDecision;
 use App\Enums\StatutInscription;

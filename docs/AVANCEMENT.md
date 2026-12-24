@@ -26,9 +26,9 @@ tags: [cs2a, avancement]
 | 5 | Saisie et validation des notes | M09, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 6 | Moteur de calcul des résultats | M10 | **Très élevée** | 🟡 en cours (back fait, écrans à brancher) |
 | 7 | Délibérations et progression | M11, M05 | Moyenne | 🟡 en cours (back fait, écrans à brancher) |
-| 8 | Bulletins et documents | M12 | Élevée | ⚪ à faire |
-| 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | ⚪ à faire |
-| 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | ⚪ à faire |
+| 8 | Bulletins et documents | M12 | Élevée | 🟡 en cours (back et éditeur du bulletin faits, autres écrans à brancher) |
+| 9 | Publication, consultation et notifications | M13, M14, M06, M17 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
+| 10 | Pilotage, archives et continuité | M15, M16, M18, M03 | Élevée | 🟡 en cours (back fait, écrans à brancher) |
 | 11 | Recette globale et mise en service | Tous | Moyenne | ⚪ à faire |
 | 12 | Évolutions v1.1 (Should have) | — | Moyenne | ⚪ à faire |
 
@@ -44,7 +44,9 @@ tags: [cs2a, avancement]
 | Back, lot 5 | Tables, modèles et opérations faits (saisie, contrôle, validation, verrouillage, correction, anomalies, appréciations) ; reste le branchement des écrans |
 | Back, lot 6 | Moteur, tables, modèles et opérations faits (calcul par examen, trimestre et année, validation, recalcul, classements) ; restent le branchement des écrans et la validation des règles par le proviseur |
 | Back, lot 7 | Tables, modèles et opérations faits (décisions, règles et parcours configurables, propositions, délibérations, inscriptions suivantes) ; restent le branchement des écrans et la saisie des règles par l'école |
-| Back, lots 8 à 10 | À faire |
+| Back, lot 8 | Bulletins, relevés versionnés, listes, exports PDF et Excel faits ; éditeur du bulletin branché ; reste le branchement des autres écrans |
+| Back, lot 9 | Tables, modèles et opérations faits (contrôle, publication, suspension, retrait, correction, consultation par les familles, notifications internes) ; reste le branchement des écrans |
+| Back, lot 10 | Tables, modèles et opérations faits (tableau de bord, statistiques, clôture, archives, sauvegardes, restauration) ; reste le branchement des écrans et un essai complet sur la recette |
 
 Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV signé)
 
@@ -65,7 +67,7 @@ Statuts : ⚪ à faire · 🟡 en cours · 🔵 en recette · 🟢 validé (PV s
 | Exigences Must have livrées et validées | 1 / 94 |
 | Exigences Should have livrées | 0 / 20 |
 | Scénarios REC conformes | 0 / 26 |
-| Scénarios AUT conformes | 9 / 15 |
+| Scénarios AUT conformes | 15 / 15 |
 | Anomalies ouvertes (bloquante / majeure / mineure) | 0 / 0 / 1 |
 
 ---
@@ -350,22 +352,22 @@ Modules : M11, M05 · Prérequis : lot 6 validé, **règles de progression arrê
 Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarrer en parallèle du lot 7 pour F-DOC-002/003
 
 **Exigences**
-- [ ] F-DOC-001 Génération des bulletins
-- [ ] F-DOC-002 Relevés de notes
-- [ ] F-DOC-003 Listes pédagogiques
-- [ ] F-DOC-005 Exportation
+- [/] F-DOC-001 Génération des bulletins — back et éditeur du modèle faits et testés ; reste à brancher l'écran de génération
+- [/] F-DOC-002 Relevés de notes — back fait et testé ; reste à brancher l'écran
+- [/] F-DOC-003 Listes pédagogiques — back fait et testé ; reste à brancher l'écran
+- [/] F-DOC-005 Exportation — PDF et Excel, back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-DOC-001 à 007, SEC-010
 
 **Livrables**
-- [ ] Bulletin conforme au modèle retenu par l'établissement
-- [ ] Relevés individuels, listes de classe et classements
-- [ ] Exports PDF et Excel
+- [/] Bulletin conforme au modèle retenu par l'établissement — d'après le modèle 2020-2021, à confirmer (D33)
+- [/] Relevés individuels, listes de classe et classements
+- [/] Exports PDF et Excel
 
 **Scénarios**
-- [ ] REC-019 Bulletin conforme au modèle
-- [ ] AUT-012 Un export hors périmètre est refusé
-- [ ] Un document généré correspond exactement aux résultats validés
+- [/] REC-019 Bulletin conforme au modèle — conforme côté back
+- [x] AUT-012 Un export hors périmètre est refusé
+- [/] Un document généré correspond exactement aux résultats validés — vrai pour les relevés et les bulletins
 
 ---
 
@@ -374,33 +376,33 @@ Module : M12 · Prérequis : lot 6 (relevés), lot 7 (bulletins) · Peut démarr
 Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J4**
 
 **Exigences**
-- [ ] F-PUB-001 Préparation
-- [ ] F-PUB-002 Contrôle préalable
-- [ ] F-PUB-003 Publication immédiate
-- [ ] F-PUB-005 Gestion du périmètre
-- [ ] F-PUB-007 Historique des publications
-- [ ] F-COM-001 Notifications internes
-- [ ] F-COM-004 Gestion des déclencheurs
-- [ ] F-AUD-005 Journal des validations et publications
-- [ ] Espaces élève et parent (consultation)
+- [/] F-PUB-001 Préparation — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-002 Contrôle préalable — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-003 Publication immédiate — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-005 Gestion du périmètre — back fait et testé ; reste à brancher l'écran
+- [/] F-PUB-007 Historique des publications — back fait et testé ; reste à brancher l'écran
+- [/] F-COM-001 Notifications internes — back fait et testé ; reste à brancher l'écran
+- [/] F-COM-004 Gestion des déclencheurs — back fait et testé ; reste à brancher l'écran
+- [/] F-AUD-005 Journal des validations et publications — back fait et testé ; reste à brancher l'écran
+- [/] Espaces élève et parent (consultation) — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-PUB-001 à 004, RB-PUB-007 à 009, RB-COM-001 à 004, RB-COM-006, RB-ADM-006
 
 **Livrables**
-- [ ] Préparation et publication des résultats
-- [ ] Espace élève et espace parent
-- [ ] Notifications internes
-- [ ] Correction après publication avec gestion des versions
+- [/] Préparation et publication des résultats
+- [/] Espace élève et espace parent
+- [/] Notifications internes
+- [/] Correction après publication avec gestion des versions
 
 **Scénarios**
-- [ ] REC-020 Seuls les résultats autorisés sont diffusés
-- [ ] REC-021 Un élève ne voit que ses propres résultats
-- [ ] REC-022 Un parent ne voit que les enfants associés
-- [ ] REC-023 Correction après publication, historique et versions conservés
-- [ ] AUT-003 Un enseignant ne peut pas publier de résultats
-- [ ] AUT-004 Un parent accède à ses enfants associés
-- [ ] AUT-005 Un parent n'accède à aucun autre élève
-- [ ] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève
+- [/] REC-020 Seuls les résultats autorisés sont diffusés — conforme côté back
+- [/] REC-021 Un élève ne voit que ses propres résultats — conforme côté back
+- [/] REC-022 Un parent ne voit que les enfants associés — conforme côté back
+- [/] REC-023 Correction après publication, historique et versions conservés — conforme côté back
+- [x] AUT-003 Un enseignant ne peut pas publier de résultats
+- [x] AUT-004 Un parent accède à ses enfants associés
+- [x] AUT-005 Un parent n'accède à aucun autre élève
+- [x] AUT-006 Un élève ne peut pas consulter le bulletin d'un autre élève — testé avec le relevé et le bulletin publiés
 
 ---
 
@@ -409,35 +411,35 @@ Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J
 Modules : M15, M16, M18, M03 · Prérequis : lot 9 validé, **durées de conservation arrêtées** · Jalon : **J5**
 
 **Exigences**
-- [ ] F-STA-001 Tableau de bord administratif
-- [ ] F-STA-002 Statistiques des résultats
-- [ ] F-ARC-001 Archivage par année
-- [ ] F-ARC-002 Conservation des examens
-- [ ] F-ARC-003 Conservation des résultats
-- [ ] F-ARC-004 Conservation des bulletins
-- [ ] F-ARC-005 Consultation des archives
-- [ ] F-ARC-006 Protection des archives
-- [ ] F-SAU-001 Sauvegardes automatiques
-- [ ] F-SAU-002 Sauvegardes critiques
-- [ ] F-SAU-003 Versions
-- [ ] F-SAU-004 Vérification d'intégrité
-- [ ] F-SAU-005 Restauration contrôlée
-- [ ] F-SAU-006 Stockage séparé
-- [ ] F-ANN-005 Clôture d'une année scolaire
+- [/] F-STA-001 Tableau de bord administratif — back fait et testé ; reste à brancher l'écran
+- [/] F-STA-002 Statistiques des résultats — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-001 Archivage par année — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-002 Conservation des examens — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-003 Conservation des résultats — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-004 Conservation des bulletins — fait pour les relevés, les bulletins et leurs versions
+- [/] F-ARC-005 Consultation des archives — back fait et testé ; reste à brancher l'écran
+- [/] F-ARC-006 Protection des archives — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-001 Sauvegardes automatiques — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-002 Sauvegardes critiques — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-003 Versions — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-004 Vérification d'intégrité — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-005 Restauration contrôlée — back fait et testé ; reste à brancher l'écran
+- [/] F-SAU-006 Stockage séparé — prêt côté back ; il manque un vrai deuxième emplacement (D6)
+- [/] F-ANN-005 Clôture d'une année scolaire — back fait et testé ; reste à brancher l'écran
 
 **Règles** : RB-STA-001 à 005, RB-ARC-001 à 006, RB-SAU-001 à 006, RB-ANN-005
 
 **Livrables**
-- [ ] Tableau de bord de la direction
-- [ ] Consultation des archives selon les permissions
-- [ ] Dispositif de sauvegarde et procédure de restauration documentée
-- [ ] Procédure de clôture de l'année scolaire
+- [/] Tableau de bord de la direction
+- [/] Consultation des archives selon les permissions
+- [/] Dispositif de sauvegarde et procédure de restauration documentée (`docs/restauration.md`)
+- [/] Procédure de clôture de l'année scolaire
 
 **Scénarios**
-- [ ] REC-024 Données historiques accessibles selon les permissions
-- [ ] REC-025 Opérations sensibles traçables sur tous les modules
-- [ ] REC-026 Restauration selon la procédure autorisée
-- [ ] AUT-014 Un administrateur délégué ne peut pas restaurer une sauvegarde sans autorisation
+- [/] REC-024 Données historiques accessibles selon les permissions — conforme côté back
+- [/] REC-025 Opérations sensibles traçables sur tous les modules — conforme côté back
+- [/] REC-026 Restauration selon la procédure autorisée — conforme côté back
+- [x] AUT-014 Un administrateur délégué ne peut pas restaurer une sauvegarde sans autorisation
 - [ ] Restauration complète testée sur l'environnement de recette
 
 ---
@@ -466,7 +468,7 @@ Prérequis : lots 1 à 10 validés · Jalon : **J6**
 
 Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidats prioritaires : email/SMS, publication programmée, conseil de classe).
 
-- [ ] F-CFG-005
+- [/] F-CFG-005 — éditeur du modèle de bulletin fait au lot 8 (décision 0017)
 - [ ] F-CFG-006
 - [ ] F-ANN-006 Réouverture exceptionnelle
 - [ ] F-PED-006
@@ -476,7 +478,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] F-DOC-004 Procès-verbaux
 - [ ] F-DOC-006 Modèles
 - [ ] F-PUB-004 Publication programmée
-- [ ] F-PUB-006
+- [/] F-PUB-006 — back fait au lot 9 (décision 0015)
 - [ ] F-COM-002 Email
 - [ ] F-COM-003 SMS
 - [ ] F-COM-005
@@ -507,7 +509,7 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 - [ ] Règles de classement et critères de départage — *lot 6*
 - [/] Seuils de passage, redoublement, passage conditionnel — *lot 7* → configurables (décision 0013) ; valeurs à saisir par l'école
 - [ ] Conseils de classe : composition, votes, PV, recours — *lot 7 ou 12*
-- [ ] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8*
+- [/] Modèle exact du bulletin, mentions, signatures, numérotation — *lot 8* → configurable (décision 0017) ; seuils à saisir par l'école
 - [ ] Politique de notification — *lot 9*
 - [ ] Durées de conservation des données et des journaux — *lot 10*
 - [ ] Procédure de restauration après incident et responsabilités — *lot 10*
@@ -523,3 +525,15 @@ Prérequis : v1.0 en production. Ordre fixé après la mise en service (candidat
 | 5 | 0 | Majeure | Associer un enfant prenait le premier nom ressemblant : risque de montrer un autre élève au parent (SEC-003) | Corrigée le 22/12, avec test |
 | 6 | 0 | Mineure | Publication programmée sans date : message caché derrière la confirmation | Corrigée le 22/12, avec test |
 | 7 | 0 | Mineure | Délibération : motif annoncé obligatoire, mais ni saisissable ni vérifié. Champ ajouté, à faire valider (non maquetté) | Corrigée le 22/12, avec test |
+| 8 | 1 | Mineure | `auth/verifiez-email.blade.php` (PR n° 10) n'est affiché par aucune route, ses liens visent `connexion.php` et `mot-de-passe-oublie.php` (erreur 404), et il n'utilise ni gabarit ni composants | Corrigée le 24/12 : écran retiré |
+| 9 | 9 | Majeure | Une moyenne annuelle restait publiable après la correction d'une note d'un trimestre (RB-PUB-001) | Corrigée le 24/12, avec test |
+| 10 | 6 | Majeure | Une note manquante dans une matière de coefficient 0 bloquait la moyenne générale (décision 0017) | Corrigée le 24/12, avec test |
+| 11 | 9 | Majeure | Accepter une ancienne demande de correction écrasait une note corrigée depuis (RB-NOT-011) | Corrigée le 24/12, avec test |
+| 12 | 9 | Majeure | Une note publiée pendant sa correction pouvait changer sans demande (RB-PUB-007) | Corrigée le 24/12, avec test |
+| 13 | 4 | Majeure | La copie d'un examen reprenait la nature de son type, pas la sienne | Corrigée le 24/12, avec test |
+| 14 | 8 | Mineure | Un seuil de mention à moitié saisi faisait tomber l'aperçu du bulletin | Corrigée le 24/12, avec test |
+| 15 | 9 | Mineure | Publier et générer des relevés en même temps pouvait donner une erreur 500 | Corrigée le 24/12, avec test (MariaDB) |
+| 16 | 10 | Majeure | Une copie de sauvegarde gardée ailleurs était refusée si son original avait été retiré | Corrigée le 24/12, avec test |
+| 17 | 10 | Mineure | Une activation d'année ou une délibération refusée créait quand même une sauvegarde | Corrigée le 24/12, avec test |
+| 18 | 6 | Mineure | La nature des examens rendait dépassés tous les résultats calculés avant elle ; seuls les devoirs sont encore à recalculer | Corrigée le 24/12, avec test |
+| 19 | 7 | Mineure | Anciens dossiers `Progression` restés à côté de `Deliberations`, sans aucun usage | Corrigée le 24/12 : retirés |

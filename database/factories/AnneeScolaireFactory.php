@@ -15,7 +15,7 @@ class AnneeScolaireFactory extends Factory
     public function definition(): array
     {
         return [
-            'intitule' => fn (): string => ($debut = fake()->unique()->numberBetween(1900, 2900)).'-'.($debut + 1),
+            'intitule' => fn (): string => ($debut = fake()->unique()->numberBetween(2100, 2900)).'-'.($debut + 1),
             'date_debut' => fn (array $a): string => substr($a['intitule'], 0, 4).'-09-01',
             'date_fin' => fn (array $a): string => substr($a['intitule'], 5, 4).'-07-15',
             'statut' => StatutAnnee::EnPreparation,

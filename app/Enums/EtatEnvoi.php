@@ -3,18 +3,22 @@
 namespace App\Enums;
 
 /**
- * État de l'envoi d'une notification automatique (maquette « Historique des notifications »).
+ * État de l'envoi d'une notification (RB-COM-004, maquette « Historique des notifications »).
  * Correspondance couleur : DESIGN.md § 2.4.
  */
 enum EtatEnvoi: string
 {
+    case EnAttente = 'en_attente';
     case Envoyee = 'envoyee';
+    case Remise = 'remise';
     case Echec = 'echec';
 
     public function libelle(): string
     {
         return match ($this) {
+            self::EnAttente => 'En attente',
             self::Envoyee => 'Envoyée',
+            self::Remise => 'Remise',
             self::Echec => 'Échec',
         };
     }
@@ -23,7 +27,8 @@ enum EtatEnvoi: string
     public function etat(): string
     {
         return match ($this) {
-            self::Envoyee => 'succes',
+            self::EnAttente => 'neutre',
+            self::Envoyee, self::Remise => 'succes',
             self::Echec => 'alerte',
         };
     }
@@ -32,7 +37,8 @@ enum EtatEnvoi: string
     public function icone(): string
     {
         return match ($this) {
-            self::Envoyee => 'check-circle',
+            self::EnAttente => 'clock',
+            self::Envoyee, self::Remise => 'check-circle',
             self::Echec => 'alert',
         };
     }

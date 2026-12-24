@@ -13,6 +13,7 @@ use App\Calcul\ResultatEleve;
 use App\Calcul\ResultatMatiere as MoyenneMatiere;
 use App\Calcul\Tentative;
 use App\Enums\EtatResultat;
+use App\Enums\NatureExamen;
 use App\Enums\PorteeCalcul;
 use App\Enums\StatutCalcul;
 use App\Models\AnneeScolaire;
@@ -91,13 +92,15 @@ final class CalculerResultats
     private function calculerExamens(Calcul $calcul, ParametresCalcul $parametres, DonneesExamens $donnees): void
     {
         foreach ($donnees->dossiers as $inscription => $matieres) {
-            $moyennes = ResultatEleve::calculer(array_map($this->matiere(...), $matieres), $parametres->methode_moyenne_matiere, $parametres->methode_moyenne_generale);
-            $resultat = $this->resultat($calcul, $parametres, $inscription, $moyennes->moyenne, $moyennes->blocages() !== []);
+            $moyennes = ResultatEleve::calculer(array_map($this->matiere(...), $matieres), $parametres->methode_moyenne_matiere, $parametres->methode_moyenne_generale, $parametres->poidsNatures());
+            $resultat = $this->resultat($calcul, $parametres, $inscription, $moyennes->moyenne, $moyennes->bloque);
 
             foreach ($matieres as $id => $matiere) {
                 $moyenne = $moyennes->matieres[$id];
                 $ligne = $resultat->matieres()->create([
                     'matiere_id' => $id, 'coefficient' => $matiere['coefficient'], ...$this->valeurs($parametres, $moyenne->moyenne, $moyenne->blocages !== []),
+                    'moyenne_classe' => ($moyenne->parNature[NatureExamen::Classe->value] ?? null)?->toString(),
+                    'moyenne_composition' => ($moyenne->parNature[NatureExamen::Composition->value] ?? null)?->toString(),
                 ]);
                 NoteRetenue::query()->insert($this->notes($ligne->id, $matiere, $moyenne));
             }
@@ -118,6 +121,7 @@ final class CalculerResultats
                     return new Evaluation($lues[0], $tentatives[0]['epreuve']->poids, array_slice($lues, 1));
                 }, $lot['epreuves']),
                 $examen->coefficient,
+                $examen->nature,
             );
         }, $matiere['examens']));
     }

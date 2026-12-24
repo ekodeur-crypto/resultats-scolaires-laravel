@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\NatureExamen;
 use App\Models\TypeExamen;
 use Illuminate\Database\Seeder;
 
@@ -20,7 +21,7 @@ class TypesExamensSeeder extends Seeder
     public function run(): void
     {
         foreach (self::TYPES as $code => $libelle) {
-            TypeExamen::query()->firstOrCreate(['code' => $code], ['libelle' => $libelle, 'coefficient_defaut' => '1']);
+            TypeExamen::query()->firstOrCreate(['code' => $code], ['libelle' => $libelle, 'coefficient_defaut' => '1', 'nature' => $code === 'DEV' ? NatureExamen::Classe : NatureExamen::Composition]);
         }
     }
 }

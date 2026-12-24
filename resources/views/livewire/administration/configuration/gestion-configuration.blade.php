@@ -89,34 +89,15 @@
 
     {{-- BULLETIN --}}
     @elseif ($onglet === 'bulletin')
-        <div class="mt-4 space-y-6">
-            <x-ui.card titre="Contenu">
-                <div class="flex flex-col">
-                    @foreach ($libellesContenu as $cle => $libelle)
-                        <x-ui.checkbox wire:model="contenu.{{ $cle }}">{{ $libelle }}</x-ui.checkbox>
-                    @endforeach
-                </div>
-            </x-ui.card>
-
-            <x-ui.card titre="En-tête et signature">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <x-ui.field pour="intitule" libelle="Intitulé du document">
-                        <x-ui.input id="intitule" wire:model="intitule" class="w-full" />
-                    </x-ui.field>
-                    <x-ui.field pour="signataire" libelle="Signataire">
-                        <x-ui.input id="signataire" wire:model="signataire" class="w-full" />
-                    </x-ui.field>
-                </div>
-            </x-ui.card>
-        </div>
-
-        <div class="mt-6 flex justify-end gap-3">
-            {{-- TODO lot 8 : aperçu du bulletin avec le modèle choisi (génération PDF, décision D5). --}}
-            <x-ui.button variante="secondaire" bientot>Aperçu</x-ui.button>
-            @can('configuration.configurer_bulletins')
-                <x-ui.button wire:click="enregistrerBulletin">Enregistrer</x-ui.button>
-            @endcan
-        </div>
+        <x-ui.card titre="Modèle du bulletin" class="mt-4">
+            <p class="text-sm">
+                {{ $modeleBulletin === null ? 'Aucun modèle enregistré : l’éditeur propose celui de l’école.' : "« {$modeleBulletin->intitule} », version {$modeleBulletin->version}, enregistrée le {$modeleBulletin->created_at->format('d/m/Y')}." }}
+            </p>
+            <p class="mt-1 text-[13px] text-text-muted">Blocs, colonnes, groupes de matières, mentions, textes et couleur se règlent dans l’éditeur, avec un aperçu.</p>
+            @page('administration.configuration.bulletin')
+                <x-ui.button :href="route('administration.configuration.bulletin')" class="mt-4">Modifier le modèle</x-ui.button>
+            @endpage
+        </x-ui.card>
 
     {{-- NOTIFICATIONS --}}
     @else
