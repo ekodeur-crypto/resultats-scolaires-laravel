@@ -2,23 +2,23 @@
 
 namespace App\Http\Controllers\Enseignant;
 
+use App\Enums\StatutExamen;
 use App\Http\Controllers\Controller;
-use App\Support\DonneesDemoEnseignant;
+use App\Models\EpreuveClasse;
+use App\Support\Autorisation\Autorisation;
 use Illuminate\Contracts\View\View;
 
-/**
- * « Mes classes » : les affectations (classe × matière) de l'enseignant (F-ENS-*, F-NOT-001).
- * MAQUETTE : données de démonstration.
- * Avant les vraies données : middleware 'auth' + Policy, et affectations lues dans le périmètre
- * de l'enseignant connecté (SEC-003).
- */
+/** « Mes classes » : les feuilles de notes des examens ouverts, dans le périmètre du compte (SEC-003). */
 class ClassesController extends Controller
 {
     public function __invoke(): View
     {
-        return view('espaces.enseignant.classes.index', [
-            'examen' => DonneesDemoEnseignant::contexte()['examen'],
-            'classes' => DonneesDemoEnseignant::classes(),
-        ]);
+                $feuilles = Autorisation::limiter(EpreuveClasse::query(), auth()->user(), 'notes.saisir')
+            ->where('active', true)
+            ->whereHas('examen', fn ($q) => $q->where('statut', StatutExamen::Ouvert))
+            ->with(['examen', 'classeAnnuelle', 'matiere'])
+            ->get()->sortBy(fn (EpreuveClasse $f): string => $f->classeAnnuelle->libelle.$f->matiere->libelle);
+
+        return view('espaces.enseignant.classes.index', ['feuilles' => $feuilles]);
     }
 }

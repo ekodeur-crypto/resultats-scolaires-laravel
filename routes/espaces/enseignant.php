@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', ClassesController::class)->name('classes.index');
 
-Route::get('/saisie', fn () => redirect()->route('enseignant.saisie.show', '5e-b'))->name('saisie.index');
+Route::get('/saisie', fn () => redirect()->route('enseignant.classes.index'))->name('saisie.index');
 Route::get('/saisie/{classe}', SaisirNotes::class)->name('saisie.show');
 
 Route::get('/appreciations', SaisirAppreciations::class)->name('appreciations.index');

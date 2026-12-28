@@ -17,4 +17,24 @@ enum StatutAnnee: string
             self::Cloturee => 'Clôturée',
         };
     }
+
+    /** Variante de <x-ui.badge>. */
+    public function etat(): string
+    {
+        return match ($this) {
+            self::EnPreparation => 'info',
+            self::Active => 'succes',
+            self::Cloturee => 'verrouille',
+        };
+    }
+
+    /** Icône de <x-ui.icon>. */
+    public function icone(): string
+    {
+        return match ($this) {
+            self::EnPreparation => 'clock',
+            self::Active => 'check-circle',
+            self::Cloturee => 'lock',
+        };
+    }
 }

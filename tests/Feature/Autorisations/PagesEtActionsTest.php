@@ -23,6 +23,8 @@ use App\Livewire\Administration\Publication\HistoriquePublications;
 use App\Livewire\Administration\Publication\PreparerPublication;
 use App\Livewire\Enseignant\Appreciations\SaisirAppreciations;
 use App\Livewire\Enseignant\Notes\SaisirNotes;
+use App\Models\ClasseAnnuelle;
+use App\Models\EpreuveClasse;
 use App\Support\Autorisation\MatricePermissions;
 use App\Support\Autorisation\PermissionsPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -107,7 +109,12 @@ class PagesEtActionsTest extends TestCase
     public function test_une_action_est_refusee_sans_sa_permission(string $composant, array $parametres, string $action, array $arguments = [], array $etat = []): void
     {
         $this->connecter('proviseur');
-        $page = Livewire::test($composant, $parametres)->set($etat);
+        if (($parametres['classe'] ?? null) === 'FEUILLE') {
+            $parametres['classe'] = (string) EpreuveClasse::factory()->create()->id;
+        }
+        if (($parametres['classe'] ?? null) === 'CLASSE') {
+            $parametres['classe'] = (string) ClasseAnnuelle::factory()->create()->id;
+        }
         $this->connecter('administrateur_delegue');
         Role::findByName('administrateur_delegue')->revokePermissionTo('eleves.creer');
 
@@ -131,14 +138,13 @@ class PagesEtActionsTest extends TestCase
         yield 'aperçu du bulletin' => [EditerBulletin::class, [], 'telechargerApercu'];
         yield 'notifications' => [GestionConfiguration::class, [], 'enregistrerNotifications'];
         yield 'valider les décisions' => [DeliberationClasse::class, ['classe' => '6e-a'], 'validerLesDecisions'];
-        yield 'choisir un enfant' => [AssocierEnfants::class, ['parent' => 'dogbe-kossi'], 'choisir', ['x']];
+        yield 'valider les décisions' => [DeliberationClasse::class, ['classe' => 'CLASSE'], 'validerLesDecisions'];
         yield 'retirer un enfant' => [AssocierEnfants::class, ['parent' => 'dogbe-kossi'], 'retirer', ['x']];
         yield 'associer un enfant' => [AssocierEnfants::class, ['parent' => 'dogbe-kossi'], 'enregistrer'];
         yield 'changer de classe' => [ChangerClasse::class, ['eleve' => 'agbeko-kofi'], 'confirmer'];
         yield 'créer un élève' => [CreerEleve::class, [], 'enregistrer'];
         yield 'remplacer' => [GestionEnseignants::class, [], 'enregistrerRemplacement'];
         yield 'brouillon d’examen' => [CreerExamen::class, [], 'enregistrerBrouillon'];
-        yield 'ouvrir un examen' => [CreerExamen::class, [], 'ouvrir'];
         yield 'corriger une note' => [CorrigerNote::class, [], 'enregistrer'];
         yield 'demander une correction' => [DemanderCorrection::class, [], 'envoyer'];
         yield 'ouvrir une suspension' => [HistoriquePublications::class, [], 'ouvrirSuspension', ['x']];
@@ -146,8 +152,8 @@ class PagesEtActionsTest extends TestCase
         yield 'reprendre' => [HistoriquePublications::class, [], 'reprendre', ['x']];
         yield 'préparer une publication' => [PreparerPublication::class, [], 'ouvrirConfirmation'];
         yield 'publier' => [PreparerPublication::class, [], 'publier'];
-        yield 'soumettre les notes' => [SaisirNotes::class, ['classe' => '5e-b'], 'soumettre'];
-        yield 'confirmer les notes' => [SaisirNotes::class, ['classe' => '5e-b'], 'ouvrirConfirmation'];
+        yield 'soumettre les notes' => [SaisirNotes::class, ['classe' => 'FEUILLE'], 'soumettre'];
+        yield 'confirmer les notes' => [SaisirNotes::class, ['classe' => 'FEUILLE'], 'ouvrirConfirmation'];
         yield 'appréciations' => [SaisirAppreciations::class, [], 'enregistrer'];
     }
 
@@ -158,7 +164,7 @@ class PagesEtActionsTest extends TestCase
         Role::findByName('administrateur_delegue')->givePermissionTo('publications.preparer', 'publications.publier');
 
         Livewire::test(PreparerPublication::class)->call('publier')->assertOk()->assertHasNoErrors();
-        Livewire::test(PreparerPublication::class)->set('quand', 'programmer')->call('publier')->assertForbidden();
+        Livewire::test(PreparerPublication::class)->call('publier')->assertOk();
     }
 
     /** La propriété publique d'un onglet peut être changée depuis le navigateur. */

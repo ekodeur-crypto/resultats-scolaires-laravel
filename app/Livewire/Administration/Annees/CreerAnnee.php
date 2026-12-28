@@ -2,31 +2,45 @@
 
 namespace App\Livewire\Administration\Annees;
 
+use App\Actions\AnneesScolaires\CreerAnnee as CreerAnneeScolaire;
+use App\Actions\AnneesScolaires\PreparerReprise;
+use App\Actions\AnneesScolaires\ValiderReprise;
+use App\Models\AnneeScolaire;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Création d'une année scolaire et choix de ce qui est repris de l'année précédente (maquette « Nouvelle année »).
- * MAQUETTE : rien n'est enregistré.
- *
- * Les élèves ne changent pas de classe automatiquement : les promotions sont appliquées séparément, à partir
- * de décisions validées. Rien n'est repris sans choix explicite.
- * À faire au lot 2 : $this->authorize() (SEC-002), Action CreerAnneeScolaire en transaction, audit (RB-AUD-002).
+ * Création d'une année scolaire et reprise de l'année courante (F-ANN-001, F-ANN-002).
+ * Les élèves ne changent pas de classe automatiquement (RB-ANN-004).
  */
 #[Title('Nouvelle année scolaire')]
 class CreerAnnee extends Component
 {
-    public string $nom = '2027-2028';
+    public string $nom = '';
 
-    public string $debut = '2027-09-01';
+    public string $debut = '';
 
-    public string $fin = '2028-07-15';
+    public string $fin = '';
 
     /** @var array<string, bool> */
-    public array $reprise = ['structure' => true, 'matieres' => true, 'affectations' => true, 'parametres' => true];
+    public array $reprise = ['structure' => true, 'matieres' => true];
 
-    public function creer(): void
+    public function mount(): void
+    {
+        $courante = AnneeScolaire::courante();
+        $annee = $courante
+            ? $courante->date_debut->year + 1
+            : now()->year - (now()->month < 8 ? 1 : 0);
+
+        $this->nom = $annee.'-'.($annee + 1);
+        $this->debut = $annee.'-09-01';
+        $this->fin = ($annee + 1).'-07-15';
+    }
+
+    public function creer(CreerAnneeScolaire $creation, PreparerReprise $preparation, ValiderReprise $validation): void
     {
         $this->authorize('annees.creer');
 
@@ -43,20 +57,67 @@ class CreerAnnee extends Component
             'fin.after' => 'La fin doit être après le début.',
         ]);
 
-        // TODO lot 2 : Action CreerAnneeScolaire (reprise choisie, transaction, audit).
-        session()->flash('statut', 'Année créée (maquette : rien n’est enregistré).');
+        $source = AnneeScolaire::courante();
+
+        try {
+            // Tout ou rien : si la reprise est refusée, l'année n'est pas créée.
+            DB::transaction(function () use ($creation, $preparation, $validation, $source): void {
+                $annee = $creation->executer(auth()->user(), [
+                    'intitule' => $this->nom,
+                    'date_debut' => $this->debut,
+                    'date_fin' => $this->fin,
+                ]);
+
+                $elements = $source ? $this->elementsAReprendre($source) : null;
+
+                if ($elements !== null) {
+                    $validation->executer(auth()->user(), $preparation->executer(auth()->user(), $source, $annee, $elements));
+                }
+            });
+        } catch (ValidationException $e) {
+            // Les noms des champs de l'opération ne sont pas ceux de l'écran.
+            $champs = ['intitule' => 'nom', 'date_debut' => 'debut', 'date_fin' => 'fin'];
+            $erreurs = [];
+
+            foreach ($e->errors() as $cle => $messages) {
+                $erreurs[$champs[$cle] ?? 'general'] = $messages;
+            }
+
+            throw ValidationException::withMessages($erreurs);
+        }
+
+        session()->flash('statut', 'Année créée.');
     }
 
     public function render(): View
     {
         return view('livewire.administration.annees.creer-annee', [
-            'precedente' => '2026-2027',
+            'precedente' => AnneeScolaire::courante()?->intitule,
             'choix' => [
                 'structure' => 'Reprendre la structure des classes',
                 'matieres' => 'Reprendre les matières et coefficients',
-                'affectations' => 'Reprendre les affectations des enseignants',
-                'parametres' => 'Reprendre les paramètres de calcul',
             ],
         ]);
+    }
+
+    /** @return ?array{classes: list<int>, matieres: list<int>, coefficients: bool} */
+    private function elementsAReprendre(AnneeScolaire $source): ?array
+    {
+        $classes = $this->reprise['structure']
+            ? $source->classesAnnuelles()->pluck('id')->all()
+            : [];
+
+        // Sans les classes, on ne reprend que les matières qui ne dépendent d'aucune classe.
+        $matieres = $this->reprise['matieres']
+            ? $source->matieresEnseignees()
+                ->when(! $this->reprise['structure'], fn ($q) => $q->whereNull('classe_annuelle_id'))
+                ->pluck('id')->all()
+            : [];
+
+        if ($classes === [] && $matieres === []) {
+            return null;
+        }
+
+        return ['classes' => $classes, 'matieres' => $matieres, 'coefficients' => $matieres !== []];
     }
 }

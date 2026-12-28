@@ -2,96 +2,62 @@
 
 namespace App\Livewire\Enseignant\Notes;
 
+use App\Actions\Examens\EnregistrerPresences;
+use App\Actions\Notes\ChangerEtatFeuille;
+use App\Actions\Notes\SaisirNotes as SaisirNotesOperation;
+use App\Enums\EtatSaisie;
 use App\Enums\StatutNote;
-use App\Rules\NoteSurBareme;
-use App\Support\DonneesDemoEnseignant;
+use App\Models\EpreuveClasse;
+use App\Models\ParticipationEpreuve;
+use App\Support\Autorisation\Autorisation;
+use App\Support\Notes\ControleNotes;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Saisie des notes d'une classe pour une matière (F-NOT-001 à F-NOT-005, RB-NOT-004, RB-NOT-005).
- * Une grille sur grand écran ; un élève à la fois sur téléphone. MAQUETTE : rien n'est enregistré.
- *
- * À faire au lot 5 : $this->authorize() dans chaque action (SEC-002), classe et élèves lus dans le
- * périmètre de l'enseignant (SEC-003), Action SoumettreSaisie, brouillon enregistré en base.
+ * Saisie d'une feuille de notes : une classe et une épreuve (F-NOT-001 à F-NOT-005). Une note vide reste
+ * manquante, jamais zéro (RB-NOT-004). Le paramètre d'URL {classe} est l'identifiant de la feuille.
  */
 #[Layout('layouts::enseignant')]
 #[Title('Saisie des notes')]
 class SaisirNotes extends Component
 {
     #[Locked]
-    public string $classe = '';
+    public int $feuilleId;
 
-    /** @var array<string, array{note: string, statut: string, appreciation: string}> */
-    public array $saisies = [];
+    /** @var array<int, ?string> par participation */
+    public array $notes = [];
 
-    /** Élève affiché en mode téléphone (0 = premier). */
-    public int $indexEleve = 4;
+    /** @var array<int, string> */
+    public array $statuts = [];
 
-    public ?string $enregistreA = '14:32';
+    /** @var array<int, ?string> */
+    public array $justifications = [];
 
     public bool $confirmationOuverte = false;
 
-    #[Locked]
-    public bool $soumise = false;
-
     public function mount(string $classe): void
     {
-        abort_if(DonneesDemoEnseignant::classe($classe) === null, 404);
-
-        $this->classe = $classe;
-        $this->saisies = DonneesDemoEnseignant::saisiesInitiales();
+        $this->feuilleId = (int) $classe;
+        $this->charger();
     }
 
-    /** Appelé après chaque champ modifié : on vérifie la note puis on « enregistre » (.live.blur, décision 0006). */
-    public function updated(string $nom): void
+    public function enregistrer(SaisirNotesOperation $saisir, EnregistrerPresences $presences): void
     {
-        if ($this->soumise) {
-            return;
+        $this->authorize('notes.saisir');
+        if ($this->sauvegarder($saisir, $presences)) {
+            session()->flash('statut', 'Notes enregistrées.');
         }
-
-        if (preg_match('/^saisies\.(e\d+)\.statut$/', $nom, $m) === 1) {
-            $statut = StatutNote::tryFrom($this->saisies[$m[1]]['statut']);
-
-            if ($statut === null) {
-                $this->saisies[$m[1]]['statut'] = StatutNote::Present->value;
-            } elseif (! $statut->accepteUneNote()) {
-                $this->saisies[$m[1]]['note'] = '';
-            }
-        }
-
-        if (preg_match('/^saisies\.e\d+\.note$/', $nom) === 1) {
-            $this->validateOnly($nom, [$nom => ['nullable', new NoteSurBareme(DonneesDemoEnseignant::bareme())]]);
-        }
-
-        $this->enregistreA = now()->format('H:i');
-    }
-
-    public function precedent(): void
-    {
-        $this->indexEleve = max(0, $this->indexEleve - 1);
-    }
-
-    public function suivant(): void
-    {
-        $this->indexEleve = min(count(DonneesDemoEnseignant::eleves()) - 1, $this->indexEleve + 1);
     }
 
     public function ouvrirConfirmation(): void
     {
         $this->authorize('notes.soumettre');
-
-        if ($this->soumise) {
-            return;
-        }
-
-        $this->verifierSaisies();
         $this->confirmationOuverte = true;
     }
 
@@ -100,78 +66,92 @@ class SaisirNotes extends Component
         $this->confirmationOuverte = false;
     }
 
-    public function soumettre(): void
+    public function soumettre(SaisirNotesOperation $saisir, EnregistrerPresences $presences, ChangerEtatFeuille $changement): void
     {
         $this->authorize('notes.soumettre');
-
-        if ($this->soumise) {
-            return;
-        }
-
         $this->confirmationOuverte = false;
-        $this->verifierSaisies();
 
-        // TODO lot 5 : Action SoumettreSaisie (transaction, verrouillage de la saisie, audit F-AUD-005).
-        $this->soumise = true;
-        session()->flash('statut', 'Saisie soumise au contrôle (maquette : rien n’est enregistré).');
-    }
+        DB::transaction(function () use ($saisir, $presences, $changement): void {
+            $this->sauvegarder($saisir, $presences);
+            $changement->executer(auth()->user(), $this->feuille(), EtatSaisie::Soumise);
+        });
 
-    /**
-     * Revérifie toute la saisie : une propriété publique vient du navigateur, et une note refusée au départ
-     * du champ y reste. Une note manquante est permise, elle est signalée au contrôle (F-NOT-003, RB-NOT-004).
-     *
-     * @throws ValidationException
-     */
-    private function verifierSaisies(): void
-    {
-        $eleves = array_column(DonneesDemoEnseignant::eleves(), 'id');
-        $this->saisies = array_intersect_key($this->saisies, array_flip($eleves));
-
-        $regles = [];
-        foreach ($eleves as $id) {
-            $regles["saisies.{$id}.note"] = ['nullable', new NoteSurBareme(DonneesDemoEnseignant::bareme())];
-            $regles["saisies.{$id}.statut"] = ['required', Rule::enum(StatutNote::class)];
-        }
-
-        $validateur = Validator::make(['saisies' => $this->saisies], $regles);
-
-        if ($validateur->fails()) {
-            // Sur téléphone, un seul élève est affiché : on montre le premier à corriger.
-            $this->indexEleve = (int) array_search(explode('.', $validateur->errors()->keys()[0])[1], $eleves, true);
-
-            throw new ValidationException($validateur);
-        }
+        session()->flash('statut', 'Saisie soumise au contrôle.');
     }
 
     public function render(): View
     {
-        $classe = DonneesDemoEnseignant::classe($this->classe);
-        $eleves = DonneesDemoEnseignant::eleves();
-        $horsVue = DonneesDemoEnseignant::horsVue();
-
-        $manquantes = $horsVue['manquantes'];
-        $saisies = $horsVue['saisies'];
-
-        foreach ($eleves as $e) {
-            $s = $this->saisies[$e['id']] ?? ['note' => '', 'statut' => StatutNote::Present->value];
-            if ($s['statut'] === StatutNote::Present->value) {
-                $s['note'] === '' ? $manquantes++ : $saisies++;
-            }
-        }
-
-        $total = $classe['eleves'];
+        $feuille = $this->feuille()->load(['examen', 'classeAnnuelle', 'matiere', 'epreuve']);
 
         return view('livewire.enseignant.notes.saisir-notes', [
-            'examen' => DonneesDemoEnseignant::contexte()['examen'],
-            'classeNom' => $classe['nom'],
-            'matiere' => $classe['matiere'],
-            'bareme' => DonneesDemoEnseignant::bareme(),
-            'eleves' => $eleves,
+            'feuille' => $feuille,
+            'lignes' => $this->lignes($feuille),
+            'verrou' => $feuille->statut_saisie !== EtatSaisie::EnSaisie,
+            'peutRelever' => auth()->user()->can('examens.enregistrer_absences'),
             'optionsStatut' => collect(StatutNote::cases())->mapWithKeys(fn (StatutNote $s) => [$s->value => $s->libelle()])->all(),
-            'total' => $total,
-            'notesSaisies' => $saisies,
-            'manquantes' => $manquantes,
-            'courant' => $eleves[$this->indexEleve] ?? $eleves[0],
         ]);
+    }
+
+    private function sauvegarder(SaisirNotesOperation $saisir, EnregistrerPresences $presences): bool
+    {
+        $feuille = $this->feuille();
+
+        if ($feuille->statut_saisie !== EtatSaisie::EnSaisie) {
+            $this->addError('feuille', 'Cette feuille n’est plus en saisie.');
+
+            return false;
+        }
+
+        DB::transaction(function () use ($saisir, $presences, $feuille): void {
+            $lignes = $this->lignes($feuille)->keyBy('participation_id');
+
+            if (auth()->user()->can('examens.enregistrer_absences')) {
+                $changes = [];
+
+                foreach ($lignes as $id => $ligne) {
+                    $statut = $this->statuts[$id] ?? '';
+                    $justification = $this->justifications[$id] ?? null;
+
+                    if ($statut !== '' && ($statut !== $ligne->statut?->value || $justification !== $ligne->justification)) {
+                        $changes[$id] = ['statut' => $statut, 'justification' => $justification];
+                    }
+                }
+
+                if ($changes !== []) {
+                    $presences->executer(auth()->user(), $feuille->epreuve, $changes);
+                }
+            }
+
+            // Seuls les élèves de la feuille sont repris : le navigateur ne peut pas en ajouter.
+            $notes = $lignes->map(fn (ParticipationEpreuve $l, int $id): ?string => $this->notes[$id] ?? null)->all();
+
+            if ($notes !== []) {
+                $saisir->executer(auth()->user(), $feuille, $notes);
+            }
+        });
+
+        return true;
+    }
+
+    private function charger(): void
+    {
+        foreach ($this->lignes($this->feuille()) as $ligne) {
+            $this->notes[$ligne->participation_id] = $ligne->note?->valeur;
+            $this->statuts[$ligne->participation_id] = $ligne->statut?->value ?? '';
+            $this->justifications[$ligne->participation_id] = $ligne->justification;
+        }
+    }
+
+    private function feuille(): EpreuveClasse
+    {
+        return Autorisation::limiter(EpreuveClasse::query(), auth()->user(), 'notes.saisir')->findOrFail($this->feuilleId);
+    }
+
+    /** @return Collection<int, ParticipationEpreuve> élèves attendus, par nom */
+    private function lignes(EpreuveClasse $feuille): Collection
+    {
+        return ControleNotes::attendues($feuille->presences())->with(['note', 'participation.inscription.eleve'])->get()
+            ->sortBy(fn (ParticipationEpreuve $l): string => $l->participation->inscription->eleve->nom.' '.$l->participation->inscription->eleve->prenoms)
+            ->values();
     }
 }

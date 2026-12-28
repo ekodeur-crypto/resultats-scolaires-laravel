@@ -1,7 +1,7 @@
 {{-- Élèves, Parents, Inscriptions (trois onglets). Composant : App\Livewire\Administration\Eleves\GestionEleves. --}}
 <div>
     @if ($onglet === 'eleves')
-        <x-ui.entete-page titre="Élèves" :sous-titre="$totalEleves.' élèves · Année '.$annee">
+        <x-ui.entete-page titre="Élèves" :sous-titre="count($eleves).' élèves · Année '.$annee">
             <x-slot:actions>
                 @page('administration.eleves.create')
                     <x-ui.button :href="route('administration.eleves.create')"><x-ui.icon nom="plus" />Nouvel élève</x-ui.button>
@@ -20,7 +20,11 @@
         <x-ui.entete-page titre="Inscriptions" :sous-titre="count($inscriptions).' demandes en attente'" />
     @endif
 
-    <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Élèves, parents et inscriptions" class="mt-6" />
+    <x-ui.statut />
+
+    @error('general')
+        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
+    @enderror
 
     {{-- ÉLÈVES --}}
     @if ($onglet === 'eleves')
@@ -48,18 +52,20 @@
                 </x-slot:entete>
 
                 @forelse ($eleves as $eleve)
-                    <tr wire:key="eleve-{{ $eleve['slug'] }}" class="border-t border-line">
+                    <tr wire:key="eleve-{{ $eleve['id'] }}" class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $eleve['nom'] }}</th>
                         <td class="px-3 py-3.5">{{ $eleve['matricule'] }}</td>
                         <td class="px-3 py-3.5">{{ $eleve['classe'] }}</td>
                         <td class="px-3 py-3.5">{{ $eleve['sexe'] }}</td>
                         <td class="px-3 py-3.5">
-                            <x-ui.badge :etat="$eleve['etat']->etat()" :icone="$eleve['etat']->icone()">{{ $eleve['etat']->libelle() }}</x-ui.badge>
+                             @if ($eleve['etat'])
+                                <x-ui.badge :etat="$eleve['etat']->etat()" :icone="$eleve['etat']->icone()">{{ $eleve['etat']->libelle() }}</x-ui.badge>
+                            @else
+                                —
+                            @endif
                         </td>
                         <td class="px-5 py-3.5 text-right">
-                            <a href="{{ route('administration.eleves.show', $eleve['slug']) }}" class="text-[13px] font-medium">
-                                Ouvrir<span class="sr-only"> le dossier de {{ $eleve['nom'] }}</span>
-                            </a>
+                            <x-ui.button variante="discret" taille="sm" bientot>Ouvrir<span class="sr-only"> le dossier de {{ $eleve['nom'] }}</span></x-ui.button>
                         </td>
                     </tr>
                 @empty
@@ -130,7 +136,9 @@
                         </td>
                         <td class="px-5 py-3.5 text-right">
                             @can('inscriptions.valider')
-                                <x-ui.button variante="discret" taille="sm" bientot>Examiner<span class="sr-only"> la demande de {{ $inscription['candidat'] }}</span></x-ui.button>
+                                <x-ui.button variante="discret" taille="sm" wire:click="avancer({{ $inscription['id'] }})">
+                                    {{ $inscription['etat'] === \App\Enums\StatutInscription::EnPreparation ? 'Soumettre' : 'Valider' }}<span class="sr-only"> l’inscription de {{ $inscription['candidat'] }}</span>
+                                </x-ui.button>
                             @endcan
                         </td>
                     </tr>
@@ -138,6 +146,6 @@
             </x-ui.table>
         </x-ui.card>
 
-        <p class="mt-3 text-[13px] text-text-muted">Une inscription validée crée le dossier élève. Un dossier incomplet reste en attente jusqu’aux pièces manquantes.</p>
+        <p class="mt-3 text-[13px] text-text-muted">Une inscription se soumet puis se valide. L’élève compte dans l’effectif une fois l’inscription validée.</p>
     @endif
 </div>

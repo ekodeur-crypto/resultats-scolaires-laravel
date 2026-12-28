@@ -100,8 +100,8 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/acces/profils/{profil}/permissions` | `administration.acces.profils.permissions` | `profils.modifier` | Démo |
 | GET | `/administration/acces/utilisateurs/{utilisateur}` | `administration.acces.utilisateurs.show` | `utilisateurs.consulter` | Réel |
 | GET | `/administration/acces/utilisateurs/{utilisateur}/modifier` | `administration.acces.utilisateurs.edit` | `utilisateurs.modifier` | Réel |
-| GET | `/administration/annees` | `administration.annees.index` | `annees.consulter` | Démo |
-| GET | `/administration/annees/nouvelle` | `administration.annees.create` | `annees.creer` | Démo |
+| GET | `/administration/annees` | `administration.annees.index` | `annees.consulter` | Réel |
+| GET | `/administration/annees/nouvelle` | `administration.annees.create` | `annees.creer` | Réel |
 | GET | `/administration/annees/promotions` | `administration.annees.promotions` | `annees.preparer` | Démo |
 | GET | `/administration/annees/{annee}/cloture` | `administration.annees.cloture` | `annees.controler_cloture` | Démo |
 | GET | `/administration/archives` | `administration.archives.index` | `archives.consulter`, `audit.consulter`, `sauvegardes.consulter` | Démo |
@@ -109,16 +109,16 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/configuration/bulletin` | `administration.configuration.bulletin` | `configuration.configurer_bulletins` | Réel |
 | GET | `/administration/configuration/notifications/historique` | `administration.configuration.notifications.historique` | `notifications.consulter_historique` | Démo |
 | GET | `/administration/delegue` | `administration.delegue.accueil` | Profil administratif | Démo |
-| GET | `/administration/deliberations` | `administration.deliberations.index` | `deliberations.consulter` | Démo |
+| GET | `/administration/deliberations` | `administration.deliberations.index` | `deliberations.consulter` | Réel |
 | GET | `/administration/deliberations/{classe}` | `administration.deliberations.show` | `deliberations.consulter` | Démo |
 | GET | `/administration/documents` | `administration.documents.index` | `documents.consulter_bulletins` | Démo |
-| GET | `/administration/eleves` | `administration.eleves.index` | `eleves.consulter`, `parents.consulter`, `inscriptions.consulter` | Démo |
+| GET | `/administration/eleves` | `administration.eleves.index` | `eleves.consulter`, `parents.consulter`, `inscriptions.consulter` | Réel |
 | GET | `/administration/eleves/nouveau` | `administration.eleves.create` | `eleves.creer` | Démo |
 | GET | `/administration/eleves/parents/{parent}/enfants` | `administration.eleves.parents.enfants` | `parents.associer` | Démo |
 | GET | `/administration/eleves/{eleve}` | `administration.eleves.show` | `eleves.consulter` | Démo |
 | GET | `/administration/eleves/{eleve}/changement-classe` | `administration.eleves.classe` | `eleves.changer_classe` | Démo |
-| GET | `/administration/enseignants` | `administration.enseignants.index` | `enseignants.consulter`, `affectations.consulter_toutes`, `affectations.remplacer` | Démo |
-| GET | `/administration/examens` | `administration.examens.index` | `examens.consulter` | Démo |
+| GET | `/administration/enseignants` | `administration.enseignants.index` | `enseignants.consulter`, `affectations.consulter_toutes`, `affectations.remplacer` | Réel |
+| GET | `/administration/examens` | `administration.examens.index` | `examens.consulter` | Réel |
 | GET | `/administration/examens/nouveau` | `administration.examens.create` | `examens.creer` | Démo |
 | GET | `/administration/examens/{examen}` | `administration.examens.show` | `examens.consulter` | Démo |
 | GET | `/administration/notes` | `administration.notes.index` | `notes.consulter` | Démo |
@@ -126,19 +126,19 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/notes/rattrapages` | `administration.notes.rattrapages` | `examens.consulter` | Démo |
 | GET | `/administration/notes/{classe}` | `administration.notes.show` | `notes.consulter` | Démo |
 | POST | `/administration/notes/{classe}/valider` | `administration.notes.valider` | `notes.valider` | Démo |
-| GET | `/administration/organisation` | `administration.organisation.index` | `configuration.consulter` | Démo |
-| GET | `/administration/publication` | `administration.publication.index` | `publications.preparer` | Démo |
+| GET | `/administration/organisation` | `administration.organisation.index` | `configuration.consulter` | Réel |
+| GET | `/administration/publication` | `administration.publication.index` | `publications.preparer` | Réel |
 | GET | `/administration/publication/correction` | `administration.publication.correction` | `archives.corriger` | Démo |
-| GET | `/administration/publication/historique` | `administration.publication.historique` | `publications.consulter` | Démo |
+| GET | `/administration/publication/historique` | `administration.publication.historique` | `publications.consulter` | Réel |
 | GET | `/administration/statistiques` | `administration.statistiques` | `statistiques.consulter_etablissement` | Démo |
 
 ### Enseignant
 
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
-| GET | `/enseignant` | `enseignant.classes.index` | `affectations.consulter_les_siennes` | Démo |
+| GET | `/enseignant` | `enseignant.classes.index` | `affectations.consulter_les_siennes` | Réel |
 | GET | `/enseignant/appreciations` | `enseignant.appreciations.index` | `notes.saisir` | Démo |
-| GET | `/enseignant/saisie` | `enseignant.saisie.index` | `notes.saisir` | Démo |
+| GET | `/enseignant/saisie` | `enseignant.saisie.index` | `notes.saisir` | Réel |
 | GET | `/enseignant/saisie/{classe}` | `enseignant.saisie.show` | `notes.saisir` | Démo |
 
 ### Élève

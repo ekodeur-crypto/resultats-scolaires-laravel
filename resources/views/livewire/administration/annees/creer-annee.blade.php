@@ -4,6 +4,10 @@
 
     <x-ui.statut />
 
+    @error('general')
+        <x-ui.alert etat="danger" class="mt-6">{{ $message }}</x-ui.alert>
+    @enderror
+
     <div class="mt-6 space-y-6">
         <x-ui.card titre="Période">
             <div class="grid gap-4 sm:grid-cols-3">
@@ -18,7 +22,7 @@
                 </x-ui.field>
             </div>
         </x-ui.card>
-
+            @if ($precedente)
         <x-ui.card :titre="'Reprise depuis '.$precedente">
             <p class="text-[13px] text-text-muted">Choisissez ce qui est repris. Rien n’est repris automatiquement.</p>
             <div class="mt-2 flex flex-col">
@@ -27,6 +31,8 @@
                 @endforeach
             </div>
         </x-ui.card>
+
+            @endif
 
         <x-ui.alert etat="info" class="flex items-center gap-2">
             <x-ui.icon nom="clock" />

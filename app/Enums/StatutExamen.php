@@ -21,4 +21,29 @@ enum StatutExamen: string
             self::Annule => 'Annulé',
         };
     }
+
+
+    /** Variante de <x-ui.badge>. */
+    public function etat(): string
+    {
+        return match ($this) {
+            self::Brouillon => 'neutre',
+            self::Valide => 'info',
+            self::Ouvert => 'succes',
+            self::Clos => 'verrouille',
+            self::Annule => 'danger',
+        };
+    }
+
+    /** Icône de <x-ui.icon>. */
+    public function icone(): string
+    {
+        return match ($this) {
+            self::Brouillon => 'pencil',
+            self::Valide => 'check-circle',
+            self::Ouvert => 'clock',
+            self::Clos => 'lock',
+            self::Annule => 'alert',
+        };
+    }
 }

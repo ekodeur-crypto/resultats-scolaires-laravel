@@ -4,10 +4,15 @@
 
     <x-ui.statut />
 
-    @if ($doublon)
-        <x-ui.alert etat="alerte" class="mt-6 flex items-center gap-2">
-            <x-ui.icon nom="alert" />
-            Un élève nommé {{ $doublon['nom'] }}, né le {{ $dateDoublon }}, existe déjà. Vérifiez avant de continuer pour éviter un doublon.
+        @error('general')
+        <x-ui.alert etat="danger" class="mt-6">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
+    @enderror
+
+    @if ($doublons->isNotEmpty())
+        <x-ui.alert etat="alerte" class="mt-6">
+            Dossiers ressemblants :
+            {{ $doublons->map(fn ($e) => $e->nomComplet().' ('.$e->matricule.')')->implode(', ') }}.
+            <x-ui.checkbox wire:model="different">J’ai vérifié : c’est un élève différent</x-ui.checkbox>
         </x-ui.alert>
     @endif
 
@@ -38,13 +43,13 @@
         <x-ui.card titre="Inscription">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-ui.field pour="niveau" libelle="Niveau">
-                    <x-ui.select id="niveau" :options="$niveaux" wire:model="niveau" />
+                    <x-ui.select id="niveau" :options="$niveaux" wire:model.live="niveau" />
                 </x-ui.field>
                 <x-ui.field pour="classe" libelle="Classe">
-                    <x-ui.select id="classe" :options="$classes" wire:model="classe" />
+                    <x-ui.select wire:key="classes-{{ $niveau }}" id="classe" :options="$classes" wire:model="classe" />
                 </x-ui.field>
                 <x-ui.field pour="annee" libelle="Année scolaire">
-                    <x-ui.select id="annee" :options="$annees" wire:model="annee" />
+                    <x-ui.input id="annee" value="{{ $annee }}" disabled class="w-full" />
                 </x-ui.field>
             </div>
         </x-ui.card>

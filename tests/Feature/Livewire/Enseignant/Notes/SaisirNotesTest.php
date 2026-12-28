@@ -2,83 +2,45 @@
 
 namespace Tests\Feature\Livewire\Enseignant\Notes;
 
-use App\Enums\StatutNote;
+use App\Enums\EtatSaisie;
 use App\Livewire\Enseignant\Notes\SaisirNotes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Tests\Concerns\PrepareUnExamen;
 use Tests\TestCase;
 
-/** Saisie des notes d'une classe (F-NOT-001, F-NOT-002, F-NOT-003, RB-NOT-004, RB-NOT-005). */
+/** Écran de saisie des notes (F-NOT-001, F-NOT-002, RB-NOT-004). */
 class SaisirNotesTest extends TestCase
 {
-    use RefreshDatabase;
+    use PrepareUnExamen, RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_a_valid_note_is_saved_then_submitted(): void
     {
-        parent::setUp();
-        $this->connecter('enseignant');
-    }
+        $this->preparerEcole();
+        [, $maths] = $this->ouvert();
+        $feuille = $this->feuille($maths);
+        $participation = $this->presence($maths, $this->ama)->participation_id;
 
-    public function test_note_fields_send_their_value_when_the_teacher_leaves_them(): void
-    {
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->assertSeeHtml('wire:model.live.blur="saisies.e1.note"')
-            ->assertSeeHtml('wire:model.live.blur="saisies.e1.appreciation"');
-    }
-
-    public function test_note_above_the_scale_is_rejected_and_not_reported_as_saved(): void
-    {
-        $this->travelTo('2026-12-22 09:05:00');
-
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->set('saisies.e1.note', '99')
-            ->assertHasErrors('saisies.e1.note')
-            ->assertSee('Note entre 0 et 20.')
-            ->assertSet('enregistreA', '14:32');
-    }
-
-    public function test_valid_note_updates_the_saved_time(): void
-    {
-        $this->travelTo('2026-12-22 09:05:00');
-
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->set('saisies.e1.note', '15,5')
-            ->assertHasNoErrors()
-            ->assertSet('enregistreA', '09:05');
-    }
-
-    public function test_submission_is_refused_while_a_note_is_invalid(): void
-    {
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->set('saisies.e3.note', '99')
+        Livewire::test(SaisirNotes::class, ['classe' => (string) $feuille->id])
+            ->set("notes.{$participation}", '15,5')
             ->call('soumettre')
-            ->assertHasErrors('saisies.e3.note')
-            ->assertSet('soumise', false)
-            ->assertSet('indexEleve', 2);
+            ->assertHasNoErrors();
+
+        $this->assertSame('15.50', $this->presence($maths, $this->ama)->note->valeur);
+        $this->assertSame(EtatSaisie::Soumise, $feuille->refresh()->statut_saisie);
     }
 
-    public function test_confirmation_does_not_open_while_a_note_is_invalid(): void
+    public function test_a_note_above_the_scale_is_rejected(): void
     {
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->set('saisies.e1.note', '99')
-            ->call('ouvrirConfirmation')
-            ->assertHasErrors('saisies.e1.note')
-            ->assertSet('confirmationOuverte', false);
-    }
+        $this->preparerEcole();
+        [, $maths] = $this->ouvert();
+        $participation = $this->presence($maths, $this->ama)->participation_id;
 
-    public function test_submission_is_accepted_with_missing_notes(): void
-    {
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->call('soumettre')
-            ->assertHasNoErrors()
-            ->assertSet('soumise', true)
-            ->assertSee('Saisie soumise au contrôle');
-    }
+        Livewire::test(SaisirNotes::class, ['classe' => (string) $this->feuille($maths)->id])
+            ->set("notes.{$participation}", '99')
+            ->call('enregistrer')
+            ->assertHasErrors("notes.{$participation}");
 
-    public function test_status_without_note_clears_the_note_instead_of_setting_zero(): void
-    {
-        Livewire::test(SaisirNotes::class, ['classe' => '5e-b'])
-            ->set('saisies.e1.statut', StatutNote::AbsenceJustifiee->value)
-            ->assertSet('saisies.e1.note', '');
+        $this->assertNull($this->presence($maths, $this->ama)->note);
     }
 }

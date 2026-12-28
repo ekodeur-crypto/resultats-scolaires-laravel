@@ -2,57 +2,35 @@
 
 namespace Tests\Feature\Livewire\Administration\Deliberations;
 
-use App\Enums\DecisionDeliberation;
+use App\Enums\StatutDecision;
 use App\Livewire\Administration\Deliberations\DeliberationClasse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Tests\Concerns\PrepareUneDeliberation;
 use Tests\TestCase;
 
-/** Délibération d'une classe : un motif pour toute décision différente de la proposition (règles § 3). */
+/** Écran de délibération : un motif pour toute décision différente de la proposition (RB-DEL-005). */
 class DeliberationClasseTest extends TestCase
 {
-    use RefreshDatabase;
+    use PrepareUneDeliberation, RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_a_different_decision_needs_a_reason(): void
     {
-        parent::setUp();
-        $this->connecter('proviseur');
-    }
+        $this->preparerProgression();
+        $this->anneeValidee([[$this->ama, '15', '14']]);
+        $this->enVigueur();
+        $this->deliberer();
+        $decision = $this->decision();
 
-    public function test_decision_different_from_the_proposal_is_refused_without_a_reason(): void
-    {
-        Livewire::test(DeliberationClasse::class, ['classe' => '6e-a'])
+        $page = Livewire::test(DeliberationClasse::class, ['classe' => (string) $this->classeA->id])
+            ->set("decisions.{$decision->id}", (string) $this->redoublant->id)
             ->call('validerLesDecisions')
-            ->assertHasErrors('motifs.e7')
-            ->assertHasNoErrors('motifs.e1')
-            ->assertSee('Indiquez le motif de cette décision.')
-            ->assertDontSee('Décisions validées');
-    }
+            ->assertHasErrors('general');
 
-    public function test_decisions_are_validated_once_the_reason_is_given(): void
-    {
-        Livewire::test(DeliberationClasse::class, ['classe' => '6e-a'])
-            ->set('motifs.e7', 'Décision du conseil de classe')
-            ->call('validerLesDecisions')
-            ->assertHasNoErrors()
-            ->assertSee('Décisions validées');
-    }
-
-    public function test_reason_is_not_requested_when_the_decision_follows_the_proposal(): void
-    {
-        Livewire::test(DeliberationClasse::class, ['classe' => '6e-a'])
-            ->assertSeeHtml('id="motif-e7"')
-            ->set('decisions.e7', DecisionDeliberation::Admis->value)
-            ->assertDontSeeHtml('id="motif-e7"')
+        $page->set("motifs.{$decision->id}", 'Décision du conseil')
             ->call('validerLesDecisions')
             ->assertHasNoErrors();
-    }
 
-    public function test_missing_decision_is_refused(): void
-    {
-        Livewire::test(DeliberationClasse::class, ['classe' => '6e-a'])
-            ->set('decisions', [])
-            ->call('validerLesDecisions')
-            ->assertHasErrors('decisions.e1');
+        $this->assertSame(StatutDecision::Validee, $decision->fresh()->statut);
     }
 }

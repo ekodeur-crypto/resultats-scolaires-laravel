@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Administration;
 
 use App\Enums\NiveauControle;
 use App\Http\Controllers\Controller;
+use App\Models\AnneeScolaire;
 use App\Support\DonneesDemoEtablissement;
 use Illuminate\Contracts\View\View;
 
@@ -22,7 +23,12 @@ class AnneesController extends Controller
     public function index(): View
     {
         return view('espaces.administration.annees.index', [
-            'annees' => DonneesDemoEtablissement::annees(),
+            'annees' => AnneeScolaire::query()->orderByDesc('date_debut')->get()
+                ->map(fn (AnneeScolaire $annee): array => [
+                    'nom' => $annee->intitule,
+                    'periode' => $annee->date_debut->locale('fr')->isoFormat('MMM YYYY').' – '.$annee->date_fin->locale('fr')->isoFormat('MMM YYYY'),
+                    'etat' => $annee->statut,
+                ]),
         ]);
     }
 

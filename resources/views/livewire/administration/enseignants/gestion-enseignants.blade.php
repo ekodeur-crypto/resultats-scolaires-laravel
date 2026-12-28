@@ -1,10 +1,10 @@
 {{-- Enseignants, Affectations, Remplacements (trois onglets). Composant : App\Livewire\Administration\Enseignants\GestionEnseignants. --}}
 <div>
     @if ($onglet === 'enseignants')
-        <x-ui.entete-page titre="Enseignants" sous-titre="18 enseignants">
+        < titre="Enseignants" :sous-titre="count($enseignants).' enseignant(s)'">
             <x-slot:actions>
                 @can('enseignants.creer')
-                    <x-ui.button bientot><x-ui.icon nom="plus" />Nouvel enseignant</x-ui.button>
+                    <x-ui.button wire:click="$set('formulaire', true)"><x-ui.icon nom="plus" />Nouvel enseignant</x-ui.button>
                 @endcan
             </x-slot:actions>
         </x-ui.entete-page>
@@ -15,6 +15,37 @@
     @endif
 
     <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Enseignants, affectations et remplacements" class="mt-6" />
+
+
+    <x-ui.statut />
+
+    @error('general')
+        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
+    @enderror
+
+    @if ($acces)
+        <x-ui.acces-provisoire :identifiant="$acces['identifiant']" :mot-de-passe="$acces['motDePasse']" class="mt-4" />
+    @endif
+
+    @if ($formulaire && $onglet === 'enseignants')
+        <x-ui.card titre="Nouvel enseignant" class="mt-4">
+            <div class="grid gap-4 sm:grid-cols-3">
+                <x-ui.field pour="ens-nom" libelle="Nom" cle="saisie.nom">
+                    <x-ui.input id="ens-nom" wire:model="saisie.nom" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="ens-prenoms" libelle="Prénoms" cle="saisie.prenoms">
+                    <x-ui.input id="ens-prenoms" wire:model="saisie.prenoms" class="w-full" />
+                </x-ui.field>
+                <x-ui.field pour="ens-telephone" libelle="Téléphone (facultatif)" cle="saisie.telephone">
+                    <x-ui.input id="ens-telephone" wire:model="saisie.telephone" placeholder="+228 90 00 00 00" class="w-full" />
+                </x-ui.field>
+            </div>
+            <div class="mt-4 flex justify-end gap-3">
+                <x-ui.button variante="secondaire" wire:click="$set('formulaire', false)">Annuler</x-ui.button>
+                <x-ui.button wire:click="creer">Enregistrer</x-ui.button>
+            </div>
+        </x-ui.card>
+    @endif
 
     {{-- ENSEIGNANTS --}}
     @if ($onglet === 'enseignants')
@@ -33,13 +64,19 @@
                 </x-slot:entete>
 
                 @forelse ($enseignants as $enseignant)
-                    <tr wire:key="enseignant-{{ $enseignant['nom'] }}" class="border-t border-line">
+                    <tr wire:key="enseignant-{{ $enseignant['id'] }}" class="border-t border-line"></tr>
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $enseignant['nom'] }}</th>
                         <td class="px-3 py-3.5">{{ $enseignant['matiere'] }}</td>
                         <td class="px-3 py-3.5">{{ $enseignant['classes'] }}</td>
-                        <td class="px-3 py-3.5"><x-ui.badge etat="succes" icone="check-circle">Actif</x-ui.badge></td>
+                        <td class="px-3 py-3.5">
+                            <x-ui.badge :etat="$enseignant['actif'] ? 'succes' : 'neutre'">{{ $enseignant['actif'] ? 'Actif' : 'Inactif' }}</x-ui.badge>
+                        </td>
                         <td class="px-5 py-3.5 text-right">
-                            <x-ui.button variante="discret" taille="sm" bientot>Ouvrir<span class="sr-only"> {{ $enseignant['nom'] }}</span></x-ui.button>
+                            @if (! $enseignant['compte'] && $enseignant['actif'])
+                                @can('utilisateurs.creer_enseignant')
+                                    <x-ui.button variante="discret" taille="sm" wire:click="ouvrirCompte({{ $enseignant['id'] }})">Créer le compte<span class="sr-only"> de {{ $enseignant['nom'] }}</span></x-ui.button>
+                                @endcan
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -63,7 +100,7 @@
                 </x-slot:entete>
 
                 @foreach ($affectations as $affectation)
-                    <tr class="border-t border-line">
+                    <tr wire:key="affectation-{{ $affectation['classeId'] }}-{{ $affectation['matiereId'] }}" class="border-t border-line"></tr>
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $affectation['classe'] }}</th>
                         <td class="px-3 py-3.5">{{ $affectation['matiere'] }}</td>
                         <td @class(['px-3 py-3.5', 'text-text-muted' => ! $affectation['enseignant']])>{{ $affectation['enseignant'] ?? 'Non affecté' }}</td>
@@ -71,9 +108,14 @@
                             <x-ui.badge :etat="$affectation['etat']->etat()" :icone="$affectation['etat']->icone()">{{ $affectation['etat']->libelle() }}</x-ui.badge>
                         </td>
                         <td class="px-5 py-3.5 text-right">
-                            <x-ui.button variante="discret" taille="sm" bientot>
-                                {{ $affectation['enseignant'] ? 'Modifier' : 'Affecter' }}<span class="sr-only"> {{ $affectation['classe'] }} · {{ $affectation['matiere'] }}</span>
-                            </x-ui.button>
+                            @if (! $affectation['enseignant'])
+                                @can('affectations.creer')
+                                    <div class="flex items-center justify-end gap-2">
+                                        <x-ui.select taille="sm" class="w-44 text-left" aria-label="Enseignant" :options="$choixEnseignants" wire:model="choix.{{ $affectation['classeId'] }}-{{ $affectation['matiereId'] }}" />
+                                        <x-ui.button variante="discret" taille="sm" wire:click="affecter({{ $affectation['classeId'] }}, {{ $affectation['matiereId'] }})">Affecter</x-ui.button>
+                                    </div>
+                                @endcan
+                            @endif
                         </td>
                     </tr>
                 @endforeach
@@ -84,18 +126,16 @@
 
     {{-- REMPLACEMENTS --}}
     @else
-        <x-ui.statut />
-
         <x-ui.card titre="Nouveau remplacement" class="mt-4">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-ui.field pour="absent" libelle="Enseignant absent">
-                    <x-ui.select id="absent" :options="$choixEnseignants" wire:model="absent" />
+                    <x-ui.select id="absent" :options="$choixEnseignants" wire:model.live="absent" />
                 </x-ui.field>
                 <x-ui.field pour="remplacant" libelle="Remplaçant">
                     <x-ui.select id="remplacant" :options="$choixEnseignants" wire:model="remplacant" />
                 </x-ui.field>
                 <x-ui.field pour="classe-matiere" libelle="Classe et matière" cle="classeMatiere">
-                    <x-ui.select id="classe-matiere" :options="$choixClassesMatieres" wire:model="classeMatiere" />
+                    <x-ui.select wire:key="cm-{{ $absent }}" id="classe-matiere" :options="$choixClassesMatieres" wire:model="classeMatiere" />
                 </x-ui.field>
                 <div class="grid grid-cols-2 gap-3">
                     <x-ui.field pour="debut" libelle="Début">

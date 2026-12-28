@@ -23,4 +23,27 @@ enum StatutInscription: string
             self::Terminee => 'Terminée',
         };
     }
+
+
+    /** Variante de <x-ui.badge> (DESIGN.md § 2.4). */
+    public function etat(): string
+    {
+        return match ($this) {
+            self::EnPreparation, self::EnAttenteValidation => 'alerte',
+            self::Validee => 'succes',
+            self::Annulee, self::Suspendue => 'danger',
+            self::Terminee => 'neutre',
+        };
+    }
+
+    /** Icône de <x-ui.icon>. */
+    public function icone(): string
+    {
+        return match ($this) {
+            self::EnPreparation, self::EnAttenteValidation => 'clock',
+            self::Validee => 'check-circle',
+            self::Annulee, self::Suspendue => 'alert',
+            self::Terminee => 'lock',
+        };
+    }
 }

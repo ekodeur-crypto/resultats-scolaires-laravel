@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Interface;
 
+use App\Models\EpreuveClasse;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -21,15 +22,12 @@ class PagesTest extends TestCase
 
     /** Paramètres des routes qui en demandent (identifiants des données de démonstration). */
     private const PARAMETRES = [
-        'administration.examens.show' => ['devoir-1-t1'],
         'administration.notes.show' => ['5e-a'],
-        'administration.deliberations.show' => ['6e-a'],
         'administration.eleves.parents.enfants' => ['agbeko-mensah'],
         'administration.eleves.show' => ['agbeko-kofi'],
         'administration.eleves.classe' => ['agbeko-kofi'],
         'administration.annees.cloture' => ['2026-2027'],
         'administration.acces.profils.permissions' => ['delegue'],
-        'enseignant.saisie.show' => ['5e-b'],
     ];
 
     /** Routes qui ne rendent pas une page (redirection ou refus voulu). */
@@ -48,8 +46,10 @@ class PagesTest extends TestCase
 
         $compte = User::factory()->create();
 
+        $reels = ['administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id], 'administration.deliberations.show' => [$feuille->classe_annuelle_id]];
+        $reels = ['administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id]];
         foreach ($noms as $nom) {
-            $parametres = str_starts_with($nom, 'administration.acces.utilisateurs.') ? [$compte->id] : self::PARAMETRES[$nom] ?? [];
+            $parametres = str_starts_with($nom, 'administration.acces.utilisateurs.') ? [$compte->id] : $reels[$nom] ?? self::PARAMETRES[$nom] ?? [];
             $reponse = $this->get(route($nom, $parametres));
 
             $this->assertSame(200, $reponse->getStatusCode(), "La page {$nom} ne s'ouvre pas.");

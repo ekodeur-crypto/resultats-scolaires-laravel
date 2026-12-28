@@ -4,9 +4,7 @@ use App\Http\Controllers\Administration\AccueilController;
 use App\Http\Controllers\Administration\AnneesController;
 use App\Http\Controllers\Administration\ConfigurationController;
 use App\Http\Controllers\Administration\DelegueController;
-use App\Http\Controllers\Administration\DeliberationsController;
 use App\Http\Controllers\Administration\ElevesController;
-use App\Http\Controllers\Administration\ExamensController;
 use App\Http\Controllers\Administration\NotesController;
 use App\Http\Controllers\Administration\RattrapagesController;
 use App\Http\Controllers\Administration\StatistiquesController;
@@ -20,6 +18,7 @@ use App\Livewire\Administration\Archives\GestionArchives;
 use App\Livewire\Administration\Configuration\EditerBulletin;
 use App\Livewire\Administration\Configuration\GestionConfiguration;
 use App\Livewire\Administration\Deliberations\DeliberationClasse;
+use App\Livewire\Administration\Deliberations\ListeDeliberations;
 use App\Livewire\Administration\Documents\ListeDocuments;
 use App\Livewire\Administration\Eleves\AssocierEnfants;
 use App\Livewire\Administration\Eleves\ChangerClasse;
@@ -27,6 +26,7 @@ use App\Livewire\Administration\Eleves\CreerEleve;
 use App\Livewire\Administration\Eleves\GestionEleves;
 use App\Livewire\Administration\Enseignants\GestionEnseignants;
 use App\Livewire\Administration\Examens\CreerExamen;
+use App\Livewire\Administration\Examens\DetailExamen;
 use App\Livewire\Administration\Examens\ListeExamens;
 use App\Livewire\Administration\Notes\CorrigerNote;
 use App\Livewire\Administration\Organisation\GestionOrganisation;
@@ -51,7 +51,7 @@ Route::get('/statistiques', StatistiquesController::class)->name('statistiques')
 
 Route::get('/examens', ListeExamens::class)->name('examens.index');
 Route::get('/examens/nouveau', CreerExamen::class)->name('examens.create');
-Route::get('/examens/{examen}', [ExamensController::class, 'show'])->name('examens.show');
+Route::get('/examens/{examen}', DetailExamen::class)->whereNumber('examen')->name('examens.show');
 
 Route::get('/notes', [NotesController::class, 'index'])->name('notes.index');
 Route::get('/notes/correction', CorrigerNote::class)->name('notes.correction');
@@ -59,8 +59,8 @@ Route::get('/notes/rattrapages', [RattrapagesController::class, 'index'])->name(
 Route::get('/notes/{classe}', [NotesController::class, 'show'])->name('notes.show');
 Route::post('/notes/{classe}/valider', [NotesController::class, 'valider'])->name('notes.valider');
 
-Route::get('/deliberations', [DeliberationsController::class, 'index'])->name('deliberations.index');
-Route::get('/deliberations/{classe}', DeliberationClasse::class)->name('deliberations.show');
+Route::get('/deliberations', ListeDeliberations::class)->name('deliberations.index');
+Route::get('/deliberations/{classe}', DeliberationClasse::class)->whereNumber('classe')->name('deliberations.show');
 
 Route::get('/documents', ListeDocuments::class)->name('documents.index');
 
