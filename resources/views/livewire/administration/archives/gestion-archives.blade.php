@@ -22,6 +22,9 @@
     <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Archives, journal d’audit et sauvegardes" class="mt-6" />
 
     <x-ui.statut />
+    @error('general')
+        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
+    @enderror
 
     {{-- ARCHIVES --}}
     @if ($onglet === 'archives')
@@ -31,22 +34,55 @@
                     <th scope="col" class="px-5 py-3">Année</th>
                     <th scope="col" class="px-3 py-3">Classes</th>
                     <th scope="col" class="px-3 py-3">Élèves</th>
-                    <th scope="col" class="px-3 py-3">Accès</th>
-                    <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
+                    <th scope="col" class="px-5 py-3">Accès</th>
                 </x-slot:entete>
 
-                @foreach ($archives as $archive)
+                @forelse ($annees as $archive)
                     <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $archive['annee'] }}</th>
-                        <td class="px-3 py-3.5">{{ $archive['classes'] }}</td>
-                        <td class="px-3 py-3.5">{{ $archive['eleves'] }}</td>
-                        <td class="px-3 py-3.5"><x-ui.badge icone="lock">Lecture seule</x-ui.badge></td>
-                        <td class="px-5 py-3.5 text-right">
-                            <x-ui.button variante="discret" taille="sm" bientot>Consulter<span class="sr-only"> l’année {{ $archive['annee'] }}</span></x-ui.button>
-                        </td>
+                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $archive->intitule }}</th>
+                        <td class="px-3 py-3.5">{{ $archive->classes }}</td>
+                        <td class="px-3 py-3.5">{{ $archive->eleves }}</td>
+                        <td class="px-5 py-3.5"><x-ui.badge icone="lock">Lecture seule</x-ui.badge></td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr class="border-t border-line">
+                        <td colspan="4" class="px-5 py-8 text-center text-text-muted">Aucune année clôturée.</td>
+                    </tr>
+                @endforelse
             </x-ui.table>
+        </x-ui.card>
+
+        <x-ui.card titre="Parcours d’un élève" class="mt-6">
+            <x-ui.recherche id="recherche-parcours" libelle="Rechercher par nom ou matricule" wire:model.live.debounce.300ms="rechercheEleve" class="sm:w-72" />
+
+            @if ($trouves->isNotEmpty())
+                <ul class="mt-3 flex flex-wrap gap-2">
+                    @foreach ($trouves as $trouve)
+                        <li><x-ui.button variante="secondaire" taille="sm" wire:click="choisirEleve({{ $trouve->id }})">{{ $trouve->nomComplet() }} · {{ $trouve->matricule }}</x-ui.button></li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($eleve)
+                <p class="mt-4 text-sm font-semibold">{{ $eleve->nomComplet() }}</p>
+                <ul class="mt-2">
+                    @forelse ($parcours as $annee)
+                        @php
+                            $annuel = $annee['resultats']->first(fn ($r) => ! $r->calcul->periode_id && ! $r->calcul->examen_id);
+                        @endphp
+                        <li class="border-t border-line py-3 text-[13px]">
+                            <span class="font-semibold">{{ $annee['inscription']->anneeScolaire->intitule }}</span>
+                            · {{ $annee['inscription']->classeAnnuelle?->libelle ?? '—' }}
+                            · Moyenne annuelle : {{ $annuel?->moyenne_officielle ? str_replace('.', ',', $annuel->moyenne_officielle) : '—' }}
+                            @foreach ($annee['decisions'] as $decision)
+                                · {{ $decision->choix?->libelle }}
+                            @endforeach
+                        </li>
+                    @empty
+                        <li class="text-[13px] text-text-muted">Aucune inscription.</li>
+                    @endforelse
+                </ul>
+            @endif
         </x-ui.card>
 
         <p class="mt-3 text-[13px] text-text-muted">Les archives sont consultables en lecture seule. Elles ne peuvent pas être modifiées.</p>
@@ -75,11 +111,16 @@
                 </x-slot:entete>
 
                 @forelse ($journal as $ligne)
-                    <tr class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $ligne['date'] }}</th>
-                        <td class="px-3 py-3.5">{{ $ligne['utilisateur'] }}</td>
-                        <td class="px-3 py-3.5">{{ $ligne['action'] }}</td>
-                        <td class="px-5 py-3.5">{{ $ligne['objet'] }}</td>
+                    <tr wire:key="journal-{{ $ligne->id }}" class="border-t border-line">
+                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $ligne->date->format('d/m/Y H:i') }}</th>
+                        <td class="px-3 py-3.5">{{ $ligne->auteur?->name ?? 'Système' }}</td>
+                        <td class="px-3 py-3.5">
+                            {{ $libelles[$ligne->id] }}
+                            @if ($ligne->resultat !== \App\Enums\ResultatOperation::Reussi)
+                                <x-ui.badge etat="danger" icone="alert">Non abouti</x-ui.badge>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3.5">{{ $ligne->ressource }}</td>
                     </tr>
                 @empty
                     <tr class="border-t border-line">
@@ -89,37 +130,50 @@
             </x-ui.table>
         </x-ui.card>
 
+        <p class="mt-3 text-[13px] text-text-muted">Les 100 entrées les plus récentes sont affichées.</p>
+
     {{-- SAUVEGARDES --}}
     @else
+        @unless ($separe)
+            <x-ui.alert etat="alerte" class="mt-4">Aucun emplacement séparé n’est confirmé pour les sauvegardes : en cas de panne du serveur, elles seraient perdues avec lui.</x-ui.alert>
+        @endunless
+
         <x-ui.card ajuste class="mt-4 overflow-x-auto">
             <x-ui.table>
                 <x-slot:entete>
                     <th scope="col" class="px-5 py-3">Date</th>
                     <th scope="col" class="px-3 py-3">Type</th>
-                    <th scope="col" class="px-3 py-3">Contenu</th>
+                    <th scope="col" class="px-3 py-3">Taille</th>
                     <th scope="col" class="px-3 py-3">État</th>
                     <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
                 </x-slot:entete>
 
-                @foreach ($sauvegardes as $id => $sauvegarde)
-                    <tr wire:key="sauvegarde-{{ $id }}" class="border-t border-line">
-                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $sauvegarde['date'] }}</th>
-                        <td class="px-3 py-3.5">{{ $sauvegarde['type'] }}</td>
-                        <td class="px-3 py-3.5">{{ $sauvegarde['contenu'] }}</td>
+                @forelse ($sauvegardes as $sauvegarde)
+                    <tr wire:key="sauvegarde-{{ $sauvegarde->id }}" class="border-t border-line">
+                        <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $sauvegarde->date->format('d/m/Y H:i') }}</th>
+                        <td class="px-3 py-3.5">{{ $sauvegarde->origine->libelle() }}{{ $sauvegarde->operation ? ' : '.$sauvegarde->operation->libelle() : '' }}</td>
+                        <td class="px-3 py-3.5">{{ $sauvegarde->taille ? number_format($sauvegarde->taille / 1048576, 1, ',', ' ').' Mo' : '—' }}</td>
                         <td class="px-3 py-3.5">
-                            <x-ui.badge :etat="$sauvegarde['etat']->etat()" :icone="$sauvegarde['etat']->icone()">{{ $sauvegarde['etat']->libelle() }}</x-ui.badge>
+                            <x-ui.badge :etat="$sauvegarde->etat->etat()" :icone="$sauvegarde->etat->icone()">{{ $sauvegarde->etat->libelle() }}</x-ui.badge>
                         </td>
-                        <td class="px-5 py-3.5 text-right">
-                            @if ($sauvegarde['etat'] === \App\Enums\EtatSauvegarde::Reussie)
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            @if ($sauvegarde->utilisable())
+                                @can('sauvegardes.verifier')
+                                    <x-ui.button variante="discret" taille="sm" wire:click="verifier({{ $sauvegarde->id }})">Vérifier</x-ui.button>
+                                @endcan
                                 @can('sauvegardes.restaurer')
-                                    <x-ui.button variante="discret" taille="sm" wire:click="ouvrirRestauration('{{ $id }}')">Restaurer<span class="sr-only"> la sauvegarde du {{ $sauvegarde['date'] }}</span></x-ui.button>
+                                    <x-ui.button variante="discret" taille="sm" wire:click="ouvrirRestauration('{{ $sauvegarde->id }}')">Restaurer<span class="sr-only"> la sauvegarde du {{ $sauvegarde->date->format('d/m/Y H:i') }}</span></x-ui.button>
                                 @endcan
                             @else
-                                <span class="text-text-muted" aria-label="Restauration impossible : la sauvegarde a échoué">—</span>
+                                <span class="text-text-muted">—</span>
                             @endif
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr class="border-t border-line">
+                        <td colspan="5" class="px-5 py-8 text-center text-text-muted">Aucune sauvegarde pour le moment.</td>
+                    </tr>
+                @endforelse
             </x-ui.table>
         </x-ui.card>
     @endif
@@ -131,6 +185,10 @@
             <x-ui.field pour="mot-de-passe" libelle="Mot de passe" cle="motDePasse" class="mt-4">
                 <x-ui.input id="mot-de-passe" type="password" autocomplete="current-password" placeholder="Confirmez votre identité"
                             wire:model="motDePasse" wire:keydown.enter="restaurer" class="w-full" />
+            </x-ui.field>
+
+            <x-ui.field pour="motif-restauration" libelle="Motif" cle="motif" class="mt-3">
+                <x-ui.input id="motif-restauration" wire:model="motif" class="w-full" />
             </x-ui.field>
 
             <x-slot:actions>

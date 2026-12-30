@@ -3,6 +3,7 @@
 namespace Tests\Feature\Interface;
 
 use App\Models\EpreuveClasse;
+use App\Models\ParentEleve;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -23,15 +24,13 @@ class PagesTest extends TestCase
     /** Paramètres des routes qui en demandent (identifiants des données de démonstration). */
     private const PARAMETRES = [
         'administration.notes.show' => ['5e-a'],
-        'administration.eleves.parents.enfants' => ['agbeko-mensah'],
         'administration.eleves.show' => ['agbeko-kofi'],
         'administration.eleves.classe' => ['agbeko-kofi'],
-        'administration.annees.cloture' => ['2026-2027'],
         'administration.acces.profils.permissions' => ['delegue'],
     ];
 
     /** Routes qui ne rendent pas une page (redirection ou refus voulu). */
-    private const SANS_PAGE = ['acces-refuse', 'enseignant.saisie.index', 'connexion'];
+    private const SANS_PAGE = ['acces-refuse', 'enseignant.saisie.index', 'connexion', 'eleve.documents.telecharger', 'parent.documents.telecharger'];
 
     /** Parcourt les routes déclarées : un nouvel écran est testé sans rien ajouter ici, sauf ses paramètres. */
     public function test_every_screen_opens_with_a_single_main_title(): void
@@ -46,7 +45,7 @@ class PagesTest extends TestCase
 
         $compte = User::factory()->create();
 
-        $reels = ['administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id], 'administration.deliberations.show' => [$feuille->classe_annuelle_id]];
+        $reels = ['administration.annees.cloture' => [$feuille->examen->annee_scolaire_id], 'administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id], 'administration.deliberations.show' => [$feuille->classe_annuelle_id], 'administration.eleves.parents.enfants' => [ParentEleve::factory()->create()->id]];
         $reels = ['administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id]];
         foreach ($noms as $nom) {
             $parametres = str_starts_with($nom, 'administration.acces.utilisateurs.') ? [$compte->id] : $reels[$nom] ?? self::PARAMETRES[$nom] ?? [];

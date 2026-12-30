@@ -70,11 +70,13 @@ final class PermissionsPages
         'eleve.resultats.index' => ['notes.consulter_les_siennes'],
         'eleve.resultats.bulletin' => ['documents.consulter_les_siens'],
         'eleve.historique' => ['archives.consulter_son_historique'],
+        'eleve.documents.telecharger' => ['documents.consulter_les_siens'],
         'eleve.notifications.index' => ['notifications.consulter'],
 
         'parent.enfants' => ['parents.consulter_enfants'],
         'parent.resultats' => ['parents.consulter_resultats_enfants'],
         'parent.documents' => ['documents.consulter_enfants'],
+        'parent.documents.telecharger' => ['documents.consulter_enfants'],
         'parent.notifications' => ['notifications.consulter'],
     ];
 

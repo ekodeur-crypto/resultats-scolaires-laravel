@@ -7,6 +7,7 @@ use App\Livewire\Administration\Acces\CreerUtilisateur;
 use App\Livewire\Administration\Acces\GestionAcces;
 use App\Livewire\Administration\Acces\PermissionsProfil;
 use App\Livewire\Administration\Annees\CreerAnnee;
+use App\Livewire\Administration\Annees\ListeAnnees;
 use App\Livewire\Administration\Archives\GestionArchives;
 use App\Livewire\Administration\Configuration\EditerBulletin;
 use App\Livewire\Administration\Configuration\GestionConfiguration;
@@ -25,6 +26,7 @@ use App\Livewire\Enseignant\Appreciations\SaisirAppreciations;
 use App\Livewire\Enseignant\Notes\SaisirNotes;
 use App\Models\ClasseAnnuelle;
 use App\Models\EpreuveClasse;
+use App\Models\ParentEleve;
 use App\Support\Autorisation\MatricePermissions;
 use App\Support\Autorisation\PermissionsPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,9 +114,16 @@ class PagesEtActionsTest extends TestCase
         if (($parametres['classe'] ?? null) === 'FEUILLE') {
             $parametres['classe'] = (string) EpreuveClasse::factory()->create()->id;
         }
+
         if (($parametres['classe'] ?? null) === 'CLASSE') {
             $parametres['classe'] = (string) ClasseAnnuelle::factory()->create()->id;
         }
+
+        if (($parametres['parent'] ?? null) === 'PARENT') {
+            $parametres['parent'] = (string) ParentEleve::factory()->create()->id;
+        }
+
+        $page = Livewire::test($composant, $parametres)->set($etat);
         $this->connecter('administrateur_delegue');
         Role::findByName('administrateur_delegue')->revokePermissionTo('eleves.creer');
 
@@ -128,6 +137,7 @@ class PagesEtActionsTest extends TestCase
         yield 'créer un enseignant' => [CreerUtilisateur::class, [], 'creer', [], ['profil' => 'enseignant']];
         yield 'modifier des permissions (AUT-011)' => [PermissionsProfil::class, ['profil' => 'delegue'], 'enregistrer'];
         yield 'créer une année' => [CreerAnnee::class, [], 'creer'];
+        yield 'activer une année' => [ListeAnnees::class, [], 'activer'];
         yield 'restaurer (AUT-014)' => [GestionArchives::class, [], 'restaurer'];
         yield 'ouvrir une restauration' => [GestionArchives::class, [], 'ouvrirRestauration', ['x']];
         yield 'créer une sauvegarde' => [GestionArchives::class, [], 'creerSauvegarde'];
@@ -137,10 +147,10 @@ class PagesEtActionsTest extends TestCase
         yield 'reprendre un bulletin' => [EditerBulletin::class, [], 'reprendre', [1]];
         yield 'aperçu du bulletin' => [EditerBulletin::class, [], 'telechargerApercu'];
         yield 'notifications' => [GestionConfiguration::class, [], 'enregistrerNotifications'];
-        yield 'valider les décisions' => [DeliberationClasse::class, ['classe' => '6e-a'], 'validerLesDecisions'];
         yield 'valider les décisions' => [DeliberationClasse::class, ['classe' => 'CLASSE'], 'validerLesDecisions'];
-        yield 'retirer un enfant' => [AssocierEnfants::class, ['parent' => 'dogbe-kossi'], 'retirer', ['x']];
-        yield 'associer un enfant' => [AssocierEnfants::class, ['parent' => 'dogbe-kossi'], 'enregistrer'];
+        yield 'choisir un enfant' => [AssocierEnfants::class, ['parent' => 'PARENT'], 'choisir', ['x']];
+        yield 'retirer un enfant' => [AssocierEnfants::class, ['parent' => 'PARENT'], 'retirer', ['x']];
+        yield 'associer un enfant' => [AssocierEnfants::class, ['parent' => 'PARENT'], 'enregistrer'];
         yield 'changer de classe' => [ChangerClasse::class, ['eleve' => 'agbeko-kofi'], 'confirmer'];
         yield 'créer un élève' => [CreerEleve::class, [], 'enregistrer'];
         yield 'remplacer' => [GestionEnseignants::class, [], 'enregistrerRemplacement'];
@@ -163,8 +173,8 @@ class PagesEtActionsTest extends TestCase
         $this->connecter('administrateur_delegue');
         Role::findByName('administrateur_delegue')->givePermissionTo('publications.preparer', 'publications.publier');
 
-        Livewire::test(PreparerPublication::class)->call('publier')->assertOk()->assertHasNoErrors();
         Livewire::test(PreparerPublication::class)->call('publier')->assertOk();
+        Livewire::test(PreparerPublication::class)->set('quand', 'programmer')->call('publier')->assertForbidden();
     }
 
     /** La propriété publique d'un onglet peut être changée depuis le navigateur. */

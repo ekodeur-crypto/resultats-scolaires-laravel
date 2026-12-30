@@ -94,7 +94,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
-| GET | `/administration` | `administration.accueil` | Profil administratif | Démo |
+| GET | `/administration` | `administration.accueil` | Profil administratif | Réel |
 | GET | `/administration/acces` | `administration.acces.index` | `utilisateurs.consulter`, `profils.modifier`, `permissions.deleguer` | Comptes réels ; profils et délégations en démo |
 | GET | `/administration/acces/nouveau` | `administration.acces.create` | `utilisateurs.creer_administrateur`, `utilisateurs.creer_enseignant`, `utilisateurs.creer_compte_eleve`, `utilisateurs.creer_compte_parent` | Réel |
 | GET | `/administration/acces/profils/{profil}/permissions` | `administration.acces.profils.permissions` | `profils.modifier` | Démo |
@@ -102,7 +102,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/acces/utilisateurs/{utilisateur}/modifier` | `administration.acces.utilisateurs.edit` | `utilisateurs.modifier` | Réel |
 | GET | `/administration/annees` | `administration.annees.index` | `annees.consulter` | Réel |
 | GET | `/administration/annees/nouvelle` | `administration.annees.create` | `annees.creer` | Réel |
-| GET | `/administration/annees/promotions` | `administration.annees.promotions` | `annees.preparer` | Démo |
+| GET | `/administration/annees/promotions` | `administration.annees.promotions` | `annees.preparer` | Réel |
 | GET | `/administration/annees/{annee}/cloture` | `administration.annees.cloture` | `annees.controler_cloture` | Démo |
 | GET | `/administration/archives` | `administration.archives.index` | `archives.consulter`, `audit.consulter`, `sauvegardes.consulter` | Démo |
 | GET | `/administration/configuration` | `administration.configuration.index` | `configuration.consulter` | Démo |
@@ -114,7 +114,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/documents` | `administration.documents.index` | `documents.consulter_bulletins` | Démo |
 | GET | `/administration/eleves` | `administration.eleves.index` | `eleves.consulter`, `parents.consulter`, `inscriptions.consulter` | Réel |
 | GET | `/administration/eleves/nouveau` | `administration.eleves.create` | `eleves.creer` | Démo |
-| GET | `/administration/eleves/parents/{parent}/enfants` | `administration.eleves.parents.enfants` | `parents.associer` | Démo |
+| GET | `/administration/eleves/parents/{parent}/enfants` | `administration.eleves.parents.enfants` | `parents.associer` | Réel |
 | GET | `/administration/eleves/{eleve}` | `administration.eleves.show` | `eleves.consulter` | Démo |
 | GET | `/administration/eleves/{eleve}/changement-classe` | `administration.eleves.classe` | `eleves.changer_classe` | Démo |
 | GET | `/administration/enseignants` | `administration.enseignants.index` | `enseignants.consulter`, `affectations.consulter_toutes`, `affectations.remplacer` | Réel |
@@ -130,7 +130,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/publication` | `administration.publication.index` | `publications.preparer` | Réel |
 | GET | `/administration/publication/correction` | `administration.publication.correction` | `archives.corriger` | Démo |
 | GET | `/administration/publication/historique` | `administration.publication.historique` | `publications.consulter` | Réel |
-| GET | `/administration/statistiques` | `administration.statistiques` | `statistiques.consulter_etablissement` | Démo |
+| GET | `/administration/statistiques` | `administration.statistiques` | `statistiques.consulter_etablissement` | Réel |
 
 ### Enseignant
 
@@ -145,7 +145,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
-| GET | `/eleve` | `eleve.accueil` | `notes.consulter_les_siennes` | Démo |
+| GET | `/eleve` | `eleve.accueil` | `notes.consulter_les_siennes` | Réel |
 | GET | `/eleve/historique` | `eleve.historique` | `archives.consulter_son_historique` | Démo |
 | GET | `/eleve/notifications` | `eleve.notifications.index` | `notifications.consulter` | Démo |
 | GET | `/eleve/resultats` | `eleve.resultats.index` | `notes.consulter_les_siennes` | Démo |
@@ -155,7 +155,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
-| GET | `/parent` | `parent.enfants` | `parents.consulter_enfants` | Démo |
+| GET | `/parent` | `parent.enfants` | `parents.consulter_enfants` | Réel |
 | GET | `/parent/documents/{enfant?}` | `parent.documents` | `documents.consulter_enfants` | Démo |
 | GET | `/parent/notifications` | `parent.notifications` | `notifications.consulter` | Démo |
 | GET | `/parent/resultats/{enfant?}` | `parent.resultats` | `parents.consulter_resultats_enfants` | Démo |

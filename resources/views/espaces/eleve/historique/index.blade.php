@@ -1,20 +1,25 @@
-{{-- Historique des années de l'élève (maquette « Historique »). Gabarit : layouts::eleve. --}}
+{{-- Parcours de l'élève. Gabarit : layouts::eleve. --}}
 <x-layouts::eleve title="Historique">
     <x-ui.entete-page titre="Historique" />
 
     <x-ui.card ajuste class="mt-6">
         <ul>
-            @foreach ($annees as $annee)
-                <li @class(['flex min-h-16 items-center justify-between gap-4 px-5 py-2', 'border-t border-line' => ! $loop->first])>
-                    <span>
-                        <span class="block text-sm font-semibold">{{ $annee['titre'] }}</span>
-                        <span class="block text-xs text-text-muted">{{ $annee['detail'] }}</span>
-                    </span>
-                    <span class="shrink-0 text-xs text-text-muted">{{ $annee['etat'] }}</span>
+            @forelse ($inscriptions as $inscription)
+                <li @class(['px-5 py-3', 'border-t border-line' => ! $loop->first])>
+                    <p class="text-sm font-semibold">{{ $inscription->anneeScolaire->intitule }} · {{ $inscription->classeAnnuelle?->libelle ?? 'Classe à choisir' }}</p>
+                    <p class="text-xs text-text-muted">{{ $inscription->statut->libelle() }}</p>
+                    @foreach ($resultats->get($inscription->id, []) as $publie)
+                        <a href="{{ route('eleve.resultats.index', ['resultat' => $publie->id]) }}" class="mt-1 flex min-h-11 items-center justify-between gap-3 text-[13px]">
+                            <span>{{ $publie->contenu['source'] }}</span>
+                            <span class="chiffres font-semibold">{{ str_replace('.', ',', $publie->contenu['moyenne'] ?? '—') }}</span>
+                        </a>
+                    @endforeach
                 </li>
-            @endforeach
+            @empty
+                <li class="px-5 py-8 text-center text-[13px] text-text-muted">Aucune inscription.</li>
+            @endforelse
         </ul>
     </x-ui.card>
 
-    <p class="mt-3 text-[13px] text-text-muted">Seuls les bulletins publiés sont consultables.</p>
+    <p class="mt-3 text-[13px] text-text-muted">Seuls les résultats publiés sont consultables.</p>
 </x-layouts::eleve>

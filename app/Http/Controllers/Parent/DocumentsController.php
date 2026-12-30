@@ -3,24 +3,29 @@
 namespace App\Http\Controllers\Parent;
 
 use App\Http\Controllers\Controller;
-use App\Support\DonneesDemoParent;
+use App\Support\Famille;
+use App\Support\Publication\ResultatsPublies;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 /**
- * Documents (bulletin, relevé) d'un enfant du parent (maquette 23). MAQUETTE : données de démonstration.
- * Mêmes garde-fous que ResultatsController ; les PDF viendront du lot Documents par liens signés (SEC-010).
+ * Ce qui a été publié pour un enfant du parent connecté. Un identifiant qui n'est pas celui d'un de ses
+ * enfants est introuvable (SEC-003) ; sans identifiant, on prend le premier.
  */
 class DocumentsController extends Controller
 {
-    public function show(?string $enfant = null): View
+    public function show(Request $requete, ?string $enfant = null): View
     {
-        $fiche = DonneesDemoParent::enfant($enfant);
-        abort_if($fiche === null, 404);
+        $enfants = Famille::enfants(auth()->user());
+        $fiche = $enfant === null ? $enfants->first() : $enfants->firstWhere('id', (int) $enfant);
+        abort_if($enfant !== null && $fiche === null, 404);
+        $resultats = $fiche === null ? collect() : ResultatsPublies::lister(auth()->user(), $fiche);
 
         return view('espaces.parent.documents.show', [
             'enfant' => $fiche,
-            'enfants' => DonneesDemoParent::enfants(),
-            'documents' => $fiche['publie'] ? DonneesDemoParent::documents() : [],
+            'enfants' => $enfants,
+            'resultats' => $resultats,
+            'choisi' => $resultats->firstWhere('id', $requete->integer('resultat')) ?? $resultats->first(),
         ]);
     }
 }

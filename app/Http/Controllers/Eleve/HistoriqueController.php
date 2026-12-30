@@ -3,20 +3,19 @@
 namespace App\Http\Controllers\Eleve;
 
 use App\Http\Controllers\Controller;
-use App\Support\DonneesDemoEleve;
+use App\Support\Famille;
+use App\Support\Publication\ResultatsPublies;
 use Illuminate\Contracts\View\View;
 
-/**
- * Historique scolaire de l'élève connecté : années et résultats (maquette « Historique »).
- * MAQUETTE : données de démonstration. Seuls les bulletins publiés sont consultables ; l'élève ne voit que
- * son propre parcours (SEC-003). À faire au lot 9 : middleware 'auth' + Policy.
- */
+/** Parcours de l'élève connecté : ses inscriptions et ce qui lui a été publié (SEC-003). */
 class HistoriqueController extends Controller
 {
     public function __invoke(): View
     {
+        $eleve = Famille::eleve(auth()->user());
         return view('espaces.eleve.historique.index', [
-            'annees' => DonneesDemoEleve::historique(),
+            'inscriptions' => $eleve?->inscriptions()->with(['anneeScolaire', 'classeAnnuelle'])->latest('id')->get() ?? collect(),
+            'resultats' => $eleve === null ? collect() : ResultatsPublies::lister(auth()->user(), $eleve)->groupBy('inscription_id'),
         ]);
     }
 }

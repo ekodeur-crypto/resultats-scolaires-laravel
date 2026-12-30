@@ -3,19 +3,18 @@
 namespace App\Http\Controllers\Eleve;
 
 use App\Http\Controllers\Controller;
-use App\Support\DonneesDemoEleve;
+use App\Support\Notifications\MesNotifications;
 use Illuminate\Contracts\View\View;
 
-/**
- * Notifications de l'élève (F-COM-*). MAQUETTE : données de démonstration.
- * Avant les vraies données : middleware 'auth' + Policy ; notifications de l'utilisateur connecté seulement.
- */
+/** Notifications du compte connecté, et elles seules. Elles ne contiennent jamais de note (RB-COM-001 à 003). */
 class NotificationsController extends Controller
 {
     public function __invoke(): View
     {
-        return view('espaces.eleve.notifications.index', [
-            'notifications' => DonneesDemoEleve::notifications(),
-        ]);
+        // Lues avant d'être marquées : la page montre encore lesquelles étaient nouvelles.
+        $notifications = MesNotifications::pour(auth()->user())->limit(50)->get();
+        MesNotifications::marquerLues(auth()->user());
+
+        return view('espaces.eleve.notifications.index', ['notifications' => $notifications]);
     }
 }

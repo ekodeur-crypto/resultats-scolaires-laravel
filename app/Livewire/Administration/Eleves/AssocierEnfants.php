@@ -2,62 +2,54 @@
 
 namespace App\Livewire\Administration\Eleves;
 
-use App\Support\DonneesDemoEtablissement;
+use App\Actions\Parents\AssocierParent;
+use App\Actions\Parents\DissocierParent;
+use App\Enums\LienParental;
+use App\Enums\StatutAssociation;
+use App\Livewire\Concerns\AnneeDeTravail;
+use App\Models\AssociationParentale;
+use App\Models\Eleve;
+use App\Models\ParentEleve;
+use App\Support\Autorisation\Autorisation;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/**
- * Association parent-élève (maquette « Association parent-élève »). MAQUETTE : rien n'est enregistré.
- *
- * Un parent ne voit que les enfants qui lui sont associés : cet écran est la source de ces associations,
- * il demande donc une permission propre (SEC-002) et chaque changement est audité (RB-AUD-002). Retirer
- * une association ne supprime rien : en vrai, on pose une date de fin (règles § 3).
- * Les liens proposés (Père, Mère, Tuteur) sont à confirmer avec les documents (module Parents et tuteurs).
- */
-#[Title('Association parent-élève')]
+/** Association d'un parent à ses enfants (F-PAR-002, RB-PAR-001 à 005). On choisit toujours un élève précis. */
+#[Title('Associer des enfants')]
 class AssocierEnfants extends Component
 {
+    use AnneeDeTravail;
     #[Locked]
-    public string $parent = '';
-
-    /** @var list<array{eleve: string, lien: string}> */
-    #[Locked]
-    public array $associes = [];
+    public int $parentId;
 
     public string $recherche = '';
 
-    /** Élève choisi dans la liste : le texte tapé ne suffit jamais à associer quelqu'un. */
-    #[Locked]
-    public ?string $eleveChoisi = null;
 
-    public string $lien = 'pere';
+    #[Locked]
+    public ?int $eleveChoisi = null;
+
+    public string $lien = '';
+
+    public string $motif = '';
 
     public function mount(string $parent): void
     {
-        abort_if(DonneesDemoEtablissement::parent($parent) === null, 404);
-
-        $this->parent = $parent;
-        $this->associes = DonneesDemoEtablissement::associes($parent);
+        $this->parentId = (int) $parent;
+        $this->fiche();
     }
 
     public function updatedRecherche(): void
     {
         $this->eleveChoisi = null;
-        $this->resetValidation('recherche');
     }
 
     public function choisir(string $eleve): void
     {
         $this->authorize('parents.associer');
-
-        if (array_key_exists($eleve, $this->elevesDisponibles())) {
-            $this->eleveChoisi = $eleve;
-            $this->reset('recherche');
-            $this->resetValidation('recherche');
-        }
+        $this->eleveChoisi = $this->disponibles()->firstWhere('id', (int) $eleve)?->id;
     }
 
     public function changerEleve(): void
@@ -65,77 +57,72 @@ class AssocierEnfants extends Component
         $this->eleveChoisi = null;
     }
 
-    public function retirer(string $eleve): void
+    public function retirer(string $association, DissocierParent $dissocier): void
     {
         $this->authorize('parents.dissocier');
-
-        $this->associes = array_values(array_filter($this->associes, fn (array $a): bool => $a['eleve'] !== $eleve));
+        $ligne = AssociationParentale::query()->where('parent_id', $this->fiche()->id)->findOrFail((int) $association);
+        $this->executerOperation(fn () => $dissocier->executer(auth()->user(), $ligne, $this->motif));
+        $this->motif = '';
+        session()->flash('statut', 'Association retirée.');
     }
 
-    public function enregistrer(): void
+    public function enregistrer(AssocierParent $associer): void
     {
         $this->authorize('parents.associer');
 
-        $this->validate(['lien' => ['required', 'in:'.implode(',', array_keys(DonneesDemoEtablissement::liens()))]]);
-
-        if ($this->eleveChoisi !== null) {
-            $this->associes[] = ['eleve' => $this->eleveChoisi, 'lien' => $this->lien];
-            $this->reset('eleveChoisi', 'lien');
-        } elseif (trim($this->recherche) !== '') {
+        if ($this->eleveChoisi === null) {
             $this->addError('recherche', 'Choisissez un élève dans la liste.');
 
             return;
         }
 
-        // TODO lot 3 : Action AssocierParentEleve (transaction, audit) ; élèves lus dans le périmètre (SEC-003).
-        session()->flash('statut', 'Associations enregistrées (maquette : rien n’est enregistré).');
-    }
-
-    /**
-     * Élèves que l'on peut encore associer à ce parent.
-     *
-     * @return array<string, array{nom: string, matricule: string, classe: string}>
-     */
-    private function elevesDisponibles(): array
-    {
-        return array_diff_key(DonneesDemoEtablissement::elevesAssociables(), array_flip(array_column($this->associes, 'eleve')));
-    }
-
-    /**
-     * Tous les élèves dont le nom ou le matricule contient chaque mot tapé, sans tenir compte des accents.
-     *
-     * @return array<string, array{nom: string, matricule: string, classe: string}>
-     */
-    private function rechercher(): array
-    {
-        $mots = Str::of($this->recherche)->ascii()->lower()->squish()->explode(' ')->filter()->all();
-
-        if ($mots === []) {
-            return [];
-        }
-
-        return array_filter($this->elevesDisponibles(), fn (array $eleve): bool => Str::containsAll(
-            Str::lower(Str::ascii($eleve['nom'].' '.$eleve['matricule'])),
-            $mots,
-        ));
+        $this->validate(['lien' => ['required']], ['lien.required' => 'Choisissez le lien.']);
+        $eleve = Eleve::query()->findOrFail($this->eleveChoisi);
+        $this->executerOperation(fn () => $associer->executer(auth()->user(), $this->fiche(), $eleve, ['lien' => $this->lien]));
+        $this->reset('eleveChoisi', 'lien', 'recherche');
+        session()->flash('statut', 'Enfant associé.');
     }
 
     public function render(): View
     {
-        $eleves = DonneesDemoEtablissement::elevesAssociables();
-        $liens = DonneesDemoEtablissement::liens();
+        $fiche = $this->fiche();
 
         return view('livewire.administration.eleves.associer-enfants', [
-            'fiche' => DonneesDemoEtablissement::parent($this->parent),
-            'lignes' => array_map(fn (array $a): array => [
-                'eleve' => $a['eleve'],
-                'nom' => $eleves[$a['eleve']]['nom'] ?? $a['eleve'],
-                'classe' => $eleves[$a['eleve']]['classe'] ?? '—',
-                'lien' => $liens[$a['lien']] ?? '—',
-            ], $this->associes),
-            'liens' => $liens,
-            'choisi' => $this->eleveChoisi !== null ? $eleves[$this->eleveChoisi] : null,
+            'fiche' => $fiche,
+            'associations' => $fiche->associations()->where('statut', StatutAssociation::Active)->with('eleve')->get(),
+            'liens' => collect(LienParental::cases())->mapWithKeys(fn (LienParental $l) => [$l->value => $l->libelle()])->all(),
+            'choisi' => $this->eleveChoisi === null ? null : Eleve::query()->find($this->eleveChoisi),
             'resultats' => $this->rechercher(),
         ]);
+    }
+
+    private function fiche(): ParentEleve
+    {
+        return Autorisation::limiter(ParentEleve::query(), auth()->user(), 'parents.consulter')->findOrFail($this->parentId);
+    }
+
+    /** @return Collection<int, Eleve> élèves du périmètre pas encore associés à ce parent */
+    private function disponibles(): Collection
+    {
+        return Autorisation::limiter(Eleve::query(), auth()->user(), 'eleves.consulter')
+            ->whereNull('fusionne_dans_id')
+            ->whereNotIn('id', AssociationParentale::query()->where('parent_id', $this->parentId)->where('statut', StatutAssociation::Active)->select('eleve_id'))
+            ->orderBy('nom')->orderBy('prenoms')->get();
+    }
+
+    /** @return Collection<int, Eleve> */
+    private function rechercher(): Collection
+    {
+        $mots = preg_split('/\s+/', trim($this->recherche), flags: PREG_SPLIT_NO_EMPTY);
+
+        if ($mots === []) {
+            return collect();
+        }
+
+        return $this->disponibles()->filter(function (Eleve $e) use ($mots): bool {
+            $texte = str($e->nom.' '.$e->prenoms.' '.$e->matricule)->ascii()->lower()->toString();
+
+            return collect($mots)->every(fn (string $mot): bool => str_contains($texte, str($mot)->ascii()->lower()->toString()));
+        })->take(20)->values();
     }
 }

@@ -1,49 +1,18 @@
-{{-- Résultats par matière d'une période (maquette 17). Gabarit : layouts::eleve. --}}
-@php($contexte = \App\Support\DonneesDemoEleve::contexte())
-
+{{-- Résultats publiés de l'élève. Gabarit : layouts::eleve. --}}
 <x-layouts::eleve title="Résultats">
     <x-ui.entete-page titre="Résultats" />
 
-    <x-ui.field pour="periode" libelle="Période" class="mt-6">
-        <x-ui.select id="periode" taille="lg" :options="['t1' => $resultats['periode']]" valeur="t1" />
-    </x-ui.field>
+    @if ($choisi)
+        @if ($resultats->count() > 1)
+            <nav aria-label="Publications" class="mt-4 flex flex-wrap gap-2">
+                @foreach ($resultats as $publie)
+                    <x-ui.button :href="route('eleve.resultats.index', ['resultat' => $publie->id])" :variante="$publie->id === $choisi->id ? 'primaire' : 'secondaire'" taille="sm">{{ $publie->contenu['source'] }}</x-ui.button>
+                @endforeach
+            </nav>
+        @endif
 
-    <x-ui.card ajuste class="mt-4">
-        <ul>
-            @foreach ($resultats['matieres'] as $matiere)
-                <li @class(['flex min-h-14 items-center justify-between gap-4 px-5 py-2', 'border-t border-line' => ! $loop->first])>
-                    <span>
-                        <span class="block text-sm font-medium">{{ $matiere['nom'] }}</span>
-                        <span class="block text-xs text-text-muted">coef. {{ $matiere['coef'] }}</span>
-                    </span>
-                    @isset($matiere['note'])
-                        <span class="chiffres text-base font-semibold">{{ $matiere['note'] }}</span>
-                    @else
-                        <x-ui.badge>{{ $matiere['statut'] }}</x-ui.badge>
-                    @endisset
-                </li>
-            @endforeach
-        </ul>
-    </x-ui.card>
-
-    <x-ui.card class="mt-4">
-        <div class="flex items-end justify-between gap-4">
-            <div>
-                <p class="text-[13px] text-text-muted">Moyenne générale</p>
-                <p class="chiffres mt-1 flex items-baseline gap-1.5">
-                    <span class="text-2xl font-semibold">{{ $resultats['moyenne'] }}</span>
-                    <span class="text-[13px] text-text-muted">/ {{ $resultats['bareme'] }}</span>
-                </p>
-            </div>
-            <div class="text-right">
-                <p class="text-[13px] text-text-muted">Rang</p>
-                <p class="chiffres mt-1 flex items-baseline justify-end gap-1.5">
-                    <span class="text-2xl font-semibold">{{ $resultats['rang'] }}</span>
-                    <span class="text-[13px] text-text-muted">sur {{ $contexte['eleve']['effectif'] }}</span>
-                </p>
-            </div>
-        </div>
-    </x-ui.card>
-
-    <x-ui.button :href="route('eleve.resultats.bulletin')" taille="lg" class="mt-4 w-full">Voir le bulletin</x-ui.button>
+        @include('espaces.famille.resultat', ['publie' => $choisi, 'espace' => 'eleve'])
+    @else
+        <x-ui.etat-vide icone="clock" titre="Aucun résultat publié" class="mt-6">Vous serez prévenu dès la publication.</x-ui.etat-vide>
+    @endif
 </x-layouts::eleve>

@@ -1,19 +1,20 @@
 <?php
 
 use App\Http\Controllers\Administration\AccueilController;
-use App\Http\Controllers\Administration\AnneesController;
 use App\Http\Controllers\Administration\ConfigurationController;
 use App\Http\Controllers\Administration\DelegueController;
 use App\Http\Controllers\Administration\ElevesController;
 use App\Http\Controllers\Administration\NotesController;
 use App\Http\Controllers\Administration\RattrapagesController;
-use App\Http\Controllers\Administration\StatistiquesController;
 use App\Livewire\Administration\Acces\CreerUtilisateur;
 use App\Livewire\Administration\Acces\FicheUtilisateur;
 use App\Livewire\Administration\Acces\GestionAcces;
 use App\Livewire\Administration\Acces\ModifierUtilisateur;
 use App\Livewire\Administration\Acces\PermissionsProfil;
+use App\Livewire\Administration\Annees\ClotureAnnee;
 use App\Livewire\Administration\Annees\CreerAnnee;
+use App\Livewire\Administration\Annees\ListeAnnees;
+use App\Livewire\Administration\Annees\Promotions;
 use App\Livewire\Administration\Archives\GestionArchives;
 use App\Livewire\Administration\Configuration\EditerBulletin;
 use App\Livewire\Administration\Configuration\GestionConfiguration;
@@ -33,6 +34,7 @@ use App\Livewire\Administration\Organisation\GestionOrganisation;
 use App\Livewire\Administration\Publication\DemanderCorrection;
 use App\Livewire\Administration\Publication\HistoriquePublications;
 use App\Livewire\Administration\Publication\PreparerPublication;
+use App\Livewire\Administration\Statistiques\ConsultationStatistiques;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,7 +49,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', AccueilController::class)->name('accueil');
 Route::get('/delegue', DelegueController::class)->name('delegue.accueil');
-Route::get('/statistiques', StatistiquesController::class)->name('statistiques');
+Route::get('/statistiques', ConsultationStatistiques::class)->name('statistiques');
 
 Route::get('/examens', ListeExamens::class)->name('examens.index');
 Route::get('/examens/nouveau', CreerExamen::class)->name('examens.create');
@@ -77,10 +79,10 @@ Route::get('/eleves/{eleve}/changement-classe', ChangerClasse::class)->name('ele
 Route::get('/enseignants', GestionEnseignants::class)->name('enseignants.index');
 Route::get('/organisation', GestionOrganisation::class)->name('organisation.index');
 
-Route::get('/annees', [AnneesController::class, 'index'])->name('annees.index');
+Route::get('/annees', ListeAnnees::class)->name('annees.index');
 Route::get('/annees/nouvelle', CreerAnnee::class)->name('annees.create');
-Route::get('/annees/promotions', [AnneesController::class, 'promotions'])->name('annees.promotions');
-Route::get('/annees/{annee}/cloture', [AnneesController::class, 'cloture'])->name('annees.cloture');
+Route::get('/annees/promotions', Promotions::class)->name('annees.promotions');
+Route::get('/annees/{annee}/cloture', ClotureAnnee::class)->whereNumber('annee')->name('annees.cloture');
 
 Route::get('/acces', GestionAcces::class)->name('acces.index');
 Route::get('/acces/nouveau', CreerUtilisateur::class)->name('acces.create');

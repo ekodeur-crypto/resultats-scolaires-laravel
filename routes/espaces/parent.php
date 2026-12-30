@@ -4,6 +4,7 @@ use App\Http\Controllers\Parent\DocumentsController;
 use App\Http\Controllers\Parent\EnfantsController;
 use App\Http\Controllers\Parent\NotificationsController;
 use App\Http\Controllers\Parent\ResultatsController;
+use App\Http\Controllers\TelechargementPublieController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,3 +21,6 @@ Route::get('/', EnfantsController::class)->name('enfants');
 Route::get('/resultats/{enfant?}', [ResultatsController::class, 'show'])->name('resultats');
 Route::get('/documents/{enfant?}', [DocumentsController::class, 'show'])->name('documents');
 Route::get('/notifications', NotificationsController::class)->name('notifications');
+
+Route::get('/documents/{type}/{resultat}', TelechargementPublieController::class)
+    ->whereIn('type', ['bulletin', 'releve'])->whereNumber('resultat')->name('documents.telecharger');

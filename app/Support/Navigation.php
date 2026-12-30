@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Support\Notifications\MesNotifications;
 use App\Support\Autorisation\PermissionsPages;
 
 /**
@@ -95,7 +96,7 @@ final class Navigation
                 self::lien('Accueil', 'home', 'eleve.accueil'),
                 self::lien('Résultats', 'clipboard', 'eleve.resultats.index', 'eleve.resultats.*'),
                 self::lien('Historique', 'history', 'eleve.historique'),
-                self::lien('Notifications', 'bell', 'eleve.notifications.index') + ['pastille' => DonneesDemoEleve::nonLues() > 0],
+                self::lien('Notifications', 'bell', 'eleve.notifications.index') + ['pastille' => auth()->user()?->can('notifications.consulter') && MesNotifications::nonLues(auth()->user()) > 0],
             ]],
         ];
     }

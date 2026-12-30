@@ -4,6 +4,7 @@ use App\Http\Controllers\Eleve\AccueilController;
 use App\Http\Controllers\Eleve\HistoriqueController;
 use App\Http\Controllers\Eleve\NotificationsController;
 use App\Http\Controllers\Eleve\ResultatsController;
+use App\Http\Controllers\TelechargementPublieController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,3 +24,6 @@ Route::get('/resultats/bulletin', [ResultatsController::class, 'bulletin'])->nam
 Route::get('/historique', HistoriqueController::class)->name('historique');
 
 Route::get('/notifications', NotificationsController::class)->name('notifications.index');
+
+Route::get('/documents/{type}/{resultat}', TelechargementPublieController::class)
+    ->whereIn('type', ['bulletin', 'releve'])->whereNumber('resultat')->name('documents.telecharger');

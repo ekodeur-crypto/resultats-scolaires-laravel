@@ -2,15 +2,17 @@
 
 namespace App\Livewire\Administration\Eleves;
 
+use App\Actions\Administration\Comptes\OuvrirCompte;
 use App\Actions\Eleves\ChangerStatutInscription;
+use App\Actions\Parents\EnregistrerParent;
 use App\Enums\StatutInscription;
 use App\Livewire\Concerns\AnneeDeTravail;
 use App\Livewire\Concerns\OngletsProteges;
 use App\Models\ClasseAnnuelle;
 use App\Models\Eleve;
 use App\Models\Inscription;
+use App\Models\ParentEleve;
 use App\Support\Autorisation\Autorisation;
-use App\Support\DonneesDemoEtablissement;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -18,7 +20,7 @@ use Livewire\Component;
 
 /**
 * Élèves, parents et demandes d'inscription, en trois onglets (maquettes « Élèves », « Parents », « Inscriptions »).
-* Élèves et inscriptions réels, filtrés par le périmètre (SEC-003). L'onglet Parents est encore en démonstration.
+ * Listes filtrées par le périmètre (SEC-003) ; les comptes élève et parent s'ouvrent d'ici.
  */
 #[Title('Élèves')]
 class GestionEleves extends Component
@@ -35,6 +37,14 @@ class GestionEleves extends Component
     public string $etat = 'tous';
 
     public string $rechercheParent = '';
+
+    public bool $formulaireParent = false;
+
+    /** @var array{nom: string, prenoms: string, telephone: string} */
+    public array $nouveauParent = ['nom' => '', 'prenoms' => '', 'telephone' => ''];
+
+    /** @var array{identifiant?: string, motDePasse?: string} mot de passe provisoire, montré une seule fois */
+    public array $acces = [];
 
     /** @return array<string, array{string, string}> */
     private function ongletsPossibles(): array
@@ -59,16 +69,47 @@ class GestionEleves extends Component
 
         session()->flash('statut', 'Inscription : '.$suivant->libelle().'.');
     }
+
+    public function ouvrirCompteEleve(int $id, OuvrirCompte $ouverture): void
+    {
+        $this->authorize('utilisateurs.creer_compte_eleve');
+        $eleve = Autorisation::limiter(Eleve::query(), auth()->user(), 'eleves.consulter')->findOrFail($id);
+        $this->ouvrirCompte($ouverture, $eleve);
+    }
+
+    public function ouvrirCompteParent(int $id, OuvrirCompte $ouverture): void
+    {
+        $this->authorize('utilisateurs.creer_compte_parent');
+        $parent = Autorisation::limiter(ParentEleve::query(), auth()->user(), 'parents.consulter')->findOrFail($id);
+        $this->ouvrirCompte($ouverture, $parent);
+    }
+
+    public function creerParent(EnregistrerParent $enregistrer): void
+    {
+        $this->authorize('parents.creer');
+        $dossier = null;
+        $this->executerOperation(function () use ($enregistrer, &$dossier): void {
+            $dossier = $enregistrer->executer(auth()->user(), array_map(fn (string $v): ?string => $v === '' ? null : $v, $this->nouveauParent));
+        });
+
+        // On enchaîne sur l'association : sans enfant, un parent n'a pas de compte (RB-PAR-004).
+        $this->redirectRoute('administration.eleves.parents.enfants', $dossier->id);
+    }
+
+    private function ouvrirCompte(OuvrirCompte $ouverture, Eleve|ParentEleve $personne): void
+    {
+        $this->acces = [];
+        $this->executerOperation(function () use ($ouverture, $personne): void {
+            [$compte, $motDePasse] = $ouverture->executer(auth()->user(), $personne);
+            $this->acces = ['identifiant' => $compte->identifiant, 'motDePasse' => $motDePasse];
+        });
+    }
     public function render(): View
     {
         $this->cadrerOnglet();
 
         $annee = $this->anneeDeTravail();
 
-        $parents = array_values(array_filter(
-            DonneesDemoEtablissement::parents(),
-            fn (array $p): bool => $this->rechercheParent === '' || mb_stripos($p['nom'], $this->rechercheParent) !== false,
-        ));
 
         $classes = $annee === null ? [] : ClasseAnnuelle::query()
         ->where('annee_scolaire_id', $annee->id)->orderBy('libelle')->pluck('libelle', 'id')->all();
@@ -77,7 +118,7 @@ class GestionEleves extends Component
             'onglets' => $this->onglets(),
             'eleves' => $this->onglet === 'eleves' ? $this->eleves($annee?->id) : [],
             'parents' => $parents,
-            'inscriptions' => $this->onglet === 'inscriptions' ? $this->inscriptions($annee?->id) : [],
+            'parents' => $this->onglet === 'parents' ? $this->parents() : [],
             'optionsClasses' => ['toutes' => 'Toutes les classes'] + $classes,
             'optionsEtats' => ['tous' => 'Tous les états'] + array_column(
                 array_map(fn (StatutInscription $s): array => [$s->value, $s->libelle()], StatutInscription::cases()),
@@ -116,6 +157,23 @@ class GestionEleves extends Component
                 'classe' => $e->inscriptions->first()?->classeAnnuelle?->libelle ?? '—',
                 'sexe' => $e->sexe->libelle(),
                 'etat' => $e->inscriptions->first()?->statut,
+                'compte' => $e->user_id !== null,
+            ])->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function parents(): array
+    {
+        return Autorisation::limiter(ParentEleve::query(), auth()->user(), 'parents.consulter')
+            ->when(trim($this->rechercheParent) !== '', fn ($q) => $q->where(fn ($s) => $s->where('nom', 'like', "%{$this->rechercheParent}%")->orWhere('prenoms', 'like', "%{$this->rechercheParent}%")))
+            ->with('enfants')->orderBy('nom')->orderBy('prenoms')->get()
+            ->map(fn (ParentEleve $p): array => [
+                'id' => $p->id,
+                'nom' => $p->nomComplet(),
+                'enfants' => $p->enfants->map(fn (Eleve $e): string => $e->nomComplet())->implode(', ') ?: '—',
+                'nombre' => $p->enfants->count(),
+                'contact' => $p->telephone ?? '—',
+                'compte' => $p->user_id !== null,
             ])->all();
     }
 

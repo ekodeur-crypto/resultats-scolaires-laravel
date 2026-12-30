@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Http\Controllers\Controller;
-use App\Support\DonneesDemo;
+use App\Support\Statistiques\TableauDeBord;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,8 +21,7 @@ class AccueilController extends Controller
         }
 
         return view('espaces.administration.accueil.index', [
-            'examen' => DonneesDemo::contexte()['examen'],
-            'classes' => DonneesDemo::classes(),
+            'tableau' => TableauDeBord::lire($request->user()),
         ]);
     }
 }

@@ -2,32 +2,32 @@
 
 namespace App\Livewire\Administration\Archives;
 
-use App\Enums\EtatSauvegarde;
+use App\Actions\Sauvegardes\DeclencherSauvegarde;
+use App\Actions\Sauvegardes\RestaurerSauvegarde;
+use App\Actions\Sauvegardes\VerifierSauvegarde;
+use App\Livewire\Concerns\AnneeDeTravail;
 use App\Livewire\Concerns\OngletsProteges;
-use App\Support\DonneesDemoArchives;
+use App\Models\Eleve;
+use App\Models\JournalAudit;
+use App\Models\Sauvegarde;
+use App\Models\User;
+use App\Support\Archives\Archives;
+use App\Support\Audit\ConsultationJournal;
+use App\Support\Audit\Journal;
+use App\Support\Autorisation\Autorisation;
+use App\Support\Sauvegardes\Registre;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/**
- * Archives, journal d'audit et sauvegardes, en trois onglets (maquettes « Archives », « Journal d'audit »,
- * « Sauvegardes », « Restaurer une sauvegarde »). MAQUETTE : rien n'est enregistré ni restauré.
- * L'onglet est dans l'adresse (?onglet=journal).
- *
- * Les archives sont consultables en lecture seule. Le journal d'audit ne se modifie ni ne se supprime jamais
- * (RB-AUD-002) ; son export suit les mêmes restrictions que la consultation (SEC-010). La restauration est
- * une opération sensible : mot de passe exigé, opération journalisée, données saisies depuis perdues.
- *
- * À faire au lot 10 : $this->authorize() avec une permission propre (SEC-002, SEC-004), vérification du mot
- * de passe de l'utilisateur connecté (Hash::check, limitation de tentatives), Action RestaurerSauvegarde
- * en transaction, audit.
- */
+/** Archives en lecture seule, journal d'audit et sauvegardes (F-ARC, F-AUD, F-SAU). Chaque onglet a son droit. */
 #[Title('Archives et audit')]
 class GestionArchives extends Component
 {
-    use OngletsProteges;
+    use AnneeDeTravail, OngletsProteges;
 
     #[Url(as: 'onglet')]
     public string $onglet = 'archives';
@@ -38,11 +38,16 @@ class GestionArchives extends Component
 
     public string $periode = '30j';
 
+    public string $rechercheEleve = '';
     #[Locked]
-    public ?string $restaurationId = null;
+    public ?int $eleveId = null;
+
+    #[Locked]
+    public ?int $restaurationId = null;
 
     public string $motDePasse = '';
 
+    public string $motif = '';
     /** @return array<string, array{string, string}> */
     private function ongletsPossibles(): array
     {
@@ -53,15 +58,18 @@ class GestionArchives extends Component
         ];
     }
 
+        public function choisirEleve(int $id): void
+    {
+        $this->authorize('archives.consulter');
+        $this->eleveId = $id;
+    }
     public function ouvrirRestauration(string $id): void
     {
         $this->authorize('sauvegardes.restaurer');
 
-        $sauvegarde = DonneesDemoArchives::sauvegardes()[$id] ?? null;
-
-        if ($sauvegarde !== null && $sauvegarde['etat'] === EtatSauvegarde::Reussie) {
-            $this->restaurationId = $id;
-            $this->motDePasse = '';
+        if (Sauvegarde::query()->find((int) $id)?->utilisable()) {
+            $this->restaurationId = (int) $id;
+            $this->reset('motDePasse', 'motif');
             $this->resetValidation();
         }
     }
@@ -69,56 +77,119 @@ class GestionArchives extends Component
     public function annuler(): void
     {
         $this->restaurationId = null;
-        $this->motDePasse = '';
+        $this->reset('motDePasse', 'motif');
         $this->resetValidation();
     }
 
-    public function restaurer(): void
+    public function restaurer(RestaurerSauvegarde $restauration): void
     {
         $this->authorize('sauvegardes.restaurer');
-
         $this->validate(
-            ['motDePasse' => ['required']],
-            ['motDePasse.required' => 'Saisissez votre mot de passe pour confirmer votre identité.'],
+            ['motDePasse' => ['required'], 'motif' => ['required']],
+            ['motDePasse.required' => 'Saisissez votre mot de passe pour confirmer votre identité.', 'motif.required' => 'Indiquez le motif.'],
         );
+        $sauvegarde = Sauvegarde::query()->findOrFail($this->restaurationId);
 
-        // TODO lot 10 : Hash::check($this->motDePasse, auth()->user()->password) avec limitation de tentatives,
-        // puis Action RestaurerSauvegarde (transaction, audit). Le mot de passe n'est jamais journalisé.
-        session()->flash('statut', 'Restauration demandée (maquette : rien n’est restauré).');
+        try {
+            $restauration->executer(auth()->user(), $sauvegarde, $this->motDePasse, $this->motif);
+        } catch (ValidationException $refus) {
+            // Les clés des refus deviennent celles des champs de la fenêtre.
+            throw ValidationException::withMessages(['motDePasse' => collect($refus->errors())->flatten()->implode(' ')]);
+        }
+
+        session()->flash('statut', 'Sauvegarde restaurée.');
         $this->annuler();
     }
 
-    public function creerSauvegarde(): void
+    public function creerSauvegarde(DeclencherSauvegarde $sauvegarde): void
     {
         $this->authorize('sauvegardes.declencher');
+                $this->executerOperation(fn () => $sauvegarde->executer(auth()->user()));
+        session()->flash('statut', 'Sauvegarde créée.');
+    }
 
-        // TODO lot 10 : Action CreerSauvegarde (file d'attente, audit).
-        session()->flash('statut', 'Sauvegarde demandée (maquette : rien n’est créé).');
+
+    public function verifier(int $id, VerifierSauvegarde $verification): void
+    {
+        $this->authorize('sauvegardes.verifier');
+        $sauvegarde = Sauvegarde::query()->findOrFail($id);
+        $bonne = false;
+        $this->executerOperation(function () use ($verification, $sauvegarde, &$bonne): void {
+            $bonne = $verification->executer(auth()->user(), $sauvegarde);
+        });
+
+        if (! $bonne) {
+            $this->addError('general', 'Cette sauvegarde est abîmée : elle ne peut pas être restaurée.');
+
+            return;
+        }
+
+        session()->flash('statut', 'Sauvegarde vérifiée : elle peut être restaurée.');
     }
 
     public function render(): View
     {
         $this->cadrerOnglet();
 
-        $journal = array_values(array_filter(
-            DonneesDemoArchives::journal(),
-            fn (array $l): bool => ($this->recherche === '' || mb_stripos($l['action'], $this->recherche) !== false || mb_stripos($l['objet'], $this->recherche) !== false || mb_stripos($l['utilisateur'], $this->recherche) !== false)
-                && ($this->utilisateur === 'tous' || $l['utilisateur'] === $this->utilisateur),
-        ));
-
-        $noms = array_values(array_unique(array_column(DonneesDemoArchives::journal(), 'utilisateur')));
-
-        $sauvegardes = DonneesDemoArchives::sauvegardes();
-
         return view('livewire.administration.archives.gestion-archives', [
             'onglets' => $this->onglets(),
             'sousTitres' => ['archives' => 'Années clôturées', 'journal' => 'Actions sensibles et modifications', 'sauvegardes' => 'Sauvegardes'],
-            'archives' => DonneesDemoArchives::archives(),
-            'journal' => $journal,
-            'sauvegardes' => $sauvegardes,
-            'optionsUtilisateurs' => ['tous' => 'Tous'] + array_combine($noms, $noms),
-            'optionsPeriodes' => ['30j' => '30 derniers jours'],
-            'dateRestauration' => $this->restaurationId !== null ? ($sauvegardes[$this->restaurationId]['date'] ?? '') : '',
+            ...match ($this->onglet) {
+                'archives' => $this->archives(),
+                'journal' => $this->journal(),
+                default => $this->sauvegardes(),
+            },
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function archives(): array
+    {
+        $eleves = fn () => Autorisation::limiter(Eleve::query(), auth()->user(), 'archives.consulter');
+        $recherche = trim($this->rechercheEleve);
+        $eleve = $this->eleveId === null ? null : $eleves()->find($this->eleveId);
+
+        return [
+            'annees' => Archives::annees(auth()->user())->get(),
+            'trouves' => $recherche === '' ? collect() : $eleves()
+                ->where(fn ($q) => $q->where('nom', 'like', "%{$recherche}%")->orWhere('prenoms', 'like', "%{$recherche}%")->orWhere('matricule', 'like', "%{$recherche}%"))
+                ->orderBy('nom')->limit(10)->get(),
+            'eleve' => $eleve,
+            'parcours' => $eleve === null ? collect() : Archives::parcours(auth()->user(), $eleve),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function journal(): array
+    {
+        $jours = ['7j' => 7, '30j' => 30, 'tout' => null];
+        $duree = array_key_exists($this->periode, $jours) ? $jours[$this->periode] : 30;
+        $recherche = trim($this->recherche);
+
+        $lignes = ConsultationJournal::operations(auth()->user(), [
+            'auteur' => $this->utilisateur === 'tous' ? null : (int) $this->utilisateur,
+            'du' => $duree === null ? null : today()->subDays($duree)->toDateString(),
+        ])
+            ->when($recherche !== '', fn ($q) => $q->where(fn ($s) => $s->where('operation', 'like', "%{$recherche}%")->orWhere('ressource', 'like', "%{$recherche}%")))
+            ->limit(100)->get();
+
+        return [
+            'journal' => $lignes,
+            'libelles' => $lignes->mapWithKeys(fn (JournalAudit $l): array => [$l->id => Journal::libelle($l->operation)]),
+            'optionsUtilisateurs' => ['tous' => 'Tous'] + User::query()->whereIn('id', JournalAudit::query()->select('user_id'))->orderBy('name')->pluck('name', 'id')->all(),
+            'optionsPeriodes' => ['7j' => '7 derniers jours', '30j' => '30 derniers jours', 'tout' => 'Tout'],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function sauvegardes(): array
+    {
+        $choisie = $this->restaurationId === null ? null : Sauvegarde::query()->find($this->restaurationId);
+
+        return [
+            'sauvegardes' => Registre::sauvegardes(auth()->user())->limit(50)->get(),
+            'separe' => Registre::emplacementSepare(),
+            'dateRestauration' => $choisie?->date->format('d/m/Y à H:i') ?? '',
+        ];
     }
 }
