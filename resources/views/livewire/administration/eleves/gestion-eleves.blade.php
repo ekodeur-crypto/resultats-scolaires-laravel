@@ -20,13 +20,13 @@
         <x-ui.entete-page titre="Inscriptions" :sous-titre="count($inscriptions).' demandes en attente'" />
     @endif
 
+    <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Élèves, parents et inscriptions" class="mt-6" />
+
     <x-ui.statut />
 
     @error('general')
         <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
     @enderror
-
-    {{-- ÉLÈVES --}}
 
     @if ($acces)
         <x-ui.acces-provisoire :identifiant="$acces['identifiant']" :mot-de-passe="$acces['motDePasse']" class="mt-4" />
@@ -42,6 +42,8 @@
             </div>
         </x-ui.card>
     @endif
+
+    {{-- ÉLÈVES --}}
     @if ($onglet === 'eleves')
         <div class="mt-4 flex flex-wrap items-center gap-3">
             <x-ui.recherche id="recherche-eleve" libelle="Rechercher par nom ou matricule" wire:model.live.debounce.300ms="recherche" class="sm:w-72" />
@@ -73,14 +75,12 @@
                         <td class="px-3 py-3.5">{{ $eleve['classe'] }}</td>
                         <td class="px-3 py-3.5">{{ $eleve['sexe'] }}</td>
                         <td class="px-3 py-3.5">
-                             @if ($eleve['etat'])
+                            @if ($eleve['etat'])
                                 <x-ui.badge :etat="$eleve['etat']->etat()" :icone="$eleve['etat']->icone()">{{ $eleve['etat']->libelle() }}</x-ui.badge>
                             @else
                                 —
                             @endif
                         </td>
-                        <td class="px-5 py-3.5 text-right">
-                            <x-ui.button variante="discret" taille="sm" bientot>Ouvrir<span class="sr-only"> le dossier de {{ $eleve['nom'] }}</span></x-ui.button>
                         <td class="px-5 py-3.5 text-right whitespace-nowrap">
                             @if ($eleve['compte'])
                                 <span class="text-[13px] text-text-muted">Compte ouvert</span>
@@ -89,6 +89,8 @@
                                     <x-ui.button variante="discret" taille="sm" wire:click="ouvrirCompteEleve({{ $eleve['id'] }})">Ouvrir un compte<span class="sr-only"> pour {{ $eleve['nom'] }}</span></x-ui.button>
                                 @endcan
                             @endif
+                        </td>
+                    </tr>
                 @empty
                     <tr class="border-t border-line">
                         <td colspan="6" class="px-5 py-8 text-center text-text-muted">Aucun élève ne correspond à votre recherche.</td>
@@ -113,23 +115,23 @@
                     <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
                 </x-slot:entete>
 
-                @forelse ($parents as $parent)
-                    <tr wire:key="parent-{{ $parent['slug'] }}" class="border-t border-line">
                 @forelse ($parents as $fiche)
                     <tr wire:key="parent-{{ $fiche['id'] }}" class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $fiche['nom'] }}</th>
                         <td class="px-3 py-3.5">{{ $fiche['enfants'] }}</td>
                         <td class="px-3 py-3.5">{{ $fiche['nombre'] }}</td>
                         <td class="px-3 py-3.5">{{ $fiche['contact'] }}</td>
-                                <a href="{{ route('administration.eleves.parents.enfants', $parent['slug']) }}" class="text-[13px] font-medium">
+                        <td class="px-5 py-3.5 text-right">
                             @if (! $fiche['compte'])
                                 @can('utilisateurs.creer_compte_parent')
                                     <x-ui.button variante="discret" taille="sm" wire:click="ouvrirCompteParent({{ $fiche['id'] }})">Ouvrir un compte</x-ui.button>
                                 @endcan
                             @endif
-                                    Ouvrir<span class="sr-only"> {{ $parent['nom'] }}</span>
+                            @page('administration.eleves.parents.enfants')
                                 <a href="{{ route('administration.eleves.parents.enfants', $fiche['id']) }}" class="text-[13px] font-medium">
                                     Ouvrir<span class="sr-only"> {{ $fiche['nom'] }}</span>
+                                </a>
+                            @endpage
                         </td>
                     </tr>
                 @empty

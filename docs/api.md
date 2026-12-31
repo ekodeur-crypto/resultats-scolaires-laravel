@@ -103,24 +103,24 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/annees` | `administration.annees.index` | `annees.consulter` | Réel |
 | GET | `/administration/annees/nouvelle` | `administration.annees.create` | `annees.creer` | Réel |
 | GET | `/administration/annees/promotions` | `administration.annees.promotions` | `annees.preparer` | Réel |
-| GET | `/administration/annees/{annee}/cloture` | `administration.annees.cloture` | `annees.controler_cloture` | Démo |
-| GET | `/administration/archives` | `administration.archives.index` | `archives.consulter`, `audit.consulter`, `sauvegardes.consulter` | Démo |
+| GET | `/administration/annees/{annee}/cloture` | `administration.annees.cloture` | `annees.controler_cloture` | Réel |
+| GET | `/administration/archives` | `administration.archives.index` | `archives.consulter`, `audit.consulter`, `sauvegardes.consulter` | Réel |
 | GET | `/administration/configuration` | `administration.configuration.index` | `configuration.consulter` | Démo |
 | GET | `/administration/configuration/bulletin` | `administration.configuration.bulletin` | `configuration.configurer_bulletins` | Réel |
 | GET | `/administration/configuration/notifications/historique` | `administration.configuration.notifications.historique` | `notifications.consulter_historique` | Démo |
 | GET | `/administration/delegue` | `administration.delegue.accueil` | Profil administratif | Démo |
 | GET | `/administration/deliberations` | `administration.deliberations.index` | `deliberations.consulter` | Réel |
-| GET | `/administration/deliberations/{classe}` | `administration.deliberations.show` | `deliberations.consulter` | Démo |
-| GET | `/administration/documents` | `administration.documents.index` | `documents.consulter_bulletins` | Démo |
+| GET | `/administration/deliberations/{classe}` | `administration.deliberations.show` | `deliberations.consulter` | Réel |
+| GET | `/administration/documents` | `administration.documents.index` | `documents.consulter_bulletins` | Réel |
 | GET | `/administration/eleves` | `administration.eleves.index` | `eleves.consulter`, `parents.consulter`, `inscriptions.consulter` | Réel |
-| GET | `/administration/eleves/nouveau` | `administration.eleves.create` | `eleves.creer` | Démo |
+| GET | `/administration/eleves/nouveau` | `administration.eleves.create` | `eleves.creer` | Réel |
 | GET | `/administration/eleves/parents/{parent}/enfants` | `administration.eleves.parents.enfants` | `parents.associer` | Réel |
 | GET | `/administration/eleves/{eleve}` | `administration.eleves.show` | `eleves.consulter` | Démo |
 | GET | `/administration/eleves/{eleve}/changement-classe` | `administration.eleves.classe` | `eleves.changer_classe` | Démo |
 | GET | `/administration/enseignants` | `administration.enseignants.index` | `enseignants.consulter`, `affectations.consulter_toutes`, `affectations.remplacer` | Réel |
 | GET | `/administration/examens` | `administration.examens.index` | `examens.consulter` | Réel |
-| GET | `/administration/examens/nouveau` | `administration.examens.create` | `examens.creer` | Démo |
-| GET | `/administration/examens/{examen}` | `administration.examens.show` | `examens.consulter` | Démo |
+| GET | `/administration/examens/nouveau` | `administration.examens.create` | `examens.creer` | Réel |
+| GET | `/administration/examens/{examen}` | `administration.examens.show` | `examens.consulter` | Réel |
 | GET | `/administration/notes` | `administration.notes.index` | `notes.consulter` | Démo |
 | GET | `/administration/notes/correction` | `administration.notes.correction` | `notes.corriger` | Démo |
 | GET | `/administration/notes/rattrapages` | `administration.notes.rattrapages` | `examens.consulter` | Démo |
@@ -139,26 +139,28 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/enseignant` | `enseignant.classes.index` | `affectations.consulter_les_siennes` | Réel |
 | GET | `/enseignant/appreciations` | `enseignant.appreciations.index` | `notes.saisir` | Démo |
 | GET | `/enseignant/saisie` | `enseignant.saisie.index` | `notes.saisir` | Réel |
-| GET | `/enseignant/saisie/{classe}` | `enseignant.saisie.show` | `notes.saisir` | Démo |
+| GET | `/enseignant/saisie/{classe}` | `enseignant.saisie.show` | `notes.saisir` | Réel |
 
 ### Élève
 
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
 | GET | `/eleve` | `eleve.accueil` | `notes.consulter_les_siennes` | Réel |
-| GET | `/eleve/historique` | `eleve.historique` | `archives.consulter_son_historique` | Démo |
-| GET | `/eleve/notifications` | `eleve.notifications.index` | `notifications.consulter` | Démo |
-| GET | `/eleve/resultats` | `eleve.resultats.index` | `notes.consulter_les_siennes` | Démo |
-| GET | `/eleve/resultats/bulletin` | `eleve.resultats.bulletin` | `documents.consulter_les_siens` | Démo |
+| GET | `/eleve/documents/{type}/{resultat}` | `eleve.documents.telecharger` | `documents.consulter_les_siens` | Réel |
+| GET | `/eleve/historique` | `eleve.historique` | `archives.consulter_son_historique` | Réel |
+| GET | `/eleve/notifications` | `eleve.notifications.index` | `notifications.consulter` | Réel |
+| GET | `/eleve/resultats` | `eleve.resultats.index` | `notes.consulter_les_siennes` | Réel |
+| GET | `/eleve/resultats/bulletin` | `eleve.resultats.bulletin` | `documents.consulter_les_siens` | Réel |
 
 ### Parent
 
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
 | GET | `/parent` | `parent.enfants` | `parents.consulter_enfants` | Réel |
-| GET | `/parent/documents/{enfant?}` | `parent.documents` | `documents.consulter_enfants` | Démo |
-| GET | `/parent/notifications` | `parent.notifications` | `notifications.consulter` | Démo |
-| GET | `/parent/resultats/{enfant?}` | `parent.resultats` | `parents.consulter_resultats_enfants` | Démo |
+| GET | `/parent/documents/{type}/{resultat}` | `parent.documents.telecharger` | `documents.consulter_enfants` | Réel |
+| GET | `/parent/documents/{enfant?}` | `parent.documents` | `documents.consulter_enfants` | Réel |
+| GET | `/parent/notifications` | `parent.notifications` | `notifications.consulter` | Réel |
+| GET | `/parent/resultats/{enfant?}` | `parent.resultats` | `parents.consulter_resultats_enfants` | Réel |
 
 ## 5. Lire des données
 

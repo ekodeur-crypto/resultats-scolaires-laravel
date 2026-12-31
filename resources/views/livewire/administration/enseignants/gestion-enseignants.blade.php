@@ -1,7 +1,7 @@
 {{-- Enseignants, Affectations, Remplacements (trois onglets). Composant : App\Livewire\Administration\Enseignants\GestionEnseignants. --}}
 <div>
     @if ($onglet === 'enseignants')
-        < titre="Enseignants" :sous-titre="count($enseignants).' enseignant(s)'">
+        <x-ui.entete-page titre="Enseignants" :sous-titre="count($enseignants).' enseignant(s)'">
             <x-slot:actions>
                 @can('enseignants.creer')
                     <x-ui.button wire:click="$set('formulaire', true)"><x-ui.icon nom="plus" />Nouvel enseignant</x-ui.button>
@@ -15,7 +15,6 @@
     @endif
 
     <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Enseignants, affectations et remplacements" class="mt-6" />
-
 
     <x-ui.statut />
 
@@ -64,7 +63,7 @@
                 </x-slot:entete>
 
                 @forelse ($enseignants as $enseignant)
-                    <tr wire:key="enseignant-{{ $enseignant['id'] }}" class="border-t border-line"></tr>
+                    <tr wire:key="enseignant-{{ $enseignant['id'] }}" class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $enseignant['nom'] }}</th>
                         <td class="px-3 py-3.5">{{ $enseignant['matiere'] }}</td>
                         <td class="px-3 py-3.5">{{ $enseignant['classes'] }}</td>
@@ -100,7 +99,7 @@
                 </x-slot:entete>
 
                 @foreach ($affectations as $affectation)
-                    <tr wire:key="affectation-{{ $affectation['classeId'] }}-{{ $affectation['matiereId'] }}" class="border-t border-line"></tr>
+                    <tr wire:key="affectation-{{ $affectation['classeId'] }}-{{ $affectation['matiereId'] }}" class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $affectation['classe'] }}</th>
                         <td class="px-3 py-3.5">{{ $affectation['matiere'] }}</td>
                         <td @class(['px-3 py-3.5', 'text-text-muted' => ! $affectation['enseignant']])>{{ $affectation['enseignant'] ?? 'Non affecté' }}</td>

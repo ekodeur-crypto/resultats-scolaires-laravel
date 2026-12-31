@@ -19,7 +19,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
-* Élèves, parents et demandes d'inscription, en trois onglets (maquettes « Élèves », « Parents », « Inscriptions »).
+ * Élèves, parents et demandes d'inscription, en trois onglets (maquettes « Élèves », « Parents », « Inscriptions »).
  * Listes filtrées par le périmètre (SEC-003) ; les comptes élève et parent s'ouvrent d'ici.
  */
 #[Title('Élèves')]
@@ -56,7 +56,7 @@ class GestionEleves extends Component
         ];
     }
 
-        /** Fait passer une inscription à l'étape suivante : soumise, puis validée (RB-ELE-004). */
+    /** Fait passer une inscription à l'étape suivante : soumise, puis validée (RB-ELE-004). */
     public function avancer(int $id, ChangerStatutInscription $changement): void
     {
         $inscription = Autorisation::limiter(Inscription::query(), auth()->user(), 'inscriptions.consulter')->findOrFail($id);
@@ -104,30 +104,29 @@ class GestionEleves extends Component
             $this->acces = ['identifiant' => $compte->identifiant, 'motDePasse' => $motDePasse];
         });
     }
+
     public function render(): View
     {
         $this->cadrerOnglet();
 
         $annee = $this->anneeDeTravail();
 
-
         $classes = $annee === null ? [] : ClasseAnnuelle::query()
-        ->where('annee_scolaire_id', $annee->id)->orderBy('libelle')->pluck('libelle', 'id')->all();
+            ->where('annee_scolaire_id', $annee->id)->orderBy('libelle')->pluck('libelle', 'id')->all();
 
         return view('livewire.administration.eleves.gestion-eleves', [
             'onglets' => $this->onglets(),
             'eleves' => $this->onglet === 'eleves' ? $this->eleves($annee?->id) : [],
-            'parents' => $parents,
             'parents' => $this->onglet === 'parents' ? $this->parents() : [],
+            'inscriptions' => $this->onglet === 'inscriptions' ? $this->inscriptions($annee?->id) : [],
             'optionsClasses' => ['toutes' => 'Toutes les classes'] + $classes,
             'optionsEtats' => ['tous' => 'Tous les états'] + array_column(
                 array_map(fn (StatutInscription $s): array => [$s->value, $s->libelle()], StatutInscription::cases()),
                 1,
                 0,
             ),
-                'annee' => $annee?->intitule ?? '—',
+            'annee' => $annee?->intitule ?? '—',
         ]);
-
     }
 
     /** @return list<array<string, mixed>> */

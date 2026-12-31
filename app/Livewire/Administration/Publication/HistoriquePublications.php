@@ -26,9 +26,9 @@ class HistoriquePublications extends Component
 
     public string $motif = '';
 
-
     public function ouvrirSuspension(string $id): void
     {
+        $this->authorize('publications.suspendre');
         $this->ouvrir($id, EtatPublication::Suspendue);
     }
 

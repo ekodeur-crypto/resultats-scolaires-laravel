@@ -44,9 +44,9 @@ class PagesTest extends TestCase
         $this->assertGreaterThan(40, $noms->count());
 
         $compte = User::factory()->create();
-
+        $feuille = EpreuveClasse::factory()->create();
         $reels = ['administration.annees.cloture' => [$feuille->examen->annee_scolaire_id], 'administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id], 'administration.deliberations.show' => [$feuille->classe_annuelle_id], 'administration.eleves.parents.enfants' => [ParentEleve::factory()->create()->id]];
-        $reels = ['administration.examens.show' => [$feuille->examen_id], 'enseignant.saisie.show' => [$feuille->id]];
+
         foreach ($noms as $nom) {
             $parametres = str_starts_with($nom, 'administration.acces.utilisateurs.') ? [$compte->id] : $reels[$nom] ?? self::PARAMETRES[$nom] ?? [];
             $reponse = $this->get(route($nom, $parametres));
