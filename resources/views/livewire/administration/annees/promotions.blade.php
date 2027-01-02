@@ -3,12 +3,19 @@
     <x-ui.entete-page titre="Promotions" :sous-titre="$suivante ? 'Passage vers '.$suivante->intitule : 'Année suivante à créer'" :retour="route('administration.annees.index')" retour-libelle="Années scolaires" />
 
     <x-ui.statut />
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
 
+    @if ($depart === null)
+        <x-ui.sans-annee class="mt-6">Les promotions se préparent après une année scolaire, ses classes et ses délibérations.</x-ui.sans-annee>
+    @else
     <x-ui.alert etat="info" class="mt-6">
         Les promotions reposent sur les décisions validées.{{ $suivante ? '' : ' Créez d’abord l’année scolaire suivante, ses classes comprises.' }}
+        @unless ($suivante)
+            @page('administration.annees.create')
+                <div class="mt-3">
+                    <x-ui.button :href="route('administration.annees.create')">Créer l’année suivante</x-ui.button>
+                </div>
+            @endpage
+        @endunless
     </x-ui.alert>
 
     <x-ui.card ajuste class="mt-4 overflow-x-auto">
@@ -22,7 +29,7 @@
                 <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
             </x-slot:entete>
 
-            @forelse ($lignes as $ligne)
+            @foreach ($lignes as $ligne)
                 <tr class="border-t border-line">
                     <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $ligne['classe'] }}</th>
                     <td class="px-3 py-3.5">{{ $ligne['eleves'] }}</td>
@@ -39,12 +46,16 @@
                         @endif
                     </td>
                 </tr>
-            @empty
-                <tr class="border-t border-line">
-                    <td colspan="6" class="px-5 py-8 text-center text-text-muted">Aucune classe.</td>
-                </tr>
-            @endforelse
+            @endforeach
         </x-ui.table>
+        @if ($lignes === [])
+            <x-ui.etat-vide icone="school" titre="Aucune classe" class="border-0 shadow-none">
+                Les promotions se préparent classe par classe, après les délibérations.
+                <x-slot:actions>
+                    <x-ui.button :href="route('administration.deliberations.index')">Voir les délibérations</x-ui.button>
+                </x-slot:actions>
+            </x-ui.etat-vide>
+        @endif
     </x-ui.card>
 
     @if ($preparees->isNotEmpty())
@@ -80,5 +91,6 @@
                 @endforeach
             </x-ui.table>
         </x-ui.card>
+    @endif
     @endif
 </div>

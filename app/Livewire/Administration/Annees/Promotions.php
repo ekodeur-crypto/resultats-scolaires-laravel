@@ -46,7 +46,7 @@ class Promotions extends Component
         $classe = ClasseAnnuelle::query()->find((int) ($this->choix[$id] ?? 0));
 
         if ($classe === null) {
-            $this->addError('general', 'Choisissez une classe.');
+            $this->signalerErreur('Choisissez une classe.');
 
             return;
         }

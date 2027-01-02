@@ -3,7 +3,9 @@
     <x-ui.entete-page :titre="'Bonjour '.\Illuminate\Support\Str::before(auth()->user()->name, ' ')" :sous-titre="$tableau ? 'Année '.$tableau['annee'] : 'Aucune année courante'" />
 
     @if ($tableau === null)
-        <x-ui.etat-vide icone="clock" titre="Aucune année courante" class="mt-6">Activez une année scolaire pour suivre son avancement.</x-ui.etat-vide>
+        <x-ui.sans-annee titre="Aucune année courante" class="mt-6">
+            Pour suivre l’école, créez une année scolaire, puis activez-la. Le tableau de bord s’affichera ensuite.
+        </x-ui.sans-annee>
     @else
         <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-ui.stat libelle="Élèves" :valeur="$tableau['eleves']" />

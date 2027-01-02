@@ -8,15 +8,25 @@
         ])->values()->all()" />
     @endif
 
-    <x-ui.entete-page titre="Documents" class="mt-4" />
+    <x-ui.entete-page :titre="$enfant ? 'Documents de '.$enfant->nomComplet() : 'Documents'" class="mt-4" />
 
     @forelse ($resultats->filter(fn ($r) => $r->bulletin_id || $r->document_id) as $publie)
-        <x-ui.card :titre="$publie->contenu['source']" class="mt-4">
+        <x-ui.card class="mt-4 wrap-anywhere">
+            <h2 id="publication-{{ $publie->id }}" class="text-base font-semibold">
+                @include('espaces.famille.periode', ['contenu' => $publie->contenu])
+            </h2>
             @include('espaces.famille.telechargements', ['publie' => $publie, 'espace' => 'parent'])
         </x-ui.card>
     @empty
-        <x-ui.card class="mt-4">
-            <p class="text-[13px] text-text-muted">Aucun document pour le moment. Ils apparaissent après la publication des résultats.</p>
-        </x-ui.card>
+        <x-ui.etat-vide icone="file-text" titre="Aucun document" class="mt-4">
+            {{ $enfant ? 'Les bulletins apparaissent après la publication des résultats. Vous serez prévenu.' : 'Aucun enfant n’est associé à ce compte. Adressez-vous à l’administration.' }}
+            <x-slot:actions>
+                @if ($enfant)
+                    <x-ui.button :href="route('parent.resultats', $enfant->id)" taille="lg">Voir les résultats</x-ui.button>
+                @else
+                    <x-ui.button :href="route('parent.enfants')" taille="lg">Voir vos enfants</x-ui.button>
+                @endif
+            </x-slot:actions>
+        </x-ui.etat-vide>
     @endforelse
 </x-layouts::parent>

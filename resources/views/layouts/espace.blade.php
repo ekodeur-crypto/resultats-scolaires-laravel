@@ -14,6 +14,7 @@
 
     Sous 1024 px (lg) la barre latérale disparaît : un bouton « Menu » dans la barre haute
     ouvre le même menu en tiroir (Alpine, x-trap pour garder le focus dedans).
+    Sur grand écran, le bouton de la barre latérale la réduit aux icônes.
 
     Ne s'utilise pas directement dans une page : passer par x-layouts::administration ou
     x-layouts::enseignant, qui fournissent le menu et l'utilisateur.
@@ -26,11 +27,30 @@
 @props(['title' => null, 'menu' => [], 'utilisateur', 'annee'])
 
 <x-layouts::app :title="$title">
-    <div x-data="{ menuOuvert: false }" @keydown.escape.window="menuOuvert = false">
+    <div
+        x-data="{
+            menuOuvert: false,
+            menuReduit: false,
+            {{-- L'animation ne sert qu'au clic : au chargement, la page doit être en place tout de suite --}}
+            menuAnime: false,
+            init() {
+                this.menuReduit = localStorage.getItem('cs2a-menu-reduit') === '1';
+            },
+            basculerMenu() {
+                this.menuAnime = true;
+                this.menuReduit = ! this.menuReduit;
+                localStorage.setItem('cs2a-menu-reduit', this.menuReduit ? '1' : '0');
+            },
+        }"
+        @keydown.escape.window="menuOuvert = false"
+    >
 
         {{-- Barre latérale fixe : écrans larges uniquement --}}
-        <aside class="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-line bg-surface lg:flex">
-            <x-layouts::parts.barre-laterale :menu="$menu" :utilisateur="$utilisateur" />
+        <aside
+            class="fixed inset-y-0 left-0 z-20 hidden border-r border-line bg-surface lg:flex lg:w-60"
+            :class="{ 'lg:w-60': ! menuReduit, 'lg:w-[4.5rem]': menuReduit, 'transition-[width] duration-200': menuAnime }"
+        >
+            <x-layouts::parts.barre-laterale :menu="$menu" :utilisateur="$utilisateur" reductible />
         </aside>
 
         {{-- Tiroir du menu : téléphones et tablettes --}}
@@ -44,7 +64,7 @@
             </aside>
         </div>
 
-        <div class="flex min-h-screen flex-col lg:pl-60">
+        <div class="flex min-h-screen flex-col lg:pl-60" :class="{ 'lg:pl-60': ! menuReduit, 'lg:pl-[4.5rem]': menuReduit, 'transition-[padding] duration-200': menuAnime }">
             {{-- Barre haute : 56 px --}}
             <header class="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 lg:justify-end lg:px-8">
                 <button type="button" class="-ml-2 flex h-10 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-surface-muted lg:hidden"
@@ -55,8 +75,7 @@
                 </button>
 
                 <div class="flex items-center gap-3">
-                    <span class="text-[13px] text-text-muted">Année {{ $annee }}</span>
-                    <x-ui.badge class="border border-line bg-surface">Démo</x-ui.badge>
+                    <span class="text-[13px] text-text-muted">{{ $annee === 'Aucune année' ? 'Aucune année' : 'Année '.$annee }}</span>
                 </div>
             </header>
 

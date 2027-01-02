@@ -29,7 +29,8 @@
     --color-ink-50:  #F5F7FA;     /* fond de page */
     --color-ink-100: #EEF1F5;     /* badge neutre, zones en retrait */
     --color-ink-200: #E5E9EF;     /* bordures de cartes, séparateurs, pistes de progression */
-    --color-ink-300: #C9D1DC;     /* bordure des champs de formulaire */
+    --color-ink-300: #C9D1DC;
+    --color-ink-400: #808B9A;     /* contour des champs : 3,45:1 sur blanc */
     --color-ink-500: #6B7380;     /* intitulés de section, chevrons — 4,8:1 sur blanc SEULEMENT */
     --color-ink-700: #454B55;     /* texte secondaire — 8,8:1 sur blanc */
     --color-ink-950: #080808;     /* texte principal — 20:1 sur blanc */
@@ -39,7 +40,7 @@
     --color-surface-muted:  var(--color-ink-50);     /* fond de page */
     --color-surface-sunken: var(--color-ink-100);    /* zones en retrait */
     --color-line:           var(--color-ink-200);    /* bordures */
-    --color-line-field:     var(--color-ink-300);    /* bordures de champ */
+    --color-line-field:     var(--color-ink-400);    /* bordures de champ */
     --color-text:           var(--color-ink-950);
     --color-text-muted:     var(--color-ink-700);
     --color-text-subtle:    var(--color-ink-500);    /* uniquement sur fond blanc */

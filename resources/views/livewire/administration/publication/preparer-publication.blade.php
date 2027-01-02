@@ -13,9 +13,6 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
     @error('classesChoisies')
         <x-ui.alert etat="danger" class="mt-4">{{ $message }}</x-ui.alert>
     @enderror
@@ -35,6 +32,9 @@
         @endcan
     @endif
 
+    @if ($annee === null)
+        <x-ui.sans-annee class="mt-6">La publication se prépare dans une année scolaire. Créez-la d’abord.</x-ui.sans-annee>
+    @else
     <div class="mt-6 flex flex-wrap items-end gap-6">
         <x-ui.field pour="source" libelle="Résultats de">
             <x-ui.select id="source" :options="$sources" :valeur="$source" wire:model.live="source" class="w-64" />
@@ -52,7 +52,7 @@
                 <th scope="col" class="px-3 py-3">Élèves</th>
                 <th scope="col" class="px-5 py-3">Contrôle</th>
             </x-slot:entete>
-            @forelse ($controles as $controle)
+            @foreach ($controles as $controle)
                 <tr class="border-t border-line" wire:key="classe-{{ $source }}-{{ $controle->classe->id }}">
                     <th scope="row" class="px-5 py-3 text-left font-semibold">
                         <x-ui.checkbox wire:model.live="classesChoisies" value="{{ $controle->classe->id }}" :disabled="$controle->bloquants !== []">{{ $controle->classe->libelle }}</x-ui.checkbox>
@@ -70,11 +70,20 @@
                         @endif
                     </td>
                 </tr>
-            @empty
-                <tr class="border-t border-line"><td colspan="3" class="px-5 py-8 text-center text-text-muted">Aucune classe à publier.</td></tr>
-            @endforelse
+            @endforeach
         </x-ui.table>
+        @if ($controles->isEmpty())
+            <x-ui.etat-vide icone="send" titre="Aucune classe à publier" class="border-0 shadow-none">
+                Les résultats doivent d’abord être calculés et validés.
+                <x-slot:actions>
+                    @page('administration.deliberations.index')
+                        <x-ui.button :href="route('administration.deliberations.index')">Voir les résultats</x-ui.button>
+                    @endpage
+                </x-slot:actions>
+            </x-ui.etat-vide>
+        @endif
     </x-ui.card>
+    @endif
 
     @if ($confirmationOuverte)
         <x-ui.dialogue titre="Publier les résultats ?" sur-annuler="$wire.annuler()">

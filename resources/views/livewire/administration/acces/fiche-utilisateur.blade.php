@@ -2,7 +2,7 @@
 @php($actif = $compte->statut === \App\Enums\StatutCompte::Actif)
 
 <div>
-    <x-ui.entete-page :titre="$compte->name" :sous-titre="$profils" :retour="route('administration.acces.index')" retour-libelle="Utilisateurs">
+    <x-ui.entete-page :titre="$compte->name" :sous-titre="$profils" :retour="route('administration.acces.index', ['retour' => $retour])" retour-libelle="Utilisateurs">
         <x-slot:actions>
             @can('modifier', $compte)
                 <x-ui.button variante="secondaire" :href="route('administration.acces.utilisateurs.edit', $compte)">Modifier</x-ui.button>

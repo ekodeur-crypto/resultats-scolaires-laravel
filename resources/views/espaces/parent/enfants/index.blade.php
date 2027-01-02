@@ -7,7 +7,6 @@
                 @if (count(\App\Support\Autorisation\Espaces::pour(auth()->user())) > 1)
                     <a href="{{ route('espaces') }}" class="inline-flex min-h-11 items-center text-[13px] font-medium text-text-muted hover:text-text">Changer d’espace</a>
                 @endif
-                <a href="{{ route('documentation.index') }}" class="flex min-h-11 items-center gap-2 text-[13px] text-text-muted hover:text-text"><x-ui.icon nom="book-open" />Documentation</a>
                 <x-layouts::parts.deconnexion />
             </div>
         </div>
@@ -22,7 +21,7 @@
                     <a href="{{ route('parent.resultats', $enfant->id) }}"
                        class="flex min-h-20 items-center gap-4 rounded-lg border border-line bg-surface p-4 text-text hover:bg-surface-muted hover:text-text">
 
-                        <span class="min-w-0 flex-1">
+                        <span class="min-w-0 flex-1 wrap-anywhere">
                             <span class="block text-sm font-semibold">{{ $enfant->nomComplet() }}</span>
                             <span class="block text-[13px] text-text-muted">{{ $enfant->inscriptions->first()?->classeAnnuelle?->libelle ?? 'Sans classe' }}</span>
                         </span>
@@ -30,7 +29,14 @@
                     </a>
                 </li>
             @empty
-                <li class="text-[13px] text-text-muted">Aucun enfant n’est associé à ce compte. Adressez-vous à l’administration.</li>
+                <li>
+                    <x-ui.etat-vide icone="users" titre="Aucun enfant associé">
+                        L’école doit relier ce compte à votre enfant. Adressez-vous à l’administration : sans ce lien, aucun résultat ne s’affiche.
+                        <x-slot:actions>
+                            <x-ui.button :href="route('parent.notifications')" taille="lg">Voir les notifications</x-ui.button>
+                        </x-slot:actions>
+                    </x-ui.etat-vide>
+                </li>
             @endforelse
         </ul>
     </main>

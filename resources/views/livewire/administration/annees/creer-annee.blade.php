@@ -4,10 +4,6 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-6">{{ $message }}</x-ui.alert>
-    @enderror
-
     <div class="mt-6 space-y-6">
         <x-ui.card titre="Période">
             <div class="grid gap-4 sm:grid-cols-3">

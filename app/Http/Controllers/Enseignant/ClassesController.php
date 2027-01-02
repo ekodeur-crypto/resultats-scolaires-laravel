@@ -13,7 +13,7 @@ class ClassesController extends Controller
 {
     public function __invoke(): View
     {
-                $feuilles = Autorisation::limiter(EpreuveClasse::query(), auth()->user(), 'notes.saisir')
+        $feuilles = Autorisation::limiter(EpreuveClasse::query(), auth()->user(), 'notes.saisir')
             ->where('active', true)
             ->whereHas('examen', fn ($q) => $q->where('statut', StatutExamen::Ouvert))
             ->with(['examen', 'classeAnnuelle', 'matiere'])

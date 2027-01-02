@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Administration\Examens;
 
-use App\Actions\AnneesScolaires\DefinirPeriodes;
 use App\Actions\Configuration\EnregistrerBareme;
 use App\Actions\Configuration\ValiderParametres;
 use App\Actions\Examens\CreerExamen as CreerExamenOperation;
+use App\Enums\RegleRattrapage;
 use App\Livewire\Concerns\AnneeDeTravail;
 use App\Models\Bareme;
 use App\Models\ClasseAnnuelle;
@@ -15,12 +15,13 @@ use App\Models\Periode;
 use App\Models\TypeExamen;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
  * Création d'un examen en brouillon (F-EXA-002, F-EXA-006). La page propose aussi ce qui doit exister avant :
- * dates des trimestres, barème et règles en vigueur.
+ * périodes de l’année, barème et règles en vigueur.
  */
 #[Title('Nouvel examen')]
 class CreerExamen extends Component
@@ -37,37 +38,11 @@ class CreerExamen extends Component
 
     public string $fin = '';
 
+    /** Note retenue après un rattrapage ; vide : la règle du type d'examen, sinon pas de rattrapage (F-EXA-005). */
+    public string $rattrapage = '';
+
     /** @var list<string> */
     public array $classes = [];
-
-        /** @var list<array{date_debut: string, date_fin: string}> */
-    public array $trimestres = [];
-
-    public function mount(): void
-    {
-        $annee = $this->anneeDeTravail();
-
-        if ($annee === null) {
-            return;
-        }
-
-        $an = $annee->date_debut->year;
-        $this->trimestres = [
-            ['date_debut' => $annee->date_debut->toDateString(), 'date_fin' => "{$an}-12-18"],
-            ['date_debut' => ($an + 1).'-01-04', 'date_fin' => ($an + 1).'-03-26'],
-            ['date_debut' => ($an + 1).'-04-12', 'date_fin' => $annee->date_fin->toDateString()],
-        ];
-    }
-
-    public function definirPeriodes(DefinirPeriodes $definir): void
-    {
-        $this->authorize('annees.preparer');
-        $annee = $this->anneeDeTravail();
-        abort_if($annee === null, 404);
-
-        $this->executerOperation(fn () => $definir->executer(auth()->user(), $annee, $this->trimestres));
-        session()->flash('statut', 'Trimestres enregistrés.');
-    }
 
     public function creerBareme(EnregistrerBareme $enregistrer): void
     {
@@ -110,6 +85,7 @@ class CreerExamen extends Component
             'debut' => ['required', 'date'],
             'fin' => ['required', 'date', 'after_or_equal:debut'],
             'classes' => ['required', 'array', 'min:1'],
+            'rattrapage' => ['nullable', Rule::enum(RegleRattrapage::class)],
         ], [
             'nom.required' => 'Donnez un nom à l’examen.',
             'type.required' => 'Choisissez le type.',
@@ -131,6 +107,7 @@ class CreerExamen extends Component
                     'date_debut' => $this->debut,
                     'date_fin' => $this->fin,
                     'classes' => array_map(intval(...), array_values($this->classes)),
+                    ...($this->rattrapage === '' ? [] : ['regle_rattrapage' => $this->rattrapage]),
                 ],
             );
         });
@@ -141,11 +118,17 @@ class CreerExamen extends Component
     public function render(): View
     {
         $annee = $this->anneeDeTravail();
-        $periodes = Periode::query()->where('annee_scolaire_id', $annee?->id)->orderBy('numero')->pluck('libelle', 'id')->all();
+        $periodes = $annee?->periodes()->orderBy('numero')->pluck('libelle', 'id')->all() ?? [];
+        if (! $periodes) {
+            return view('livewire.administration.examens.creer-examen', compact('annee', 'periodes'));
+        }
+
         return view('livewire.administration.examens.creer-examen', [
             'annee' => $annee,
             'types' => TypeExamen::query()->where('actif', true)->orderBy('libelle')->pluck('libelle', 'id')->all(),
             'periodes' => $periodes,
+            'reglesRattrapage' => ['' => 'Selon le type d’examen'] + collect(RegleRattrapage::cases())
+                ->mapWithKeys(fn (RegleRattrapage $r): array => [$r->value => $r->libelle()])->all(),
             'classesDisponibles' => ClasseAnnuelle::query()->where('annee_scolaire_id', $annee?->id)
                 ->orderBy('libelle')->pluck('libelle', 'id')->all(),
             'sansBareme' => ! Bareme::query()->where('actif', true)->exists(),

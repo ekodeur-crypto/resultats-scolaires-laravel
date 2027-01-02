@@ -62,7 +62,6 @@ trait SourceDeResultats
     {
         $sources = $this->sources();
 
-
         if (! isset($sources[$this->source])) {
             $this->source = (string) array_key_first($sources);
         }

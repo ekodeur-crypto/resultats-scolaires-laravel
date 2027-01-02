@@ -14,7 +14,7 @@
 
     <div class="mt-4 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <x-ui.card>
-            <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Réglages du bulletin" />
+            <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Réglages du bulletin">
 
             @if ($onglet === 'blocs')
                 <p class="mt-4 text-[13px] text-text-muted">Glissez un bloc par sa poignée, ou utilisez les flèches. Deux blocs étroits qui se suivent se placent côte à côte.</p>
@@ -112,6 +112,7 @@
                     <p class="mt-2 text-sm">Aucun modèle enregistré pour l’instant.</p>
                 @endforelse
             @endif
+            </x-ui.onglets>
         </x-ui.card>
 
         {{-- Aperçu : la page A4 réduite à la place disponible. sandbox : aucun script ne s'exécute dans ce cadre. --}}

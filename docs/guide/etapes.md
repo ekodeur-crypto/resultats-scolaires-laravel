@@ -2,8 +2,7 @@
 
 De la préparation de l'année à sa clôture, dans l'ordre. Chaque étape a besoin de la précédente.
 
-> **Version de démonstration.** Ces étapes décrivent le fonctionnement prévu. La plupart de leurs écrans montrent encore des
-> données d'exemple.
+> Ces étapes suivent le fonctionnement réel de la plateforme. Chaque écran dit quoi faire s'il manque encore une donnée.
 
 ```etapes
 Préparer l'année | Trimestres ou semestres, classes, matières, coefficients

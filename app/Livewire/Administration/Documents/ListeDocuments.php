@@ -25,13 +25,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ListeDocuments extends Component
 {
     use SourceDeResultats;
+
     public string $onglet = 'bulletins';
 
     public string $classe = '';
 
     public function updatedOnglet(): void
     {
-                if (! in_array($this->onglet, ['bulletins', 'releves'], true)) {
+        if (! in_array($this->onglet, ['bulletins', 'releves'], true)) {
             $this->onglet = 'bulletins';
         }
     }
@@ -43,7 +44,7 @@ class ListeDocuments extends Component
         $classe = $this->classesPermises('documents.consulter_bulletins')->find((int) $this->classe);
 
         if ($source === null || $classe === null) {
-            $this->addError('general', 'Choisissez la période et la classe.');
+            $this->signalerErreur('Choisissez la période et la classe.');
 
             return;
         }
@@ -55,7 +56,7 @@ class ListeDocuments extends Component
             } elseif ($this->onglet === 'bulletins' && $source instanceof Periode) {
                 $nombre = $bulletins->executer(auth()->user(), $source, $classe)->count();
             } else {
-                $this->addError('general', 'Un bulletin porte sur un trimestre ; un relevé sur un trimestre ou l’année.');
+                $this->signalerErreur('Un bulletin porte sur un trimestre ; un relevé sur un trimestre ou l’année.');
             }
         });
         session()->flash('statut', "Documents à jour : {$nombre}.");
@@ -74,6 +75,7 @@ class ListeDocuments extends Component
     public function render(): View
     {
         return view('livewire.administration.documents.liste-documents', [
+            'annee' => $this->anneeDeTravail(),
             'sources' => array_filter($this->sources(), fn (string $cle): bool => ! str_starts_with($cle, 'examen:')
                 && ($this->onglet === 'releves' || str_starts_with($cle, 'periode:')), ARRAY_FILTER_USE_KEY),
             'classes' => $this->classesPermises('documents.consulter_bulletins')->pluck('libelle', 'id')->all(),

@@ -1,7 +1,7 @@
 ---
 projet: Résultats scolaires CS2A
 source: PD-001 v1.0 (Plan de développement, Drive)
-mise_a_jour: 2026-12-24
+mise_a_jour: 2027-01-02
 lot_en_cours: 1
 tags: [cs2a, avancement]
 ---
@@ -106,9 +106,10 @@ Prérequis : documents 01 à 05 validés · Jalon : **J0**
 - [x] Laravel Boost (MCP et consignes pour les agents)
 - [x] Gabarits d'interface : `layouts/app` → `espace` → administration / enseignant, `acces` ; menus centralisés (`App\Support\Navigation`) ; choix de l'espace sur `/` (DESIGN.md § 6)
 - [x] Contrôles de formulaire maison : sélecteur, date-heure, case, radio (`docs/decisions/0007`)
+- [/] Audit UX du 02/01 : panneaux, clavier, retours de fiche, commandes mobiles. Tests Livewire et `node --test tests/Unit/Support/interactions.test.js` ; contrôle visuel après compilation et essai sur téléphone à faire.
 - [x] Composants partagés : champ, erreur, tableau, recherche, date, message de réussite, pages d'erreur ; messages en français (`lang/fr`)
 - [x] Tests des écrans : ouverture de toutes les pages et onglets, pages d'erreur, saisie, association, publication, délibération
-- [/] Maquettes codées (données de démo, sans connexion ni droits) — reste l'anomalie 2 (en bas de ce fichier)
+- [/] Maquettes codées et reliées aux données réelles — validation des parcours à poursuivre
     - Accès : choix de l'espace, connexion, mot de passe oublié, lien envoyé, nouveau mot de passe, lien expiré, compte désactivé, accès refusé
     - Administration : accueil (proviseur et délégué), statistiques, examens, notes, rattrapages, correction, délibérations, documents, publications, élèves et parents, enseignants, organisation, années, accès, configuration, archives et audit
     - Enseignant : mes classes, saisie, appréciations
@@ -162,11 +163,11 @@ Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 **Exigences**
 - [/] F-ANN-001 Création d'une année scolaire — back fait et testé (`AnneesScolairesTest`) ; les « informations administratives » ne sont pas dans le modèle ; reste à brancher l'écran
 - [/] F-ANN-002 Reprise de configuration — back fait et testé (`AnneesScolairesTest`) : classes, matières et coefficients au choix ; un examen se reprend avec `DupliquerExamen` ; affectations pas encore reprises ; reste à brancher l'écran
-- [/] F-ANN-003 Activation — back fait et testé (`AnneesScolairesTest`) ; reste à brancher l'écran
+- [/] F-ANN-003 Activation — écran branché, périodes avant activation et correction sans perdre la saisie (`AnneesScolairesTest`, `ListeAnneesTest`)
 - [/] F-ANN-004 Consultation des années antérieures — back fait et testé (`Aut015AncienneAnneeTest`) ; reste à brancher l'écran
 - [/] F-PED-001 Niveaux — catalogue : back fait (F-CFG-002)
 - [/] F-PED-002 Séries et filières — catalogue : back fait (F-CFG-002)
-- [/] F-PED-003 Classes — catalogue : back fait (F-CFG-002) ; ouverture par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
+- [/] F-PED-003 Classes — catalogue (F-CFG-002) et ouverture par année ; assistant de création du premier niveau (`OrganisationAnnuelleTest`, `PanneauxTest`)
 - [/] F-PED-004 Matières — catalogue : back fait (F-CFG-002) ; enseignement par année : back fait (`OrganisationAnnuelleTest`) ; reste à brancher l'écran
 - [/] F-PED-005 Coefficients — back fait et testé : par classe, série ou niveau, changements datés ; par examen (`ConfigurerMatiere`) et poids par épreuve ; reste à brancher l'écran
 
@@ -190,7 +191,7 @@ Modules : M03, M04 · Prérequis : lot 1 validé · Jalon : **J1**
 Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
 
 **Exigences**
-- [/] F-ELE-001 Dossier permanent — back fait et testé (`ElevesTest`), matricule attribué tout seul ; reste à brancher l'écran
+- [/] F-ELE-001 Dossier permanent — matricule automatique, liste paginée et retour de fiche avec filtres (`ElevesTest`, `RetourListeTest`)
 - [/] F-ELE-002 Détection des doublons — back fait et testé ; la fusion de deux dossiers n'est pas faite ; reste à brancher l'écran
 - [/] F-ELE-003 Inscription annuelle — back fait et testé ; passage et redoublement au lot 7 ; reste à brancher l'écran
 - [/] F-ELE-006 Changement de classe — back fait et testé : direct ou sur demande ; reste à brancher l'écran
@@ -201,7 +202,7 @@ Modules : M05, M06, M07, M01 · Prérequis : lot 2 validé · Jalon : **J2**
 - [/] F-PAR-002 Association parent-élève — back fait et testé ; reste à brancher l'écran
 - [/] F-PAR-003 Comptes parents — back fait et testé ; reste à brancher l'écran
 - [/] F-PAR-004 Suivi de plusieurs enfants — back fait et testé ; reste à brancher l'écran
-- [/] F-ENS-001 Dossiers enseignants — back fait et testé (`EnseignantsTest`) ; reste à brancher l'écran
+- [/] F-ENS-001 Dossiers enseignants — création en panneau, annulation du brouillon (`EnseignantsTest`, `PanneauxTest`)
 - [/] F-ENS-002 Affectations — back fait et testé ; reste à brancher l'écran
 - [/] F-ENS-004 Remplacements — back fait et testé ; reste à brancher l'écran
 - [/] F-ENS-005 Contrôle des accès pédagogiques — back fait et testé (`Aut001ClasseNonAffecteeTest`) ; reste à brancher l'écran
@@ -257,8 +258,8 @@ Module : M08 · Prérequis : lot 3 validé
 Modules : M09, M17 · Prérequis : lot 4 validé
 
 **Exigences**
-- [/] F-NOT-001 Saisie — back fait et testé ; reste à brancher l'écran
-- [/] F-NOT-002 Validation des valeurs — back fait et testé ; reste à brancher l'écran
+- [/] F-NOT-001 Saisie — feuille par élève sur petit écran, commandes persistantes, confirmation de soumission (`SaisirNotesTest`)
+- [/] F-NOT-002 Validation des valeurs — liens vers les champs invalides et disparition des erreurs après correction, test sur 40 élèves (`SaisirNotesTest`)
 - [/] F-NOT-003 Notes manquantes — back fait et testé ; reste à brancher l'écran
 - [/] F-NOT-004 Situations particulières — back fait et testé ; reste à brancher l'écran
 - [/] F-NOT-005 Appréciations — back fait et testé ; reste à brancher l'écran
@@ -384,7 +385,7 @@ Modules : M13, M14, M06, M17 · Prérequis : lots 7 et 8 validés · Jalon : **J
 - [/] F-COM-001 Notifications internes — back fait et testé ; reste à brancher l'écran
 - [/] F-COM-004 Gestion des déclencheurs — back fait et testé ; reste à brancher l'écran
 - [/] F-AUD-005 Journal des validations et publications — back fait et testé ; reste à brancher l'écran
-- [/] Espaces élève et parent (consultation) — back fait et testé ; reste à brancher l'écran
+- [/] Espaces élève et parent (consultation) — bilan et document avant le détail des matières (`PagesTest`), publications et choix d’enfant adaptés au téléphone
 
 **Règles** : RB-PUB-001 à 004, RB-PUB-007 à 009, RB-COM-001 à 004, RB-COM-006, RB-ADM-006
 

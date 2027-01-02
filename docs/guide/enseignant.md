@@ -2,8 +2,7 @@
 
 Vous voyez seulement les classes et les matières qui vous sont affectées. S'il en manque une, prévenez l'administration.
 
-> **Version de démonstration.** Les écrans de cet espace montrent encore des données d'exemple : ce que vous y saisissez n'est
-> pas enregistré.
+> Les écrans de cet espace lisent et enregistrent les vraies données de vos classes.
 
 ## Vos pages
 

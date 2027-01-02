@@ -19,7 +19,7 @@
 --}}
 @props(['entete'])
 
-<table {{ $attributes->class('w-full text-sm') }}>
+<table {{ $attributes->class('relative w-full text-sm') }}>
     <thead>
         <tr {{ $entete->attributes->class('text-left text-[13px] font-medium text-text-muted') }}>{{ $entete }}</tr>
     </thead>

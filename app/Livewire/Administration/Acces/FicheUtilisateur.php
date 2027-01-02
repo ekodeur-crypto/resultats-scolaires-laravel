@@ -5,6 +5,7 @@ namespace App\Livewire\Administration\Acces;
 use App\Actions\Administration\Comptes\ChangerStatutCompte;
 use App\Actions\Administration\Comptes\ReinitialiserAcces;
 use App\Enums\StatutCompte;
+use App\Livewire\Concerns\AfficheMessages;
 use App\Models\Delegation;
 use App\Models\User;
 use App\Support\Audit\ConsultationJournal;
@@ -21,10 +22,15 @@ use Livewire\Component;
  */
 class FicheUtilisateur extends Component
 {
+    use AfficheMessages;
+
     private const ACTIONS = ['activer', 'desactiver', 'suspendre', 'reinitialiser'];
 
     #[Locked]
     public int $compteId;
+
+    #[Locked]
+    public ?string $retour = null;
 
     #[Locked]
     public ?string $confirmation = null;
@@ -39,6 +45,10 @@ class FicheUtilisateur extends Component
     {
         $this->compteId = $utilisateur;
         $this->compte();
+        $reference = request()->query('retour');
+        if (is_string($reference) && preg_match('/^[a-zA-Z0-9]{20}-\d{1,2}$/D', $reference)) {
+            $this->retour = $reference;
+        }
     }
 
     private function compte(string $capacite = 'consulter'): User
@@ -80,7 +90,7 @@ class FicheUtilisateur extends Component
         try {
             $changer->executer(auth()->user(), $compte, $statut, trim($this->motif) ?: null);
         } catch (ValidationException $refus) {
-            throw ValidationException::withMessages(['motif' => $refus->getMessage()]);
+            $this->signalerRefus($refus);
         }
 
         $this->annuler();

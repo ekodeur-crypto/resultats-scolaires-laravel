@@ -2,40 +2,40 @@
 
 namespace App\Livewire\Administration\Eleves;
 
-use App\Support\DonneesDemoEtablissement;
-use App\Support\DonneesDemoExamens;
+use App\Actions\Eleves\ChangerClasse as Operation;
+use App\Livewire\Concerns\AnneeDeTravail;
+use App\Models\ClasseAnnuelle;
+use App\Models\Eleve;
+use App\Models\Inscription;
+use App\Support\Autorisation\Autorisation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/**
- * Changement de classe d'un élève (maquette « Changement de classe »). MAQUETTE : rien n'est enregistré.
- *
- * L'historique des notes de la classe d'origine est conservé ; les notes futures sont rattachées à la nouvelle
- * classe ; un motif est obligatoire (règles § 3). À faire au lot 3 : $this->authorize() (SEC-002), Action
- * ChangerClasse en transaction avec date de fin de l'ancienne inscription (jamais de suppression), audit.
- */
+/** Changement de classe d'un élève : l'historique de l'ancienne classe est conservé (F-ELE-006, RB-ELE-007, SEC-003). */
 #[Title('Changer de classe')]
 class ChangerClasse extends Component
 {
+    use AnneeDeTravail;
+
     #[Locked]
-    public string $eleve = '';
+    public int $eleveId;
 
-    public string $classe = '6e-b';
+    public string $classe = '';
 
-    public string $dateEffet = '2026-12-15';
+    public string $dateEffet = '';
 
     public string $motif = '';
 
     public function mount(string $eleve): void
     {
-        abort_if(DonneesDemoEtablissement::eleve($eleve) === null, 404);
-
-        $this->eleve = $eleve;
+        $this->eleveId = (int) $eleve;
+        $this->dossier();
+        $this->dateEffet = today()->toDateString();
     }
 
-    public function confirmer(): void
+    public function confirmer(Operation $changement): void
     {
         $this->authorize('eleves.changer_classe');
 
@@ -50,24 +50,77 @@ class ChangerClasse extends Component
             'motif.min' => 'Expliquez la raison du changement.',
         ]);
 
-        // TODO lot 3 : Action ChangerClasse (transaction, historique conservé, audit RB-AUD-002).
-        session()->flash('statut', 'Changement de classe confirmé (maquette : rien n’est enregistré).');
-        $this->reset('motif');
-    }
+        $inscription = $this->inscription();
 
-    /** @return array<string, string> les classes sauf la classe actuelle de l'élève */
-    private function classesPossibles(): array
-    {
-        $actuelle = DonneesDemoEtablissement::eleve($this->eleve)['classe'] ?? '';
+        if ($inscription === null) {
+            $this->signalerErreur('Cet élève n’a pas d’inscription dans l’année en cours.');
 
-        return array_filter(DonneesDemoExamens::classes(), fn (string $nom): bool => $nom !== $actuelle);
+            return;
+        }
+
+        $nouvelle = Autorisation::limiter(ClasseAnnuelle::query(), auth()->user(), 'eleves.changer_classe')
+            ->findOrFail((int) $this->classe);
+
+        $this->executerOperation(fn () => $changement->executer(auth()->user(), $inscription, $nouvelle, [
+            'date_effet' => $this->dateEffet,
+            'motif' => $this->motif,
+        ]));
+
+        session()->flash('statut', 'Changement de classe enregistré.');
+        $this->redirectRoute('administration.eleves.show', $this->eleveId);
     }
 
     public function render(): View
     {
+        $dossier = $this->dossier();
+        $inscription = $this->inscription();
+
         return view('livewire.administration.eleves.changer-classe', [
-            'fiche' => DonneesDemoEtablissement::eleve($this->eleve),
+            'fiche' => [
+                'id' => $dossier->id,
+                'nom' => $dossier->nomComplet(),
+                'classe' => $inscription?->classeAnnuelle?->libelle ?? 'Sans classe',
+            ],
             'classes' => $this->classesPossibles(),
+            'annee' => $this->anneeDeTravail()?->intitule,
         ]);
+    }
+
+    private function dossier(): Eleve
+    {
+        return Autorisation::limiter(Eleve::query(), auth()->user(), 'eleves.changer_classe')->findOrFail($this->eleveId);
+    }
+
+    private function inscription(): ?Inscription
+    {
+        $annee = $this->anneeDeTravail();
+
+        if ($annee === null) {
+            return null;
+        }
+
+        return Autorisation::limiter(Inscription::query(), auth()->user(), 'eleves.changer_classe')
+            ->where(['eleve_id' => $this->eleveId, 'annee_scolaire_id' => $annee->id])
+            ->with('classeAnnuelle')
+            ->latest('id')
+            ->first();
+    }
+
+    /** @return array<int, string> les classes de l'année sauf la classe actuelle */
+    private function classesPossibles(): array
+    {
+        $annee = $this->anneeDeTravail();
+        $actuelle = $this->inscription()?->classe_annuelle_id;
+
+        if ($annee === null) {
+            return [];
+        }
+
+        return Autorisation::limiter(ClasseAnnuelle::query(), auth()->user(), 'eleves.changer_classe')
+            ->where('annee_scolaire_id', $annee->id)
+            ->when($actuelle, fn ($q) => $q->where('id', '!=', $actuelle))
+            ->orderBy('libelle')
+            ->pluck('libelle', 'id')
+            ->all();
     }
 }

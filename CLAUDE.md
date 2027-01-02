@@ -59,7 +59,7 @@ php artisan route:list  # routes par espace
 - Pas de `<select>`, `date` ni `datetime-local` natifs : `x-ui.select`, `x-ui.date`, `x-ui.date-heure`, `x-ui.checkbox`,
   `x-ui.radio` (`docs/decisions/0007`). Un champ passe par `x-ui.field`, un tableau par `x-ui.table`.
 - Livewire 4 : `wire:model.live.blur` pour prévenir le serveur au départ du champ (`.blur` seul n'envoie rien).
-- Données des maquettes : `app/Support/DonneesDemo.php` et `DonneesDemoEnseignant.php`, à supprimer avec les vrais modèles.
+- Les écrans lisent les vrais modèles ; il n’y a plus de données de démonstration.
 
 ## Permissions
 

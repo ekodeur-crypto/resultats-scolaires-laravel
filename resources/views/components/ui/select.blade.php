@@ -11,7 +11,7 @@
     - `invalide`    bordure d'alerte ; automatique si la propriété de wire:model est en erreur ;
     - `taille`      md (40 px, par défaut), sm (32 px) ou lg (44 px, espaces élève et parent)
 
-    Répartition des attributs : wire:model, x-model et class vont sur l'enveloppe (où vit la
+    Répartition des attributs : wire:key, wire:model, x-model et class vont sur l'enveloppe (où vit la
     valeur) ; id, aria-*, disabled… vont sur le bouton, pour qu'un <label for> le désigne.
 --}}
 @props([
@@ -27,11 +27,14 @@
     $liste = collect($options)
         ->map(fn ($libelle, $cle) => ['valeur' => (string) $cle, 'libelle' => (string) $libelle])
         ->values();
+    if ($liste->isEmpty()) {
+        $placeholder = 'Aucun choix disponible';
+    }
     $valeur = $valeur === null ? null : (string) $valeur;
     $libelleInitial = $liste->firstWhere('valeur', $valeur)['libelle'] ?? null;
 
-    $attributsEnveloppe = $attributes->filter(fn ($v, $cle) => str_starts_with($cle, 'wire:model') || str_starts_with($cle, 'x-model') || $cle === 'class');
-    $attributsBouton = $attributes->filter(fn ($v, $cle) => ! str_starts_with($cle, 'wire:model') && ! str_starts_with($cle, 'x-model') && $cle !== 'class' && $cle !== 'aria-describedby');
+    $attributsEnveloppe = $attributes->filter(fn ($v, $cle) => str_starts_with($cle, 'wire:model') || str_starts_with($cle, 'x-model') || in_array($cle, ['class', 'wire:key'], true));
+    $attributsBouton = $attributes->except([...array_keys($attributsEnveloppe->getAttributes()), 'aria-describedby']);
     ['invalide' => $invalide, 'decritPar' => $decritPar] = \App\Support\EtatChamp::pour($attributes, $errors ?? null, $invalide);
 @endphp
 
@@ -53,6 +56,7 @@
             :aria-activedescendant="ouvert && actif >= 0 ? $id('selecteur') + '-' + actif : null"
             @click="basculer()"
             @keydown="touche($event)"
+            @disabled($liste->isEmpty())
             @if ($invalide) aria-invalid="true" @endif
             @if ($decritPar) aria-describedby="{{ $decritPar }}" @endif
             {{ $attributsBouton->class([

@@ -139,7 +139,13 @@ class ComptesTest extends TestCase
         $this->gestionnaire('utilisateurs.desactiver', 'utilisateurs.creer_administrateur');
 
         Livewire::test(FicheUtilisateur::class, ['utilisateur' => $proviseur->id])
-            ->call('demander', 'desactiver')->call('changerStatut')->assertHasErrors('motif');
+            ->call('demander', 'desactiver')
+            ->call('changerStatut')
+            ->assertHasErrors('general')
+            ->assertDispatched('toast', function (string $event, array $params): bool {
+                return $params['etat'] === 'danger'
+                    && $params['message'] === 'C’est le seul compte proviseur actif : il doit le rester.';
+            });
 
         $this->assertTrue($proviseur->fresh()->estActif());
     }

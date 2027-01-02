@@ -10,12 +10,12 @@
 --}}
 @props(['elements', 'etiquette' => 'Choix'])
 
-<nav aria-label="{{ $etiquette }}" {{ $attributes->class('flex gap-1 rounded-lg bg-surface-sunken p-1') }}>
+<nav aria-label="{{ $etiquette }}" {{ $attributes->class('flex flex-wrap gap-1 rounded-lg bg-surface-sunken p-1') }}>
     @foreach ($elements as $element)
         <a href="{{ $element['url'] }}"
            @if ($element['actif']) aria-current="page" @endif
            @class([
-               'flex min-h-11 flex-1 items-center justify-center rounded-md border text-sm',
+               'flex min-h-11 min-w-11 max-w-full grow items-center justify-center rounded-md border px-3 py-2 text-center text-sm wrap-anywhere',
                'border-line bg-surface font-medium text-text hover:text-text' => $element['actif'],
                'border-transparent text-text-muted hover:text-text' => ! $element['actif'],
            ])>

@@ -19,6 +19,7 @@ use App\Models\TypeDecision;
 use App\Models\VersionProgression;
 use App\Support\Autorisation\Autorisation;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -26,13 +27,14 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
-  * Délibération d'une classe sur ses résultats annuels : la plateforme propose, le proviseur décide.
+ * Délibération d'une classe sur ses résultats annuels : la plateforme propose, le proviseur décide.
  * Une décision différente de la proposition demande un motif (RB-DEL-005).
  */
 #[Title('Délibération')]
 class DeliberationClasse extends Component
 {
     use SourceDeResultats;
+
     #[Locked]
     public int $classeId;
 
@@ -110,6 +112,8 @@ class DeliberationClasse extends Component
                 $messages[] = ($decision ? $decision->inscription->eleve->nomComplet().' : ' : '').implode(' ', $textes);
             }
 
+            $this->annoncerErreur(implode(' ', $messages));
+
             throw ValidationException::withMessages(['general' => $messages]);
         }
 
@@ -143,6 +147,7 @@ class DeliberationClasse extends Component
                 'validee' => $d->statut === StatutDecision::Validee,
             ]);
         $niveaux = $this->niveaux();
+
         return view('livewire.administration.deliberations.deliberation-classe', [
             'classe' => $classe,
             'sansRegles' => VersionProgression::courante() === null,
@@ -168,7 +173,7 @@ class DeliberationClasse extends Component
         return Autorisation::limiter(ClasseAnnuelle::query(), auth()->user(), 'deliberations.consulter')->findOrFail($this->classeId);
     }
 
-    private function niveaux(): \Illuminate\Support\Collection
+    private function niveaux(): Collection
     {
         return Niveau::query()->where('actif', true)->orderBy('ordre')->orderBy('id')->get()->values();
     }

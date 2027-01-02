@@ -4,12 +4,8 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if (! $sources)
-        <x-ui.alert etat="alerte" class="mt-6">Créez d’abord une année scolaire.</x-ui.alert>
+        <x-ui.sans-annee class="mt-6">Les calculs et les délibérations commencent après la création d’une année scolaire.</x-ui.sans-annee>
     @else
         <div class="mt-6 grid gap-4 sm:grid-cols-2">
             <x-ui.field pour="source" libelle="Résultats de">
@@ -28,9 +24,15 @@
                     <th scope="col" class="px-3 py-3">Élèves</th>
                     <th scope="col" class="px-5 py-3"><span class="sr-only">Actions</span></th>
                 </x-slot:entete>
-                @forelse ($lignes as $ligne)
+                @foreach ($lignes as $ligne)
                     <tr class="border-t border-line" wire:key="classe-{{ $source }}-{{ $ligne['id'] }}">
-                        <th scope="row" class="px-5 py-3 text-left font-semibold">{{ $ligne['libelle'] }}</th>
+                        <th scope="row" class="px-5 py-3 text-left">
+                            @if ($ligne['calcule'])
+                                <x-ui.lien-ligne wire:click="voir({{ $ligne['id'] }})">{{ $ligne['libelle'] }}</x-ui.lien-ligne>
+                            @else
+                                <span class="font-semibold">{{ $ligne['libelle'] }}</span>
+                            @endif
+                        </th>
                         <td class="px-3 py-3">{{ $ligne['etat'] }}</td>
                         <td class="px-3 py-3">{{ $ligne['eleves'] ?? '—' }}</td>
                         <td class="px-5 py-3 text-right whitespace-nowrap">
@@ -57,14 +59,23 @@
                             @endif
                         </td>
                     </tr>
-                @empty
-                    <tr class="border-t border-line"><td colspan="4" class="px-5 py-8 text-center text-text-muted">Aucune classe.</td></tr>
-                @endforelse
+                @endforeach
             </x-ui.table>
+            @if ($lignes === [])
+                <x-ui.etat-vide icone="school" titre="Aucune classe" class="border-0 shadow-none">
+                    Ouvrez d’abord les classes de l’année. Les calculs se font ensuite classe par classe.
+                    <x-slot:actions>
+                        @page('administration.organisation.index')
+                            <x-ui.button :href="route('administration.organisation.index')">Ouvrir les classes</x-ui.button>
+                        @endpage
+                    </x-slot:actions>
+                </x-ui.etat-vide>
+            @endif
         </x-ui.card>
 
         @if (count($eleves))
-            <x-ui.card titre="Détail de la classe" class="mt-6 overflow-x-auto">
+            @php($classeDetail = collect($lignes)->firstWhere('id', $detail))
+            <x-ui.panneau :titre="'Détail · '.($classeDetail['libelle'] ?? 'classe')" sur-annuler="$wire.fermerDetail()" class="sm:max-w-xl">
                 <x-ui.table>
                     <x-slot:entete>
                         <th scope="col" class="py-2 pr-3">Élève</th>
@@ -79,7 +90,7 @@
                         </tr>
                     @endforeach
                 </x-ui.table>
-            </x-ui.card>
+            </x-ui.panneau>
         @endif
     @endif
 </div>

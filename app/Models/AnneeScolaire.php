@@ -70,4 +70,15 @@ class AnneeScolaire extends Model
     {
         return self::query()->where('est_courante', true)->first();
     }
+
+    /** Année affichée dans la barre haute : la courante, sinon la plus récente encore ouverte. */
+    public static function libelleAffiche(): string
+    {
+        $annee = self::courante() ?? self::query()
+            ->where('statut', '!=', StatutAnnee::Cloturee)
+            ->orderByDesc('date_debut')
+            ->first();
+
+        return $annee?->intitule ?? 'Aucune année';
+    }
 }

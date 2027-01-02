@@ -2,41 +2,38 @@
 
 namespace App\Livewire\Administration\Publication;
 
+use App\Actions\Publication\DemanderCorrection as Operation;
+use App\Livewire\Concerns\AnneeDeTravail;
+use App\Models\ParticipationEpreuve;
 use App\Rules\NoteSurBareme;
-use App\Support\DonneesDemoResultats;
+use App\Support\Autorisation\Autorisation;
+use App\Support\Publication\NotePubliee;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/**
- * Demande de correction après publication (maquette 35). MAQUETTE : rien n'est enregistré.
- *
- * Une correction après publication suit une procédure exceptionnelle : demande avec motif, examen,
- * approbation si nécessaire, recalcul et nouvelle version des documents, élèves et parents prévenus.
- * La publication précédente est conservée. Motif obligatoire (règles § 3).
- * Les boutons d'envoi ne figurent pas sur la maquette (coupée en bas) : « Annuler » et « Envoyer la demande » sont ajoutés.
- *
- * À faire au lot 9 : $this->authorize() (SEC-002), Action DemanderCorrection en transaction, audit (RB-AUD-002).
- */
+/** Demande de correction d'une note déjà publiée (RB-PUB-007, SEC-003). */
 #[Title('Demande de correction')]
 class DemanderCorrection extends Component
 {
-    public string $publication = 'p1';
+    use AnneeDeTravail;
 
-    public string $eleve = 'amoussou-esi';
-
-    public string $matiere = 'maths';
+    public string $presence = '';
 
     public string $nouvelleValeur = '';
 
     public string $motif = '';
 
-    public function envoyer(): void
+    public function envoyer(Operation $demande): void
     {
         $this->authorize('archives.corriger');
 
+        $ligne = $this->ligne();
+        $bareme = (int) $ligne->epreuveClasse->epreuve->note_maximale;
+
         $this->validate([
-            'nouvelleValeur' => ['required', new NoteSurBareme(DonneesDemoResultats::correction()['bareme'])],
+            'presence' => ['required', 'integer'],
+            'nouvelleValeur' => ['required', new NoteSurBareme($bareme)],
             'motif' => ['required', 'string', 'min:3'],
         ], [
             'nouvelleValeur.required' => 'Indiquez la nouvelle valeur.',
@@ -44,16 +41,55 @@ class DemanderCorrection extends Component
             'motif.min' => 'Expliquez pourquoi cette note doit être corrigée.',
         ]);
 
-        // TODO lot 9 : Action DemanderCorrection (transaction, audit, notification du valideur).
-        session()->flash('statut', 'Demande envoyée (maquette : rien n’est enregistré).');
+        $this->executerOperation(fn () => $demande->executer(auth()->user(), $ligne, $this->nouvelleValeur, $this->motif));
+
+        session()->flash('statut', 'Demande envoyée.');
         $this->reset('nouvelleValeur', 'motif');
     }
 
     public function render(): View
     {
+        $choix = $this->choix();
+        $ligne = $this->presence !== '' && isset($choix[(int) $this->presence]) ? $this->ligne() : null;
+
         return view('livewire.administration.publication.demander-correction', [
-            'donnees' => DonneesDemoResultats::correction(),
-            'etapes' => DonneesDemoResultats::etapesCorrection(),
+            'choix' => $choix,
+            'valeurActuelle' => $ligne?->note?->valeur !== null ? str_replace('.', ',', (string) $ligne->note->valeur) : '—',
+            'bareme' => $ligne?->epreuveClasse->epreuve->note_maximale,
+            'annee' => $this->anneeDeTravail()?->intitule,
+            'etapes' => [
+                'Demande avec motif',
+                'Examen par l’administration',
+                'Recalcul et nouvelle version des documents',
+                'Élèves et parents prévenus',
+            ],
         ]);
+    }
+
+    /** @return array<int, string> */
+    private function choix(): array
+    {
+        $annee = $this->anneeDeTravail();
+
+        if ($annee === null) {
+            return [];
+        }
+
+        return Autorisation::limiter(ParticipationEpreuve::query(), auth()->user(), 'archives.corriger')
+            ->whereHas('epreuveClasse.examen', fn ($q) => $q->where('annee_scolaire_id', $annee->id))
+            ->whereHas('note', fn ($q) => $q->whereNotNull('valeur'))
+            ->with(['note', 'participation.inscription.eleve', 'epreuveClasse.classeAnnuelle', 'epreuveClasse.matiere', 'epreuveClasse.epreuve'])
+            ->get()
+            ->filter(fn (ParticipationEpreuve $l): bool => NotePubliee::existe($l))
+            ->mapWithKeys(fn (ParticipationEpreuve $l): array => [
+                $l->id => $l->participation->inscription->eleve->nomComplet().' · '.$l->epreuveClasse->matiere->libelle,
+            ])->all();
+    }
+
+    private function ligne(): ParticipationEpreuve
+    {
+        return Autorisation::limiter(ParticipationEpreuve::query(), auth()->user(), 'archives.corriger')
+            ->with(['note', 'epreuveClasse.epreuve', 'epreuveClasse.examen', 'participation.inscription'])
+            ->findOrFail((int) $this->presence);
     }
 }

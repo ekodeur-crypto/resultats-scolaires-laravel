@@ -8,9 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/**
- * Tableau de bord du proviseur (F-STA-001). MAQUETTE : données de démonstration.
- */
+/** Tableau de bord du proviseur (F-STA-001). */
 class AccueilController extends Controller
 {
     public function __invoke(Request $request): View|RedirectResponse

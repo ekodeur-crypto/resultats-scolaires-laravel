@@ -8,11 +8,13 @@ use App\Actions\Parents\EnregistrerParent;
 use App\Enums\StatutInscription;
 use App\Livewire\Concerns\AnneeDeTravail;
 use App\Livewire\Concerns\OngletsProteges;
+use App\Livewire\Concerns\RetourListe;
 use App\Models\ClasseAnnuelle;
 use App\Models\Eleve;
 use App\Models\Inscription;
 use App\Models\ParentEleve;
 use App\Support\Autorisation\Autorisation;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -25,7 +27,9 @@ use Livewire\Component;
 #[Title('Élèves')]
 class GestionEleves extends Component
 {
-    use AnneeDeTravail, OngletsProteges;
+    use AnneeDeTravail, OngletsProteges, RetourListe;
+
+    private const FILTRES = ['recherche', 'classe', 'etat'];
 
     #[Url(as: 'onglet')]
     public string $onglet = 'eleves';
@@ -84,6 +88,13 @@ class GestionEleves extends Component
         $this->ouvrirCompte($ouverture, $parent);
     }
 
+    public function annulerParent(): void
+    {
+        $this->authorize('parents.creer');
+        $this->reset('formulaireParent', 'nouveauParent');
+        $this->resetValidation();
+    }
+
     public function creerParent(EnregistrerParent $enregistrer): void
     {
         $this->authorize('parents.creer');
@@ -113,10 +124,13 @@ class GestionEleves extends Component
 
         $classes = $annee === null ? [] : ClasseAnnuelle::query()
             ->where('annee_scolaire_id', $annee->id)->orderBy('libelle')->pluck('libelle', 'id')->all();
+        $eleves = $this->onglet === 'eleves' && $annee !== null ? $this->eleves($annee->id) : null;
 
         return view('livewire.administration.eleves.gestion-eleves', [
             'onglets' => $this->onglets(),
-            'eleves' => $this->onglet === 'eleves' ? $this->eleves($annee?->id) : [],
+            'eleves' => $eleves,
+            'referenceListe' => $this->referenceListe,
+            'focusRetour' => $this->focusRetour,
             'parents' => $this->onglet === 'parents' ? $this->parents() : [],
             'inscriptions' => $this->onglet === 'inscriptions' ? $this->inscriptions($annee?->id) : [],
             'optionsClasses' => ['toutes' => 'Toutes les classes'] + $classes,
@@ -129,14 +143,14 @@ class GestionEleves extends Component
         ]);
     }
 
-    /** @return list<array<string, mixed>> */
-    private function eleves(?int $annee): array
+    /** @return LengthAwarePaginator<int, array<string, mixed>> */
+    private function eleves(int $annee): LengthAwarePaginator
     {
         $filtreInscription = fn ($q) => $q->where('annee_scolaire_id', $annee)
             ->when($this->classe !== 'toutes', fn ($q) => $q->where('classe_annuelle_id', (int) $this->classe))
             ->when($this->etat !== 'tous', fn ($q) => $q->where('statut', $this->etat));
 
-        return Autorisation::limiter(Eleve::query(), auth()->user(), 'eleves.consulter')
+        $eleves = Autorisation::limiter(Eleve::query(), auth()->user(), 'eleves.consulter')
             ->whereNull('fusionne_dans_id')
             // Chaque mot cherché doit se trouver dans le nom, les prénoms ou le matricule.
             ->where(function ($q): void {
@@ -148,8 +162,10 @@ class GestionEleves extends Component
             })
             ->when($this->classe !== 'toutes' || $this->etat !== 'tous', fn ($q) => $q->whereHas('inscriptions', $filtreInscription))
             ->with(['inscriptions' => fn ($q) => $q->where('annee_scolaire_id', $annee)->latest('id')->with('classeAnnuelle')])
-            ->orderBy('nom')->orderBy('prenoms')->get()
-            ->map(fn (Eleve $e): array => [
+            ->orderBy('nom')->orderBy('prenoms')->orderBy('id');
+
+        return $this->paginerListe($eleves, 'eleve')
+            ->through(fn (Eleve $e): array => [
                 'id' => $e->id,
                 'nom' => $e->nom.' '.$e->prenoms,
                 'matricule' => $e->matricule,
@@ -157,7 +173,7 @@ class GestionEleves extends Component
                 'sexe' => $e->sexe->libelle(),
                 'etat' => $e->inscriptions->first()?->statut,
                 'compte' => $e->user_id !== null,
-            ])->all();
+            ]);
     }
 
     /** @return list<array<string, mixed>> */

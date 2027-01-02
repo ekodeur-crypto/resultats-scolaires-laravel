@@ -12,7 +12,7 @@ Lire dans cet ordre :
 5. `docs/specs.md` — documents fonctionnels et identifiants (F-, RB-, SEC-, REC-, AUT-)
 
 Interface : gabarits et points d'entrée dans `DESIGN.md` § 6 ; menus dans `app/Support/Navigation.php` ;
-données des maquettes dans `app/Support/DonneesDemo*.php` ; pas de `<select>` ni de `datetime-local` natifs,
+les écrans lisent les vrais modèles ; pas de `<select>` ni de `datetime-local` natifs,
 utiliser `x-ui.select`, `x-ui.date-heure`, `x-ui.checkbox`, `x-ui.radio` (`docs/decisions/0007`).
 
 En fin de session, mettre à jour `docs/AVANCEMENT.md` et `docs/ETAT.md` (commande `/fin-de-session`).

@@ -29,6 +29,10 @@ class ResultatsController extends Controller
         $resultats = $eleve === null ? collect() : ResultatsPublies::lister(auth()->user(), $eleve);
 
         // Un numéro inconnu ou d'un autre élève n'est pas dans la liste : on montre le plus récent.
-        return ['resultats' => $resultats, 'choisi' => $resultats->firstWhere('id', $requete->integer('resultat')) ?? $resultats->first()];
+        return [
+            'eleve' => $eleve,
+            'resultats' => $resultats,
+            'choisi' => $resultats->firstWhere('id', $requete->integer('resultat')) ?? $resultats->first(),
+        ];
     }
 }

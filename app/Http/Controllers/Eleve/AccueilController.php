@@ -13,6 +13,7 @@ class AccueilController extends Controller
     public function __invoke(): View
     {
         $eleve = Famille::eleve(auth()->user());
+
         return view('espaces.eleve.accueil.index', [
             'eleve' => $eleve,
             'publie' => $eleve === null ? null : ResultatsPublies::lister(auth()->user(), $eleve)->first(),

@@ -2,6 +2,16 @@
 <x-layouts::administration title="Accueil">
     <x-ui.entete-page :titre="'Bonjour '.$prenom" :sous-titre="$fonction" />
 
+    @if ($annee === null)
+        <x-ui.etat-vide icone="calendar" titre="Aucune année scolaire" class="mt-6">
+            Demandez au proviseur de créer et d’activer l’année. Les classes, les élèves et les examens s’y rattachent.
+            <x-slot:actions>
+                @page('administration.annees.index')
+                    <x-ui.button :href="route('administration.annees.index')">Voir les années scolaires</x-ui.button>
+                @endpage
+            </x-slot:actions>
+        </x-ui.etat-vide>
+    @else
     <div class="mt-6 grid gap-4 sm:grid-cols-3">
         @foreach ($chiffres as $chiffre)
             <x-ui.stat :libelle="$chiffre['libelle']" :valeur="$chiffre['valeur']" />
@@ -23,4 +33,5 @@
         </x-ui.alert>
         @endif
     </x-ui.card>
+    @endif
 </x-layouts::administration>

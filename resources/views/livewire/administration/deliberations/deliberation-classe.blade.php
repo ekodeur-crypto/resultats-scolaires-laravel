@@ -23,10 +23,6 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if ($sansRegles)
         @can('configuration.modifier_parametres')
             <x-ui.card titre="À préparer : les règles de passage" class="mt-6">
@@ -51,7 +47,7 @@
                 <th scope="col" class="px-3 py-3">Motif (si elle diffère)</th>
                 <th scope="col" class="px-5 py-3">État</th>
             </x-slot:entete>
-            @forelse ($lignes as $ligne)
+            @foreach ($lignes as $ligne)
                 <tr wire:key="decision-{{ $ligne['id'] }}" class="border-t border-line">
                     <th scope="row" class="px-5 py-2.5 text-left font-semibold">{{ $ligne['nom'] }}</th>
                     <td class="px-3 py-2.5">{{ $ligne['moyenne'] }}</td>
@@ -62,9 +58,15 @@
                     <td class="px-3 py-2.5"><x-ui.input aria-label="Motif" wire:model="motifs.{{ $ligne['id'] }}" :disabled="$ligne['validee']" class="w-56" /></td>
                     <td class="px-5 py-2.5">{{ $ligne['statut'] }}</td>
                 </tr>
-            @empty
-                <tr class="border-t border-line"><td colspan="6" class="px-5 py-8 text-center text-text-muted">Aucune proposition. Les résultats de l’année doivent d’abord être validés.</td></tr>
-            @endforelse
+            @endforeach
         </x-ui.table>
+        @if ($lignes->isEmpty())
+            <x-ui.etat-vide icone="users" titre="Aucune proposition" class="border-0 shadow-none">
+                Les résultats de l’année doivent d’abord être validés.
+                <x-slot:actions>
+                    <x-ui.button :href="route('administration.deliberations.index')">Voir les résultats</x-ui.button>
+                </x-slot:actions>
+            </x-ui.etat-vide>
+        @endif
     </x-ui.card>
 </div>

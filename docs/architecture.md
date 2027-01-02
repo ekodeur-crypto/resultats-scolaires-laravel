@@ -26,7 +26,7 @@ app/
     ├── Autorisation/        Périmètres et délégations (au-dessus de Spatie, voir décision 0004)
     ├── Historique/          Anciennes valeurs, versions
     ├── Navigation.php       Espaces proposés et menus de chaque espace (source unique)
-    └── DonneesDemo*.php     Données des maquettes (lot 0), à supprimer quand les modèles existent
+    └── Navigation.php       Menus et espaces
 database/
 ├── migrations/              Schéma (jamais modifier une migration partagée)
 ├── factories/  seeders/

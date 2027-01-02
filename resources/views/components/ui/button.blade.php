@@ -15,7 +15,7 @@
     };
     $gabarit = match ($taille) {
         'sm' => 'h-8 px-3 text-[13px]',
-        'lg' => 'h-11 px-5 text-sm',
+        'lg' => 'min-h-11 max-w-full px-5 py-2 text-center text-sm wrap-anywhere',
         default => 'h-10 px-4 text-sm',
     };
     $classes = "inline-flex items-center justify-center gap-2 rounded-md font-semibold disabled:cursor-not-allowed disabled:opacity-50 {$gabarit} {$couleurs}";

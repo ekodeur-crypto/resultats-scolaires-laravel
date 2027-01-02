@@ -5,7 +5,9 @@ namespace App\Livewire\Administration\Annees;
 use App\Actions\AnneesScolaires\CreerAnnee as CreerAnneeScolaire;
 use App\Actions\AnneesScolaires\PreparerReprise;
 use App\Actions\AnneesScolaires\ValiderReprise;
+use App\Livewire\Concerns\AfficheMessages;
 use App\Models\AnneeScolaire;
+use App\Support\Interface\Messages;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -19,6 +21,8 @@ use Livewire\Component;
 #[Title('Nouvelle année scolaire')]
 class CreerAnnee extends Component
 {
+    use AfficheMessages;
+
     public string $nom = '';
 
     public string $debut = '';
@@ -83,10 +87,21 @@ class CreerAnnee extends Component
                 $erreurs[$champs[$cle] ?? 'general'] = $messages;
             }
 
+            if (isset($erreurs['general'])) {
+                $action = null;
+
+                foreach (array_keys($e->errors()) as $cle) {
+                    $action ??= Messages::actionPour((string) $cle);
+                }
+
+                $this->annoncerErreur(implode(' ', $erreurs['general']), $action);
+            }
+
             throw ValidationException::withMessages($erreurs);
         }
 
-        session()->flash('statut', 'Année créée.');
+        session()->flash('statut', 'Année créée. Indiquez ensuite les dates des trimestres ou des semestres.');
+        $this->redirectRoute('administration.annees.index');
     }
 
     public function render(): View

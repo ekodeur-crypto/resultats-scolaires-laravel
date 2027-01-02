@@ -23,14 +23,14 @@
 
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex min-w-0 flex-col gap-1">
-            <h1 class="text-2xl font-semibold tracking-tight">{{ $titre }}</h1>
+            <h1 class="wrap-anywhere text-2xl font-semibold tracking-tight">{{ $titre }}</h1>
             @if ($sousTitre)
                 <div class="flex flex-wrap items-center gap-2 text-sm text-text-muted">{{ $sousTitre }}</div>
             @endif
         </div>
 
         @isset($actions)
-            <div class="flex flex-wrap items-center gap-3">{{ $actions }}</div>
+            <div class="flex min-w-0 flex-wrap items-center gap-3">{{ $actions }}</div>
         @endisset
     </div>
 </div>

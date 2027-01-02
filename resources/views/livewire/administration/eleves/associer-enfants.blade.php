@@ -4,9 +4,6 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
     <div class="mt-6 space-y-6">
         <x-ui.card titre="Enfants associés">
             @if ($associations->isNotEmpty())

@@ -4,31 +4,19 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-6">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if (! $annee)
-        <x-ui.alert etat="alerte" class="mt-6">Créez d’abord une année scolaire.</x-ui.alert>
-    @endif
-
+        <x-ui.sans-annee class="mt-6">Un examen se crée dans une année scolaire. Créez-la d’abord, puis revenez ici.</x-ui.sans-annee>
+    @elseif (! $periodes)
+        <x-ui.card titre="Périodes à définir · {{ $annee->intitule }}" class="mt-6">
+            <p>Avant de créer un examen, indiquez les dates des trimestres ou des semestres de cette année.</p>
+            @if (auth()->user()->can('annees.preparer') && \App\Support\Autorisation\PermissionsPages::autorise(auth()->user(), 'administration.annees.index'))
+                <x-ui.button class="mt-4" :href="route('administration.annees.index', ['periodes' => $annee->id, 'retour' => 'examen'])">Définir les périodes</x-ui.button>
+            @else
+                <p class="mt-2 text-text-muted">Demandez au proviseur de définir les périodes, puis revenez ici.</p>
+            @endif
+        </x-ui.card>
+    @else
     <div class="mt-6 space-y-6">
-        @if ($annee && ! $periodes)
-            <x-ui.card titre="À préparer : les trimestres">
-                @foreach ($trimestres as $i => $t)
-                    <div class="mt-3 grid gap-3 sm:grid-cols-2" wire:key="trimestre-{{ $i }}">
-                        <x-ui.field pour="t{{ $i }}-debut" libelle="Trimestre {{ $i + 1 }} : début">
-                            <x-ui.date id="t{{ $i }}-debut" wire:model="trimestres.{{ $i }}.date_debut" />
-                        </x-ui.field>
-                        <x-ui.field pour="t{{ $i }}-fin" libelle="Trimestre {{ $i + 1 }} : fin">
-                            <x-ui.date id="t{{ $i }}-fin" wire:model="trimestres.{{ $i }}.date_fin" />
-                        </x-ui.field>
-                    </div>
-                @endforeach
-                <x-ui.button class="mt-4" wire:click="definirPeriodes">Enregistrer les trimestres</x-ui.button>
-            </x-ui.card>
-        @endif
-
         @if ($sansBareme)
             <x-ui.card titre="À préparer : un barème">
                 <x-ui.button wire:click="creerBareme">Créer le barème sur 20</x-ui.button>
@@ -60,6 +48,9 @@
                         <x-ui.date id="fin" wire:model="fin" />
                     </x-ui.field>
                 </div>
+                <x-ui.field pour="rattrapage" libelle="Note retenue après un rattrapage" aide="Sans règle, aucun rattrapage ne peut être planifié pour cet examen.">
+                    <x-ui.select id="rattrapage" :options="$reglesRattrapage" wire:model="rattrapage" aria-describedby="rattrapage-aide" />
+                </x-ui.field>
             </div>
         </x-ui.card>
 
@@ -77,4 +68,5 @@
     <div class="mt-6 flex justify-end gap-3">
                 <x-ui.button wire:click="enregistrerBrouillon">Créer l’examen</x-ui.button>
     </div>
+    @endif
 </div>

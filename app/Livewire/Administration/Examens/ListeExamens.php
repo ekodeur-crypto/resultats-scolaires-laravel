@@ -16,6 +16,7 @@ use Livewire\Component;
 class ListeExamens extends Component
 {
     use AnneeDeTravail;
+
     public string $recherche = '';
 
     public string $periode = 'toutes';

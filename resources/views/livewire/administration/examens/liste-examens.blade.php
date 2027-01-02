@@ -1,13 +1,27 @@
 {{-- Liste des examens (maquette 26). Composant : App\Livewire\Administration\Examens\ListeExamens. --}}
 <div>
-    <x-ui.entete-page titre="Examens" :sous-titre="'Année '.$annee">
+    <x-ui.entete-page titre="Examens" :sous-titre="$annee === '—' ? 'Aucune année' : 'Année '.$annee">
         <x-slot:actions>
-            @page('administration.examens.create')
-                <x-ui.button :href="route('administration.examens.create')"><x-ui.icon nom="plus" />Nouvel examen</x-ui.button>
-            @endpage
+            @if ($annee !== '—')
+                @page('administration.examens.create')
+                    <x-ui.button :href="route('administration.examens.create')"><x-ui.icon nom="plus" />Nouvel examen</x-ui.button>
+                @endpage
+            @endif
         </x-slot:actions>
     </x-ui.entete-page>
 
+    @if ($annee === '—')
+        <x-ui.sans-annee class="mt-6">Un examen se crée dans une année scolaire. Créez-la d’abord.</x-ui.sans-annee>
+    @elseif ($examens === [] && $recherche === '' && $periode === 'toutes' && $etat === 'tous')
+        <x-ui.etat-vide icone="file-text" titre="Aucun examen" class="mt-6">
+            Créez le premier examen de l’année. Les enseignants pourront ensuite saisir les notes.
+            <x-slot:actions>
+                @page('administration.examens.create')
+                    <x-ui.button :href="route('administration.examens.create')">Créer un examen</x-ui.button>
+                @endpage
+            </x-slot:actions>
+        </x-ui.etat-vide>
+    @else
     <div class="mt-6 flex flex-wrap items-center gap-3">
         <x-ui.recherche id="recherche-examen" libelle="Rechercher un examen" wire:model.live.debounce.300ms="recherche" class="sm:w-64" />
         <div>
@@ -33,7 +47,9 @@
 
             @forelse ($examens as $examen)
                 <tr wire:key="examen-{{ $examen['slug'] }}" class="border-t border-line">
-                    <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $examen['nom'] }}</th>
+                    <th scope="row" class="px-5 py-3.5 text-left">
+                        <x-ui.lien-ligne :href="route('administration.examens.show', $examen['slug'])">{{ $examen['nom'] }}</x-ui.lien-ligne>
+                    </th>
                     <td class="px-3 py-3.5">{{ $periodes[$examen['periode']] }}</td>
                     <td class="px-3 py-3.5">{{ $examen['classes'] }}</td>
                     <td class="px-3 py-3.5">{{ $examen['dates'] }}</td>
@@ -53,4 +69,5 @@
             @endforelse
         </x-ui.table>
     </x-ui.card>
+    @endif
 </div>

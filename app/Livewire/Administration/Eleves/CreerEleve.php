@@ -16,7 +16,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
-  * Création d'un élève et préparation de son inscription (F-ELE-001 à 003). Le matricule est attribué par
+ * Création d'un élève et préparation de son inscription (F-ELE-001 à 003). Le matricule est attribué par
  * l'opération. Les dossiers ressemblants doivent être vérifiés avant d'enregistrer (RB-ELE-002).his->authorize() (SEC-002), Action CreerEleve en transaction, audit (RB-AUD-002).
  */
 #[Title('Nouvel élève')]
@@ -92,7 +92,7 @@ class CreerEleve extends Component
 
     public function render(): View
     {
-            return view('livewire.administration.eleves.creer-eleve', [
+        return view('livewire.administration.eleves.creer-eleve', [
             'doublons' => $this->doublons(),
             'sexes' => ['M' => 'Masculin', 'F' => 'Féminin'],
             'niveaux' => $this->niveaux(),
@@ -101,29 +101,28 @@ class CreerEleve extends Component
         ]);
     }
 
-           /** @return Collection<int, Eleve> */
-        private function doublons(): Collection
-        {
-            if (trim($this->nom) === '' || trim($this->prenoms) === '' || $this->naissance === '') {
-                return new Collection;
-            }
-
-            return RechercheDoublons::pour(['nom' => $this->nom, 'prenoms' => $this->prenoms, 'date_naissance' => $this->naissance]);
+    /** @return Collection<int, Eleve> */
+    private function doublons(): Collection
+    {
+        if (trim($this->nom) === '' || trim($this->prenoms) === '' || $this->naissance === '') {
+            return new Collection;
         }
 
-        /** @return array<int, string> */
-        private function niveaux(): array
-        {
-            return Niveau::query()->where('actif', true)->orderBy('ordre')->pluck('libelle', 'id')->all();
-        }
+        return RechercheDoublons::pour(['nom' => $this->nom, 'prenoms' => $this->prenoms, 'date_naissance' => $this->naissance]);
+    }
 
-        /** @return array<int, string> classes du niveau choisi, pour l'année de travail */
-        private function classes(): array
-        {
-            return ClasseAnnuelle::query()
-                ->where('annee_scolaire_id', $this->anneeDeTravail()?->id)
-                ->where('niveau_id', (int) $this->niveau)
-                ->orderBy('libelle')->pluck('libelle', 'id')->all();
-        }
+    /** @return array<int, string> */
+    private function niveaux(): array
+    {
+        return Niveau::query()->where('actif', true)->orderBy('ordre')->pluck('libelle', 'id')->all();
+    }
 
+    /** @return array<int, string> classes du niveau choisi, pour l'année de travail */
+    private function classes(): array
+    {
+        return ClasseAnnuelle::query()
+            ->where('annee_scolaire_id', $this->anneeDeTravail()?->id)
+            ->where('niveau_id', (int) $this->niveau)
+            ->orderBy('libelle')->pluck('libelle', 'id')->all();
+    }
 }

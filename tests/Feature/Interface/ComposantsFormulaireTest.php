@@ -4,6 +4,7 @@ namespace Tests\Feature\Interface;
 
 use App\Livewire\Administration\Annees\CreerAnnee;
 use App\Livewire\Administration\Eleves\CreerEleve;
+use App\Models\AnneeScolaire;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
@@ -32,6 +33,8 @@ class ComposantsFormulaireTest extends TestCase
 
     public function test_select_in_error_shows_a_french_message(): void
     {
+        AnneeScolaire::factory()->courante()->create();
+
         Livewire::test(CreerEleve::class)
             ->set('niveau', 'inconnu')
             ->call('enregistrer')
@@ -39,12 +42,32 @@ class ComposantsFormulaireTest extends TestCase
             ->assertSee('Le choix fait pour « niveau » n’est pas valide.');
     }
 
-    public function test_success_message_scrolls_into_view(): void
+    public function test_la_reussite_est_annoncee_sans_deplacer_la_page(): void
     {
         Livewire::test(CreerAnnee::class)
             ->call('creer')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('administration.annees.index'));
+
+        $this->get(route('administration.annees.index'))
             ->assertSee('Année créée')
-            ->assertSeeHtml('scrollIntoView');
+            ->assertDontSeeHtml('scrollIntoView');
+    }
+
+    public function test_les_onglets_identifient_le_contenu_et_un_seul_arret_de_tabulation(): void
+    {
+        $vue = $this->blade(<<<'BLADE'
+            <x-ui.onglets :onglets="['a' => 'Élèves', 'b' => 'Parents']" actif="b">
+                Liste des parents
+            </x-ui.onglets>
+            BLADE);
+
+        $vue->assertSee('role="tabpanel"', false)
+            ->assertSee('aria-controls=', false)
+            ->assertSee('aria-labelledby=', false)
+            ->assertSee('Liste des parents');
+        $this->assertSame(1, substr_count((string) $vue, 'aria-selected="true" tabindex="0"'));
+        $this->assertSame(1, substr_count((string) $vue, 'aria-selected="false" tabindex="-1"'));
     }
 
     public function test_unavailable_button_is_disabled_and_announced(): void
@@ -52,6 +75,13 @@ class ComposantsFormulaireTest extends TestCase
         $this->blade('<x-ui.button bientot>Exporter</x-ui.button>')
             ->assertSee('disabled', false)
             ->assertSee('bientôt disponible');
+    }
+
+    public function test_un_selecteur_vide_ne_propose_pas_une_liste_vide(): void
+    {
+        $vue = $this->blade('<x-ui.select id="niveau" :options="[]" />');
+        $vue->assertSee('Aucun choix disponible');
+        $this->assertMatchesRegularExpression('/\sdisabled\s/', (string) $vue);
     }
 
     /** Règle de revue de la décision 0007 : aucun sélecteur ni calendrier natif dans les vues. */

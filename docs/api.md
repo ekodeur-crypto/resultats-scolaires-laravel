@@ -67,8 +67,7 @@ La liste des permissions est dans `app/Support/Autorisation/MatricePermissions.p
 ## 4. Routes
 
 Une page des quatre espaces passe par plusieurs contrôles : connexion, compte actif, session valable, mot de passe provisoire
-déjà changé, puis droit d'ouvrir l'espace et la page. Avec plusieurs permissions, une seule suffit. « Démo » : l'écran montre encore
-des données de démonstration, le backend est prêt mais pas branché.
+déjà changé, puis droit d'ouvrir l'espace et la page. Avec plusieurs permissions, une seule suffit. « Réel » : l'écran lit et écrit les données de l'établissement.
 
 ### Connexion et accès
 
@@ -95,9 +94,9 @@ des données de démonstration, le backend est prêt mais pas branché.
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
 | GET | `/administration` | `administration.accueil` | Profil administratif | Réel |
-| GET | `/administration/acces` | `administration.acces.index` | `utilisateurs.consulter`, `profils.modifier`, `permissions.deleguer` | Comptes réels ; profils et délégations en démo |
+| GET | `/administration/acces` | `administration.acces.index` | `utilisateurs.consulter`, `profils.modifier`, `permissions.deleguer` | Réel |
 | GET | `/administration/acces/nouveau` | `administration.acces.create` | `utilisateurs.creer_administrateur`, `utilisateurs.creer_enseignant`, `utilisateurs.creer_compte_eleve`, `utilisateurs.creer_compte_parent` | Réel |
-| GET | `/administration/acces/profils/{profil}/permissions` | `administration.acces.profils.permissions` | `profils.modifier` | Démo |
+| GET | `/administration/acces/profils/{profil}/permissions` | `administration.acces.profils.permissions` | `profils.modifier` | Réel |
 | GET | `/administration/acces/utilisateurs/{utilisateur}` | `administration.acces.utilisateurs.show` | `utilisateurs.consulter` | Réel |
 | GET | `/administration/acces/utilisateurs/{utilisateur}/modifier` | `administration.acces.utilisateurs.edit` | `utilisateurs.modifier` | Réel |
 | GET | `/administration/annees` | `administration.annees.index` | `annees.consulter` | Réel |
@@ -105,30 +104,30 @@ des données de démonstration, le backend est prêt mais pas branché.
 | GET | `/administration/annees/promotions` | `administration.annees.promotions` | `annees.preparer` | Réel |
 | GET | `/administration/annees/{annee}/cloture` | `administration.annees.cloture` | `annees.controler_cloture` | Réel |
 | GET | `/administration/archives` | `administration.archives.index` | `archives.consulter`, `audit.consulter`, `sauvegardes.consulter` | Réel |
-| GET | `/administration/configuration` | `administration.configuration.index` | `configuration.consulter` | Démo |
+| GET | `/administration/configuration` | `administration.configuration.index` | `configuration.consulter` | Réel |
 | GET | `/administration/configuration/bulletin` | `administration.configuration.bulletin` | `configuration.configurer_bulletins` | Réel |
-| GET | `/administration/configuration/notifications/historique` | `administration.configuration.notifications.historique` | `notifications.consulter_historique` | Démo |
-| GET | `/administration/delegue` | `administration.delegue.accueil` | Profil administratif | Démo |
+| GET | `/administration/configuration/notifications/historique` | `administration.configuration.notifications.historique` | `notifications.consulter_historique` | Réel |
+| GET | `/administration/delegue` | `administration.delegue.accueil` | Profil administratif | Réel |
 | GET | `/administration/deliberations` | `administration.deliberations.index` | `deliberations.consulter` | Réel |
 | GET | `/administration/deliberations/{classe}` | `administration.deliberations.show` | `deliberations.consulter` | Réel |
 | GET | `/administration/documents` | `administration.documents.index` | `documents.consulter_bulletins` | Réel |
 | GET | `/administration/eleves` | `administration.eleves.index` | `eleves.consulter`, `parents.consulter`, `inscriptions.consulter` | Réel |
 | GET | `/administration/eleves/nouveau` | `administration.eleves.create` | `eleves.creer` | Réel |
 | GET | `/administration/eleves/parents/{parent}/enfants` | `administration.eleves.parents.enfants` | `parents.associer` | Réel |
-| GET | `/administration/eleves/{eleve}` | `administration.eleves.show` | `eleves.consulter` | Démo |
-| GET | `/administration/eleves/{eleve}/changement-classe` | `administration.eleves.classe` | `eleves.changer_classe` | Démo |
+| GET | `/administration/eleves/{eleve}` | `administration.eleves.show` | `eleves.consulter` | Réel |
+| GET | `/administration/eleves/{eleve}/changement-classe` | `administration.eleves.classe` | `eleves.changer_classe` | Réel |
 | GET | `/administration/enseignants` | `administration.enseignants.index` | `enseignants.consulter`, `affectations.consulter_toutes`, `affectations.remplacer` | Réel |
 | GET | `/administration/examens` | `administration.examens.index` | `examens.consulter` | Réel |
 | GET | `/administration/examens/nouveau` | `administration.examens.create` | `examens.creer` | Réel |
 | GET | `/administration/examens/{examen}` | `administration.examens.show` | `examens.consulter` | Réel |
-| GET | `/administration/notes` | `administration.notes.index` | `notes.consulter` | Démo |
-| GET | `/administration/notes/correction` | `administration.notes.correction` | `notes.corriger` | Démo |
-| GET | `/administration/notes/rattrapages` | `administration.notes.rattrapages` | `examens.consulter` | Démo |
-| GET | `/administration/notes/{classe}` | `administration.notes.show` | `notes.consulter` | Démo |
-| POST | `/administration/notes/{classe}/valider` | `administration.notes.valider` | `notes.valider` | Démo |
+| GET | `/administration/notes` | `administration.notes.index` | `notes.consulter` | Réel |
+| GET | `/administration/notes/correction` | `administration.notes.correction` | `notes.corriger` | Réel |
+| GET | `/administration/notes/rattrapages` | `administration.notes.rattrapages` | `examens.consulter` | Réel |
+| GET | `/administration/notes/{classe}` | `administration.notes.show` | `notes.consulter` | Réel |
+| POST | `/administration/notes/{classe}/valider` | `administration.notes.valider` | `notes.valider` | Réel |
 | GET | `/administration/organisation` | `administration.organisation.index` | `configuration.consulter` | Réel |
 | GET | `/administration/publication` | `administration.publication.index` | `publications.preparer` | Réel |
-| GET | `/administration/publication/correction` | `administration.publication.correction` | `archives.corriger` | Démo |
+| GET | `/administration/publication/correction` | `administration.publication.correction` | `archives.corriger` | Réel |
 | GET | `/administration/publication/historique` | `administration.publication.historique` | `publications.consulter` | Réel |
 | GET | `/administration/statistiques` | `administration.statistiques` | `statistiques.consulter_etablissement` | Réel |
 
@@ -137,7 +136,7 @@ des données de démonstration, le backend est prêt mais pas branché.
 | Méthode | Adresse | Nom | Qui peut l’ouvrir | État |
 |---|---|---|---|---|
 | GET | `/enseignant` | `enseignant.classes.index` | `affectations.consulter_les_siennes` | Réel |
-| GET | `/enseignant/appreciations` | `enseignant.appreciations.index` | `notes.saisir` | Démo |
+| GET | `/enseignant/appreciations` | `enseignant.appreciations.index` | `notes.saisir` | Réel |
 | GET | `/enseignant/saisie` | `enseignant.saisie.index` | `notes.saisir` | Réel |
 | GET | `/enseignant/saisie/{classe}` | `enseignant.saisie.show` | `notes.saisir` | Réel |
 

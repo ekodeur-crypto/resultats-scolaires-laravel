@@ -47,7 +47,7 @@ La marque est **rare** : une action principale par écran, l'élément actif du 
 | `surface-muted` | `#F5F7FA` (`ink-50`) | Fond de page |
 | `surface-sunken` | `#EEF1F5` (`ink-100`) | Badge neutre, zones en retrait |
 | `line` | `#E5E9EF` (`ink-200`) | Bordures de cartes, séparateurs |
-| `line-field` | `#C9D1DC` (`ink-300`) | Bordures des champs de formulaire |
+| `line-field` | `#808B9A` (`ink-400`) | Bordures des champs de formulaire |
 | `text` | `#080808` (`ink-950`) | Texte principal (20:1 sur blanc) |
 | `text-muted` | `#454B55` (`ink-700`) | Texte secondaire, libellés (8,8:1) |
 | `text-subtle` | `#6B7380` (`ink-500`) | Intitulés de section du menu, chevrons. **Sur blanc seulement** (4,8:1) : sur le fond de page il tombe à 4,46:1, sous le minimum |
@@ -133,19 +133,23 @@ Chaque fichier commence par un commentaire d'usage. Les contrôles de formulaire
 | `x-ui.radio` | rond + libellé, ou `pilule` (pastilles, saisie mobile) | codé |
 | `x-ui.badge` | les 4 états + neutre + verrouillé, toujours avec libellé | codé |
 | `x-ui.alert` | succès, alerte, danger, info ; rôle `status` / `alert` | codé |
+| `x-ui.toasts` | Message dans le panneau ou dialogue ouvert, sinon en bas de page. Un refus y reste accessible avec son action, sans masquer le pied du panneau. Les erreurs de champ restent sous le champ. | codé |
+| `x-ui.lien-ligne` | Nom souligné : lien vers une fiche avec `href`, bouton d’ouverture d’un panneau avec `wire:click`. | codé |
 | `x-ui.card` | avec titre ; `ajuste` pour les tableaux | codé |
 | `x-ui.table` | tableau : slot `entete`, puis les lignes ; dans une carte `ajuste` qui défile | codé |
-| `x-ui.statut` | message de réussite (`session('statut')`), ramené à l'écran | codé |
-| `x-ui.etat-vide` | rien à montrer : icône, titre, texte | codé |
+| `x-ui.statut` | Réussite (`session('statut')`) : annonce temporaire sans défilement sur place, message dans la page après redirection. | codé |
+| `x-ui.etat-vide` | rien à montrer : icône, titre, texte, bouton d’action facultatif | codé |
+| `x-ui.sans-annee` | écran bloqué sans année scolaire, avec lien vers sa création | codé |
 | `x-ui.acces-provisoire` | identifiant et mot de passe provisoire à remettre, montrés une seule fois | codé |
 | `x-ui.page-message` | page réduite à un message et une action (403, 404, 419, 500, compte désactivé) | codé |
-| `x-ui.onglets` | onglets d'une page Livewire | codé |
+| `x-ui.onglets` | Entoure le contenu actif. Une entrée par Tab, flèches gauche/droite ou Début/Fin pour se déplacer, Entrée/Espace pour charger la section. | codé |
 | `x-ui.segments` | choix en segments (enfants d'un parent) | codé |
 | `x-ui.stat` | chiffre clé + libellé | codé |
 | `x-ui.progress` | barre de progression accessible | codé |
 | `x-ui.icon` | icônes au trait ; ajouter le tracé dans le fichier avant usage | codé |
 | `x-ui.entete-page` | haut de chaque écran : retour, titre, sous-titre, actions | codé |
 | `x-ui.dialogue` | confirmation modale (focus piégé, Échap) | codé |
+| `x-ui.panneau` | Formulaire court ou détail sur la liste, en bas sur téléphone. Annuler efface le brouillon ; croix, fond et Échap demandent confirmation si la saisie a changé. | codé |
 | `x-ui.confirm` avec motif obligatoire | extension de `x-ui.dialogue` | lot 2 |
 | `x-ui.grille-notes` | saisie au clavier, statut par cellule | lot 5 |
 | `x-ui.selecteur-enfant` | changer d'enfant (espace parent, F-PAR-004) | lot 9 |
@@ -173,6 +177,7 @@ layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe 
 - **`/`** (route `espaces`) : choix de l'espace. « Changer d'espace », en bas de chaque barre latérale, y ramène.
 - Les menus et la liste des espaces sont définis **une seule fois** dans `app/Support/Navigation.php`. Un lien sans route = écran pas encore construit : affiché désactivé.
 - Sous 1024 px, la barre latérale devient un tiroir ouvert par le bouton « Menu » de la barre haute.
+- Sur grand écran, un bouton dans la barre latérale la réduit aux icônes. Le choix est conservé sur l’ordinateur.
 - Une page commence toujours par `x-ui.entete-page`, puis ses cartes avec `mt-6` entre les blocs.
 
 | Gabarit | Espace | Structure (d'après les maquettes) |
@@ -188,7 +193,7 @@ layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe 
 ## 7. Accessibilité (non négociable)
 
 - Contraste ≥ 4,5:1 pour tout texte (3:1 au-dessus de 24 px). Chaque nouvelle paire de couleurs est vérifiée avant d'entrer ici.
-- ⚠️ **Point à trancher avec la maquette** : la bordure des champs (`#C9D1DC`) n'a que 1,5:1 sur blanc, sous le 3:1 demandé pour les contours de composants. Les champs restent repérables par leur libellé, mais un gris plus foncé serait plus sûr.
+- Contours des champs : `line-field` atteint 3,46:1 sur blanc et 3,22:1 sur fond de page. Garder `line` pour les séparateurs.
 - Focus clavier visible partout (anneau `focus`, défini dans `base.css`).
 - Vrais éléments HTML : `<button>`, `<a href>`, `<label for>`, `<table>` avec `<th scope>`.
 - Cibles tactiles de 44 px minimum dans les espaces élève et parent.
@@ -202,3 +207,7 @@ layouts/parts/           barre-laterale, lien-menu (partagés par la barre fixe 
 | 2026-12-15 | Palette, typographie (Inter), rayons, ombres et gabarits relevés dans le canevas Claude Design. |
 | 2026-12-16 | Gabarits restructurés (app → espace → administration / enseignant, acces), menus centralisés, page de choix de l'espace sur `/`. Contrôles faits maison : sélecteur, date-heure, case, radio. |
 | 2026-12-22 | Revue du front : composants field, erreur, table, recherche, date, statut, page-message ; erreurs reliées aux champs ; pages 404, 419 et 500. |
+| 2027-01-02 | Barre latérale rétractable. Écrans vides : message et bouton vers la prochaine étape. |
+| 2027-01-02 | Toasts d’opération avec bouton d’action. Les noms de lignes de tableau ouvrent la fiche. |
+| 2027-01-02 | Panneau latéral : les formulaires des listes s’ouvrent par-dessus, sans défiler la page. |
+| 2027-01-02 | Audit des parcours : conservation du contexte, erreurs dans la fenêtre active, onglets clavier et contraste des champs. |
