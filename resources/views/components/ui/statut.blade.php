@@ -4,11 +4,14 @@
     Usage, sous x-ui.entete-page :
         <x-ui.statut />
 
-    Le message s'affiche en haut de la page : il se fait défiler à l'écran, pour rester visible quand le bouton
-    est en bas d'un long formulaire. La clé change à chaque affichage pour que Livewire le recrée.
+    Après redirection, le message reste dans la page. Pendant le travail sur place,
+    annoncer une seule fois la réussite, sans déplacer la liste ni le focus.
 --}}
 @if (session('statut'))
-    <x-ui.alert etat="succes" wire:key="statut-{{ \Illuminate\Support\Str::random(8) }}"
-                x-data x-init="$nextTick(() => $el.scrollIntoView({ block: 'center' }))"
-                {{ $attributes->class('mt-4') }}>{{ session('statut') }}</x-ui.alert>
+    @if (\Livewire\Livewire::isLivewireRequest())
+        <span hidden wire:key="statut-{{ \Illuminate\Support\Str::random(8) }}" x-data
+              x-init="$nextTick(() => $dispatch('toast', { etat: 'succes', message: $el.textContent }))">{{ session('statut') }}</span>
+    @else
+        <x-ui.alert etat="succes" {{ $attributes->class('mt-4') }}>{{ session('statut') }}</x-ui.alert>
+    @endif
 @endif

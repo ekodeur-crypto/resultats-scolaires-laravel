@@ -22,5 +22,13 @@
                 </tr>
             @endforeach
         </x-ui.table>
+        @if ($envois === [])
+            <x-ui.etat-vide icone="clock" titre="Aucun envoi" class="border-0 shadow-none">
+                Les messages apparaîtront ici après une publication ou un autre événement prévu.
+                <x-slot:actions>
+                    <x-ui.button :href="route('administration.configuration.index', ['onglet' => 'notifications'])">Régler les notifications</x-ui.button>
+                </x-slot:actions>
+            </x-ui.etat-vide>
+        @endif
     </x-ui.card>
 </x-layouts::administration>

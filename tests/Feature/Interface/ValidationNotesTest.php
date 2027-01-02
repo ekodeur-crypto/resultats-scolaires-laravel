@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Interface;
 
+use App\Enums\EtatSaisie;
+use App\Enums\StatutExamen;
+use App\Models\EpreuveClasse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Validation des notes d'une classe (maquette 24, F-NOT-007). */
+/** Validation des notes d'une feuille (F-NOT-007). */
 class ValidationNotesTest extends TestCase
 {
     use RefreshDatabase;
@@ -16,22 +19,25 @@ class ValidationNotesTest extends TestCase
         $this->connecter('proviseur');
     }
 
-    public function test_confirmation_dialog_shares_the_alpine_scope_of_its_button(): void
+    public function test_submitted_sheet_offers_validation(): void
     {
-        $page = new \DOMDocument;
-        @$page->loadHTML('<?xml encoding="utf-8">'.$this->get(route('administration.notes.show', '5e-a'))->assertOk()->getContent());
-        $xpath = new \DOMXPath($page);
-        $portee = "//*[contains(@x-data, 'valider')]";
+        $feuille = EpreuveClasse::factory()->create(['statut_saisie' => EtatSaisie::Soumise]);
 
-        $this->assertSame(1, $xpath->query($portee."//button[contains(., 'Valider les notes')]")->length);
-        $this->assertSame(1, $xpath->query($portee."//template[@x-if='valider']")->length);
+        $this->get(route('administration.notes.show', $feuille))
+            ->assertOk()
+            ->assertSee('Valider les notes');
     }
 
     public function test_validating_shows_only_the_success_message(): void
     {
-        $reponse = $this->followingRedirects()->post(route('administration.notes.valider', '5e-a'));
+        $feuille = EpreuveClasse::factory()->create(['statut_saisie' => EtatSaisie::Soumise]);
+        $feuille->examen->update(['statut' => StatutExamen::Ouvert, 'configuration_validee_le' => now()]);
+        $feuille->epreuve->update(['date' => today()]);
+
+        $reponse = $this->followingRedirects()->post(route('administration.notes.valider', $feuille));
 
         $reponse->assertOk()->assertSee('Notes validées');
+        $this->assertSame(EtatSaisie::Validee, $feuille->fresh()->statut_saisie);
         $this->assertDoesNotMatchRegularExpression('/^\s*\+\s|\s\+\s*$/m', strip_tags($reponse->getContent()));
     }
 }

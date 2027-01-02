@@ -7,8 +7,15 @@
  */
 import selecteur from './composants/selecteur';
 import dateHeure from './composants/date-heure';
+import toasts from './composants/toasts';
+import panneau from './composants/panneau';
+import onglets from './composants/onglets';
+import './composants/retour-liste';
 
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('selecteur', selecteur); // x-ui.select
     window.Alpine.data('dateHeure', dateHeure); // x-ui.date-heure
+    window.Alpine.data('toasts', toasts); // x-ui.toasts
+    window.Alpine.data('panneau', panneau);
+    window.Alpine.data('onglets', onglets);
 });

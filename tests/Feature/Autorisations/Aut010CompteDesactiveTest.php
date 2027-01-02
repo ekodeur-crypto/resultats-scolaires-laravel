@@ -19,7 +19,7 @@ class Aut010CompteDesactiveTest extends TestCase
 
         $compte->forceFill(['statut' => StatutCompte::Desactive])->save();
 
-        $this->post(route('administration.notes.valider', '5e-a'))->assertRedirect(route('connexion.compte-desactive'));
+        $this->post(route('administration.notes.valider', 1))->assertRedirect(route('connexion.compte-desactive'));
         $this->assertGuest();
     }
 

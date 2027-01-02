@@ -3,8 +3,7 @@
 La plateforme gère les résultats de l'école : les classes, les élèves, les examens, les notes, les moyennes, les décisions
 de fin d'année, les bulletins et leur publication aux familles.
 
-> **Version de démonstration.** Beaucoup d'écrans montrent encore des données d'exemple : ce qu'on y fait n'est pas
-> enregistré. Le tableau « Ce qui marche déjà », plus bas, dit lesquels sont réels.
+> Les écrans lisent et enregistrent les données de l'établissement. Le tableau « Ce qui marche déjà », plus bas, le confirme.
 
 ## Les quatre espaces
 
@@ -52,6 +51,6 @@ Après 5 essais ratés, la connexion est bloquée pendant 5 minutes.
 | Connexion, mot de passe, choix de l'espace | Réel |
 | Comptes : création, modification, activation, suspension | Réel |
 | Modèle du bulletin | Réel |
-| Tous les autres écrans | Démonstration |
+| Tous les autres écrans | Réel |
 
-Pour les écrans en démonstration, les règles sont déjà programmées et testées. Il reste à les relier aux écrans.
+Les écrans lisent les données de l'école. S'il n'y a encore rien, le message dit quoi faire ensuite.

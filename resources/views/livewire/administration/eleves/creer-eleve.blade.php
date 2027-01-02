@@ -4,10 +4,9 @@
 
     <x-ui.statut />
 
-        @error('general')
-        <x-ui.alert etat="danger" class="mt-6">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
+    @if ($annee === 'Aucune année')
+        <x-ui.sans-annee class="mt-6">Un élève s’inscrit dans une année scolaire. Créez-la d’abord, puis revenez ici.</x-ui.sans-annee>
+    @else
     @if ($doublons->isNotEmpty())
         <x-ui.alert etat="alerte" class="mt-6">
             Dossiers ressemblants :
@@ -59,4 +58,5 @@
         <x-ui.button variante="secondaire" :href="route('administration.eleves.index')">Annuler</x-ui.button>
         <x-ui.button wire:click="enregistrer">Enregistrer l’élève</x-ui.button>
     </div>
+    @endif
 </div>

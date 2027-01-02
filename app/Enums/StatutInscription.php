@@ -24,7 +24,6 @@ enum StatutInscription: string
         };
     }
 
-
     /** Variante de <x-ui.badge> (DESIGN.md § 2.4). */
     public function etat(): string
     {

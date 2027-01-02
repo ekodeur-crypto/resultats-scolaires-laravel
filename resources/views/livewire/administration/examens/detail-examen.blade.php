@@ -24,10 +24,6 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if ($examen->statut === \App\Enums\StatutExamen::Brouillon)
         @can('examens.configurer_sessions')
             <x-ui.card titre="Créer les épreuves" class="mt-6">
@@ -51,16 +47,23 @@
                 <th scope="col" class="px-3 py-3">Date</th>
                 <th scope="col" class="px-5 py-3">Classes</th>
             </x-slot:entete>
-            @forelse ($epreuves as $epreuve)
+            @foreach ($epreuves as $epreuve)
                 <tr class="border-t border-line" wire:key="epreuve-{{ $epreuve->id }}">
                     <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $epreuve->libelle }}</th>
                     <td class="px-3 py-3.5">{{ $epreuve->date?->format('d/m/Y') ?? '—' }}</td>
                     <td class="px-5 py-3.5">{{ $epreuve->classes->pluck('classeAnnuelle.libelle')->implode(', ') }}</td>
                 </tr>
-            @empty
-                <tr class="border-t border-line"><td colspan="3" class="px-5 py-8 text-center text-text-muted">Aucune épreuve.</td></tr>
-            @endforelse
+            @endforeach
         </x-ui.table>
+        @if ($epreuves->isEmpty())
+            <x-ui.etat-vide icone="file-text" titre="Aucune épreuve" class="border-0 shadow-none">
+                @if ($examen->statut === \App\Enums\StatutExamen::Brouillon)
+                    Créez les épreuves manquantes ci-dessus. Chaque classe et chaque matière de l’examen en a besoin.
+                @else
+                    Cet examen n’a pas d’épreuve. Les notes ne peuvent pas être saisies.
+                @endif
+            </x-ui.etat-vide>
+        @endif
     </x-ui.card>
 
     @if ($examen->statut === \App\Enums\StatutExamen::Ouvert)

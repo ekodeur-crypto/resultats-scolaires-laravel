@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Autorisations;
 
+use App\Enums\TypePerimetre;
 use App\Http\Middleware\AccesPage;
 use App\Livewire\Administration\Acces\CreerUtilisateur;
 use App\Livewire\Administration\Acces\GestionAcces;
@@ -25,8 +26,11 @@ use App\Livewire\Administration\Publication\PreparerPublication;
 use App\Livewire\Enseignant\Appreciations\SaisirAppreciations;
 use App\Livewire\Enseignant\Notes\SaisirNotes;
 use App\Models\ClasseAnnuelle;
+use App\Models\Eleve;
 use App\Models\EpreuveClasse;
 use App\Models\ParentEleve;
+use App\Models\Perimetre;
+use App\Models\ProfilAdministratif;
 use App\Support\Autorisation\MatricePermissions;
 use App\Support\Autorisation\PermissionsPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,15 +87,24 @@ class PagesEtActionsTest extends TestCase
             yield $page => ["administration.{$page}", [], false];
         }
 
-        yield 'eleves.classe' => ['administration.eleves.classe', ['agbeko-kofi'], false];
-        yield 'profils.permissions' => ['administration.acces.profils.permissions', ['delegue'], false];
+        yield 'eleves.classe' => ['administration.eleves.classe', [1], false];
+        yield 'profils.permissions' => ['administration.acces.profils.permissions', [1], false];
     }
 
     public function test_valider_les_notes_est_refuse_sans_la_permission(): void
     {
-        $this->connecter('administrateur_delegue');
-        $this->post(route('administration.notes.valider', '5e-a'))->assertForbidden();
-        $this->get(route('administration.notes.show', '5e-a'))->assertOk()->assertDontSee('Valider les notes');
+        $feuille = EpreuveClasse::factory()->create();
+        $delegue = $this->connecter('administrateur_delegue');
+        Perimetre::factory()->create([
+            'user_id' => $delegue->id,
+            'delegation_id' => null,
+            'role_id' => Role::findByName('administrateur_delegue')->id,
+            'type' => TypePerimetre::Classe,
+            'classe_annuelle_id' => $feuille->classe_annuelle_id,
+        ]);
+
+        $this->post(route('administration.notes.valider', $feuille))->assertForbidden();
+        $this->get(route('administration.notes.show', $feuille))->assertOk()->assertDontSee('Valider les notes');
     }
 
     public function test_le_menu_ne_montre_que_les_pages_ouvertes(): void
@@ -123,6 +136,14 @@ class PagesEtActionsTest extends TestCase
             $parametres['parent'] = (string) ParentEleve::factory()->create()->id;
         }
 
+        if (($parametres['eleve'] ?? null) === 'ELEVE') {
+            $parametres['eleve'] = (string) Eleve::factory()->create()->id;
+        }
+
+        if (($parametres['profil'] ?? null) === 'PROFIL') {
+            $parametres['profil'] = (string) ProfilAdministratif::factory()->create()->id;
+        }
+
         $page = Livewire::test($composant, $parametres)->set($etat);
         $this->connecter('administrateur_delegue');
         Role::findByName('administrateur_delegue')->revokePermissionTo('eleves.creer');
@@ -135,7 +156,7 @@ class PagesEtActionsTest extends TestCase
     {
         yield 'créer un administrateur (AUT-009)' => [CreerUtilisateur::class, [], 'creer', [], ['profil' => 'administrateur_delegue']];
         yield 'créer un enseignant' => [CreerUtilisateur::class, [], 'creer', [], ['profil' => 'enseignant']];
-        yield 'modifier des permissions (AUT-011)' => [PermissionsProfil::class, ['profil' => 'delegue'], 'enregistrer'];
+        yield 'modifier des permissions (AUT-011)' => [PermissionsProfil::class, ['profil' => 'PROFIL'], 'enregistrer'];
         yield 'créer une année' => [CreerAnnee::class, [], 'creer'];
         yield 'activer une année' => [ListeAnnees::class, [], 'activer'];
         yield 'restaurer (AUT-014)' => [GestionArchives::class, [], 'restaurer'];
@@ -151,7 +172,7 @@ class PagesEtActionsTest extends TestCase
         yield 'choisir un enfant' => [AssocierEnfants::class, ['parent' => 'PARENT'], 'choisir', ['x']];
         yield 'retirer un enfant' => [AssocierEnfants::class, ['parent' => 'PARENT'], 'retirer', ['x']];
         yield 'associer un enfant' => [AssocierEnfants::class, ['parent' => 'PARENT'], 'enregistrer'];
-        yield 'changer de classe' => [ChangerClasse::class, ['eleve' => 'agbeko-kofi'], 'confirmer'];
+        yield 'changer de classe' => [ChangerClasse::class, ['eleve' => 'ELEVE'], 'confirmer'];
         yield 'créer un élève' => [CreerEleve::class, [], 'enregistrer'];
         yield 'remplacer' => [GestionEnseignants::class, [], 'enregistrerRemplacement'];
         yield 'brouillon d’examen' => [CreerExamen::class, [], 'enregistrerBrouillon'];

@@ -8,6 +8,7 @@ use App\Actions\Pedagogie\EnregistrerCycle;
 use App\Actions\Pedagogie\EnregistrerMatiere;
 use App\Actions\Pedagogie\EnregistrerNiveau;
 use App\Actions\Pedagogie\EnseignerMatiere;
+use App\Actions\Pedagogie\ModifierClasseAnnuelle;
 use App\Actions\Pedagogie\OuvrirClasse;
 use App\Enums\StatutInscription;
 use App\Livewire\Concerns\AnneeDeTravail;
@@ -16,9 +17,11 @@ use App\Models\Cycle;
 use App\Models\Matiere;
 use App\Models\MatiereEnseignee;
 use App\Models\Niveau;
+use App\Support\Autorisation\Autorisation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -31,14 +34,20 @@ use Livewire\Component;
 class GestionOrganisation extends Component
 {
     use AnneeDeTravail;
+
     #[Url(as: 'onglet')]
     public string $onglet = 'classes';
 
-
     public bool $formulaire = false;
+
+    #[Locked]
+    public bool $niveauPourClasse = false;
+
+    public ?int $edition = null;
 
     /** @var array<string, string> */
     public array $saisie = [];
+
     public function mount(): void
     {
         if (! array_key_exists($this->onglet, $this->onglets())) {
@@ -46,7 +55,7 @@ class GestionOrganisation extends Component
         }
     }
 
-        public function updatedOnglet(): void
+    public function updatedOnglet(): void
     {
         $this->fermer();
     }
@@ -60,8 +69,106 @@ class GestionOrganisation extends Component
 
     public function fermer(): void
     {
-        $this->reset('formulaire', 'saisie');
+        $this->reset('formulaire', 'saisie', 'edition', 'niveauPourClasse');
         $this->resetValidation();
+    }
+
+    public function preparerNiveau(): void
+    {
+        $this->authorize('configuration.configurer_classes');
+        $this->authorize('configuration.configurer_niveaux');
+        $this->resetValidation();
+        $this->niveauPourClasse = true;
+    }
+
+    public function ouvrirClasse(int $id): void
+    {
+        $this->authorize('configuration.configurer_classes');
+        $classe = Autorisation::limiter(ClasseAnnuelle::query(), auth()->user(), 'configuration.configurer_classes')->findOrFail($id);
+        $this->fermer();
+        $this->edition = $id;
+        $this->saisie = ['nom' => $classe->libelle, 'effectif' => (string) ($classe->effectif_maximum ?? '')];
+        $this->formulaire = true;
+    }
+
+    public function enregistrerClasse(ModifierClasseAnnuelle $modification): void
+    {
+        $this->authorize('configuration.configurer_classes');
+        $this->validate([
+            'saisie.nom' => ['required', 'string', 'max:120'],
+            'saisie.effectif' => ['nullable', 'integer', 'min:1'],
+        ], attributes: ['saisie.nom' => 'nom', 'saisie.effectif' => 'effectif maximum']);
+
+        $classe = Autorisation::limiter(ClasseAnnuelle::query(), auth()->user(), 'configuration.configurer_classes')->findOrFail((int) $this->edition);
+        $this->executerOperation(fn () => $modification->executer(auth()->user(), $classe, [
+            'libelle' => $this->saisie['nom'],
+            'effectif_maximum' => filled($this->saisie['effectif'] ?? null) ? (int) $this->saisie['effectif'] : null,
+        ]));
+
+        $this->terminer('Classe enregistrée.');
+    }
+
+    public function ouvrirNiveau(int $id): void
+    {
+        $this->authorize('configuration.configurer_niveaux');
+        $niveau = Niveau::query()->with('cycle')->findOrFail($id);
+        $this->fermer();
+        $this->edition = $id;
+        $this->saisie = [
+            'cycle' => $niveau->cycle->libelle,
+            'libelle' => $niveau->libelle,
+            'ordre' => (string) $niveau->ordre,
+            'code' => $niveau->code,
+            'cycle_id' => (string) $niveau->cycle_id,
+        ];
+        $this->formulaire = true;
+    }
+
+    public function enregistrerNiveau(EnregistrerNiveau $niveaux): void
+    {
+        $this->authorize('configuration.configurer_niveaux');
+        $this->validate([
+            'saisie.libelle' => ['required', 'string', 'max:120'],
+            'saisie.ordre' => ['required', 'integer', 'between:1,999'],
+        ], attributes: ['saisie.libelle' => 'nom', 'saisie.ordre' => 'ordre']);
+
+        $niveau = Niveau::query()->findOrFail((int) $this->edition);
+        $this->executerOperation(fn () => $niveaux->executer(auth()->user(), [
+            'cycle_id' => $niveau->cycle_id,
+            'code' => $niveau->code,
+            'libelle' => $this->saisie['libelle'],
+            'ordre' => (int) $this->saisie['ordre'],
+        ], $niveau));
+
+        $this->terminer('Niveau enregistré.');
+    }
+
+    public function ouvrirMatiere(int $id): void
+    {
+        $this->authorize('configuration.configurer_coefficients');
+        $enseignee = MatiereEnseignee::query()->with(['matiere', 'coefficients'])->findOrFail($id);
+        $this->fermer();
+        $this->edition = $id;
+        $this->saisie = [
+            'libelle' => $enseignee->matiere->libelle,
+            'coefficient' => (string) ($enseignee->coefficients->sortByDesc('applicable_du')->first()?->valeur ?? ''),
+        ];
+        $this->formulaire = true;
+    }
+
+    public function enregistrerMatiere(DefinirCoefficient $coefficients): void
+    {
+        $this->authorize('configuration.configurer_coefficients');
+        $this->validate([
+            'saisie.coefficient' => ['required', 'string'],
+        ], attributes: ['saisie.coefficient' => 'coefficient']);
+
+        $enseignee = MatiereEnseignee::query()->findOrFail((int) $this->edition);
+        $this->executerOperation(fn () => $coefficients->executer(auth()->user(), $enseignee, [
+            'valeur' => trim($this->saisie['coefficient']),
+        ]));
+
+        $this->terminer('Coefficient enregistré.');
     }
 
     public function creerNiveau(EnregistrerCycle $cycles, EnregistrerNiveau $niveaux): void
@@ -80,13 +187,23 @@ class GestionOrganisation extends Component
                     'ordre' => (int) Cycle::query()->max('ordre') + 1,
                 ]);
 
-            $niveaux->executer(auth()->user(), [
+            $niveau = $niveaux->executer(auth()->user(), [
                 'cycle_id' => $cycle->id,
                 'code' => Str::upper(Str::slug($this->saisie['libelle'])),
                 'libelle' => $this->saisie['libelle'],
                 'ordre' => (int) $this->saisie['ordre'],
             ]);
+            if ($this->niveauPourClasse) {
+                $this->saisie['niveau'] = (string) $niveau->id;
+            }
         }));
+
+        if ($this->niveauPourClasse) {
+            $this->niveauPourClasse = false;
+            $this->signalerSucces('Niveau créé et sélectionné pour la classe.');
+
+            return;
+        }
 
         $this->terminer('Niveau créé.');
     }
@@ -103,7 +220,10 @@ class GestionOrganisation extends Component
         $annee = $this->anneeDeTravail();
 
         if ($annee === null) {
-            $this->addError('general', 'Créez d’abord une année scolaire.');
+            $this->signalerErreur('Créez d’abord une année scolaire.', [
+                'libelle' => 'Créer une année scolaire',
+                'url' => route('administration.annees.create'),
+            ]);
 
             return;
         }
@@ -136,7 +256,10 @@ class GestionOrganisation extends Component
         $niveau = filled($this->saisie['niveau'] ?? null) ? (int) $this->saisie['niveau'] : null;
 
         if ($niveau !== null && $annee === null) {
-            $this->addError('general', 'Créez d’abord une année scolaire.');
+            $this->signalerErreur('Créez d’abord une année scolaire.', [
+                'libelle' => 'Créer une année scolaire',
+                'url' => route('administration.annees.create'),
+            ]);
 
             return;
         }
@@ -173,6 +296,7 @@ class GestionOrganisation extends Component
                 ->withCount(['inscriptions' => fn ($q) => $q->where('statut', StatutInscription::Validee)])
                 ->orderBy('libelle')->get()
                 ->map(fn (ClasseAnnuelle $c): array => [
+                    'id' => $c->id,
                     'nom' => $c->libelle,
                     'niveau' => $c->niveau->libelle,
                     'eleves' => $c->inscriptions_count,
@@ -180,6 +304,7 @@ class GestionOrganisation extends Component
                 ])->all(),
             'matieres' => $this->matieres($annee?->id),
             'niveaux' => $niveaux->map(fn (Niveau $n): array => [
+                'id' => $n->id,
                 'nom' => $n->libelle,
                 'classes' => $n->classes_count,
                 'cycle' => $n->cycle->libelle,
@@ -189,7 +314,7 @@ class GestionOrganisation extends Component
         ]);
     }
 
-    /** @return list<array{nom: string, coefficient: string, niveaux: string}> */
+    /** @return list<array{id: ?int, nom: string, coefficient: string, niveaux: string}> */
     private function matieres(?int $annee): array
     {
         $enseignees = MatiereEnseignee::query()
@@ -201,6 +326,7 @@ class GestionOrganisation extends Component
             $lignes = $enseignees->get($matiere->id, collect());
 
             return [
+                'id' => $lignes->first()?->id,
                 'nom' => $matiere->libelle,
                 'coefficient' => $lignes
                     ->map(fn (MatiereEnseignee $m): ?string => $m->coefficients->sortByDesc('applicable_du')->first()?->valeur)

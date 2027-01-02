@@ -45,7 +45,7 @@ class AssocierEnfantsTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('eleveChoisi', null);
 
-           $this->assertSame([$eleve->id], $parent->enfants()->pluck('eleves.id')->all());
+        $this->assertSame([$eleve->id], $parent->enfants()->pluck('eleves.id')->all());
 
     }
 }

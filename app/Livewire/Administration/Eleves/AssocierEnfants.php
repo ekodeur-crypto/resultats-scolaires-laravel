@@ -22,11 +22,11 @@ use Livewire\Component;
 class AssocierEnfants extends Component
 {
     use AnneeDeTravail;
+
     #[Locked]
     public int $parentId;
 
     public string $recherche = '';
-
 
     #[Locked]
     public ?int $eleveChoisi = null;

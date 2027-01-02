@@ -3,8 +3,8 @@
 namespace App\Support;
 
 use App\Models\User;
-use App\Support\Notifications\MesNotifications;
 use App\Support\Autorisation\PermissionsPages;
+use App\Support\Notifications\MesNotifications;
 
 /**
  * Source unique des points d'entrée de l'interface : les espaces (page « Choisir votre espace »)

@@ -9,23 +9,14 @@
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'journal')
-        <x-ui.entete-page titre="Archives et audit" :sous-titre="$sousTitres[$onglet]">
-            <x-slot:actions>
-                {{-- TODO lot 10 : export du journal, mêmes restrictions que la consultation (SEC-010). --}}
-                <x-ui.button variante="secondaire" bientot><x-ui.icon nom="download" />Exporter</x-ui.button>
-            </x-slot:actions>
-        </x-ui.entete-page>
+        <x-ui.entete-page titre="Archives et audit" :sous-titre="$sousTitres[$onglet]" />
     @else
         <x-ui.entete-page titre="Archives et audit" :sous-titre="$sousTitres[$onglet]" />
     @endif
 
-    <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Archives, journal d’audit et sauvegardes" class="mt-6" />
+    <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Archives, journal d’audit et sauvegardes" class="mt-6">
 
     <x-ui.statut />
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     {{-- ARCHIVES --}}
     @if ($onglet === 'archives')
         <x-ui.card ajuste class="mt-4 overflow-x-auto">
@@ -37,19 +28,25 @@
                     <th scope="col" class="px-5 py-3">Accès</th>
                 </x-slot:entete>
 
-                @forelse ($annees as $archive)
+                @foreach ($annees as $archive)
                     <tr class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $archive->intitule }}</th>
                         <td class="px-3 py-3.5">{{ $archive->classes }}</td>
                         <td class="px-3 py-3.5">{{ $archive->eleves }}</td>
                         <td class="px-5 py-3.5"><x-ui.badge icone="lock">Lecture seule</x-ui.badge></td>
                     </tr>
-                @empty
-                    <tr class="border-t border-line">
-                        <td colspan="4" class="px-5 py-8 text-center text-text-muted">Aucune année clôturée.</td>
-                    </tr>
-                @endforelse
+                @endforeach
             </x-ui.table>
+            @if ($annees->isEmpty())
+                <x-ui.etat-vide icone="lock" titre="Aucune année clôturée" class="border-0 shadow-none">
+                    Une année apparaît ici après sa clôture. Elle reste consultable, sans modification.
+                    <x-slot:actions>
+                        @page('administration.annees.index')
+                            <x-ui.button :href="route('administration.annees.index')">Voir les années scolaires</x-ui.button>
+                        @endpage
+                    </x-slot:actions>
+                </x-ui.etat-vide>
+            @endif
         </x-ui.card>
 
         <x-ui.card titre="Parcours d’un élève" class="mt-6">
@@ -64,24 +61,25 @@
             @endif
 
             @if ($eleve)
-                <p class="mt-4 text-sm font-semibold">{{ $eleve->nomComplet() }}</p>
-                <ul class="mt-2">
-                    @forelse ($parcours as $annee)
-                        @php
-                            $annuel = $annee['resultats']->first(fn ($r) => ! $r->calcul->periode_id && ! $r->calcul->examen_id);
-                        @endphp
-                        <li class="border-t border-line py-3 text-[13px]">
-                            <span class="font-semibold">{{ $annee['inscription']->anneeScolaire->intitule }}</span>
-                            · {{ $annee['inscription']->classeAnnuelle?->libelle ?? '—' }}
-                            · Moyenne annuelle : {{ $annuel?->moyenne_officielle ? str_replace('.', ',', $annuel->moyenne_officielle) : '—' }}
-                            @foreach ($annee['decisions'] as $decision)
-                                · {{ $decision->choix?->libelle }}
-                            @endforeach
-                        </li>
-                    @empty
-                        <li class="text-[13px] text-text-muted">Aucune inscription.</li>
-                    @endforelse
-                </ul>
+                <x-ui.panneau :titre="'Parcours · '.$eleve->nomComplet()" sur-annuler="$wire.fermerParcours()">
+                    <ul>
+                        @forelse ($parcours as $annee)
+                            @php
+                                $annuel = $annee['resultats']->first(fn ($r) => ! $r->calcul->periode_id && ! $r->calcul->examen_id);
+                            @endphp
+                            <li class="border-t border-line py-3 text-[13px] first:border-t-0 first:pt-0">
+                                <span class="font-semibold">{{ $annee['inscription']->anneeScolaire->intitule }}</span>
+                                · {{ $annee['inscription']->classeAnnuelle?->libelle ?? '—' }}
+                                · Moyenne annuelle : {{ $annuel?->moyenne_officielle ? str_replace('.', ',', $annuel->moyenne_officielle) : '—' }}
+                                @foreach ($annee['decisions'] as $decision)
+                                    · {{ $decision->choix?->libelle }}
+                                @endforeach
+                            </li>
+                        @empty
+                            <li class="text-[13px] text-text-muted">Aucune inscription.</li>
+                        @endforelse
+                    </ul>
+                </x-ui.panneau>
             @endif
         </x-ui.card>
 
@@ -148,7 +146,7 @@
                     <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
                 </x-slot:entete>
 
-                @forelse ($sauvegardes as $sauvegarde)
+                @foreach ($sauvegardes as $sauvegarde)
                     <tr wire:key="sauvegarde-{{ $sauvegarde->id }}" class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $sauvegarde->date->format('d/m/Y H:i') }}</th>
                         <td class="px-3 py-3.5">{{ $sauvegarde->origine->libelle() }}{{ $sauvegarde->operation ? ' : '.$sauvegarde->operation->libelle() : '' }}</td>
@@ -169,12 +167,18 @@
                             @endif
                         </td>
                     </tr>
-                @empty
-                    <tr class="border-t border-line">
-                        <td colspan="5" class="px-5 py-8 text-center text-text-muted">Aucune sauvegarde pour le moment.</td>
-                    </tr>
-                @endforelse
+                @endforeach
             </x-ui.table>
+            @if ($sauvegardes->isEmpty())
+                <x-ui.etat-vide icone="lock" titre="Aucune sauvegarde" class="border-0 shadow-none">
+                    Créez une sauvegarde avant une opération importante. Elle permet de revenir en arrière si besoin.
+                    <x-slot:actions>
+                        @can('sauvegardes.declencher')
+                            <x-ui.button wire:click="creerSauvegarde">Créer une sauvegarde</x-ui.button>
+                        @endcan
+                    </x-slot:actions>
+                </x-ui.etat-vide>
+            @endif
         </x-ui.card>
     @endif
 
@@ -197,4 +201,5 @@
             </x-slot:actions>
         </x-ui.dialogue>
     @endif
+    </x-ui.onglets>
 </div>

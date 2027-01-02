@@ -2,7 +2,7 @@
 
 Votre espace montre les résultats de vos enfants, et seulement ceux de vos enfants.
 
-> **Version de démonstration.** Les écrans montrent encore des données d'exemple, pas les vrais résultats de vos enfants.
+> Les écrans montrent les vrais résultats de vos enfants, une fois publiés.
 
 ## Vos pages
 

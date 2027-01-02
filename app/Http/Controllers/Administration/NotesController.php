@@ -2,49 +2,29 @@
 
 namespace App\Http\Controllers\Administration;
 
+use App\Actions\Notes\ChangerEtatFeuille;
+use App\Enums\EtatSaisie;
 use App\Http\Controllers\Controller;
-use App\Support\DonneesDemo;
-use Illuminate\Contracts\View\View;
+use App\Models\EpreuveClasse;
+use App\Support\Autorisation\Autorisation;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 
-/**
- * Suivi et contrôle des notes par classe (F-NOT-006, F-NOT-007). MAQUETTE : données de démonstration.
- * Avant les vraies données : middleware 'auth' + Policy, et classe chargée dans le périmètre
- * de l'utilisateur, jamais par son seul identifiant d'URL (SEC-003).
- */
+/** Validation d'une feuille de notes (F-NOT-007, SEC-004). La consultation passe par Livewire. */
 class NotesController extends Controller
 {
-    public function index(): View
+    public function valider(int $classe, ChangerEtatFeuille $changement): RedirectResponse
     {
-        return view('espaces.administration.notes.index', [
-            'examens' => DonneesDemo::examens(),
-            'classes' => DonneesDemo::classes(),
-        ]);
-    }
+        $feuille = Autorisation::limiter(EpreuveClasse::query(), auth()->user(), 'notes.valider')->findOrFail($classe);
 
-    public function show(string $classe): View
-    {
-        $classe = DonneesDemo::classe($classe);
-        abort_if($classe === null, 404);
-
-        return view('espaces.administration.notes.show', [
-            'examen' => DonneesDemo::contexte()['examen'],
-            'classe' => $classe,
-            'matieres' => DonneesDemo::matieres(),
-            'eleves' => DonneesDemo::eleves(),
-        ]);
-    }
-
-    /**
-     * Valide les notes d'une classe (maquette 24). MAQUETTE : rien n'est enregistré.
-     * À faire au lot 5 : permission distincte « valider » (SEC-004), Action ValiderNotes en transaction,
-     * verrouillage de la saisie, moyennes calculées, journal d'audit (RB-AUD-002).
-     */
-    public function valider(string $classe): RedirectResponse
-    {
-        abort_if(DonneesDemo::classe($classe) === null, 404);
+        try {
+            $changement->executer(auth()->user(), $feuille, EtatSaisie::Validee);
+        } catch (ValidationException $e) {
+            return redirect()->route('administration.notes.show', $classe)
+                ->withErrors($e->errors());
+        }
 
         return redirect()->route('administration.notes.show', $classe)
-            ->with('statut', 'Notes validées (maquette : rien n’est enregistré).');
+            ->with('statut', 'Notes validées.');
     }
 }

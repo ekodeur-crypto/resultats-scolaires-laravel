@@ -22,7 +22,6 @@ enum StatutExamen: string
         };
     }
 
-
     /** Variante de <x-ui.badge>. */
     public function etat(): string
     {

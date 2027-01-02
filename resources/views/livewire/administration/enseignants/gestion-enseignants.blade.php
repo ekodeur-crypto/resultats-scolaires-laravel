@@ -9,26 +9,23 @@
             </x-slot:actions>
         </x-ui.entete-page>
     @elseif ($onglet === 'affectations')
-        <x-ui.entete-page titre="Affectations" :sous-titre="'Année '.$annee" />
+        <x-ui.entete-page titre="Affectations" :sous-titre="$annee === '—' ? 'Aucune année' : 'Année '.$annee" />
     @else
         <x-ui.entete-page titre="Remplacements" />
     @endif
 
-    <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Enseignants, affectations et remplacements" class="mt-6" />
+    <x-ui.onglets :onglets="$onglets" :actif="$onglet" etiquette="Enseignants, affectations et remplacements" class="mt-6">
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
 
     @if ($acces)
         <x-ui.acces-provisoire :identifiant="$acces['identifiant']" :mot-de-passe="$acces['motDePasse']" class="mt-4" />
     @endif
 
     @if ($formulaire && $onglet === 'enseignants')
-        <x-ui.card titre="Nouvel enseignant" class="mt-4">
-            <div class="grid gap-4 sm:grid-cols-3">
+        <x-ui.panneau titre="Nouvel enseignant" sur-annuler="$wire.annuler()">
+            <div class="grid gap-4">
                 <x-ui.field pour="ens-nom" libelle="Nom" cle="saisie.nom">
                     <x-ui.input id="ens-nom" wire:model="saisie.nom" class="w-full" />
                 </x-ui.field>
@@ -39,15 +36,24 @@
                     <x-ui.input id="ens-telephone" wire:model="saisie.telephone" placeholder="+228 90 00 00 00" class="w-full" />
                 </x-ui.field>
             </div>
-            <div class="mt-4 flex justify-end gap-3">
-                <x-ui.button variante="secondaire" wire:click="$set('formulaire', false)">Annuler</x-ui.button>
+            <x-slot:actions>
+                <x-ui.button variante="secondaire" wire:click="annuler">Annuler</x-ui.button>
                 <x-ui.button wire:click="creer">Enregistrer</x-ui.button>
-            </div>
-        </x-ui.card>
+            </x-slot:actions>
+        </x-ui.panneau>
     @endif
 
     {{-- ENSEIGNANTS --}}
-    @if ($onglet === 'enseignants')
+    @if ($onglet === 'enseignants' && $enseignants === [] && $recherche === '')
+        <x-ui.etat-vide icone="users" titre="Aucun enseignant" class="mt-6">
+            Enregistrez le premier enseignant. Vous pourrez ensuite lui affecter des classes et ouvrir son compte.
+            <x-slot:actions>
+                @can('enseignants.creer')
+                    <x-ui.button wire:click="$set('formulaire', true)">Nouvel enseignant</x-ui.button>
+                @endcan
+            </x-slot:actions>
+        </x-ui.etat-vide>
+    @elseif ($onglet === 'enseignants')
         <div class="mt-4">
             <x-ui.recherche id="recherche-enseignant" libelle="Rechercher un enseignant" wire:model.live.debounce.300ms="recherche" class="sm:w-72" />
         </div>
@@ -87,6 +93,8 @@
         </x-ui.card>
 
     {{-- AFFECTATIONS --}}
+    @elseif ($onglet === 'affectations' && $annee === '—')
+        <x-ui.sans-annee class="mt-6">Les affectations se font dans une année scolaire. Créez-la d’abord.</x-ui.sans-annee>
     @elseif ($onglet === 'affectations')
         <x-ui.card ajuste class="mt-4 overflow-x-auto">
             <x-ui.table>
@@ -119,6 +127,16 @@
                     </tr>
                 @endforeach
             </x-ui.table>
+            @if ($affectations === [])
+                <x-ui.etat-vide icone="school" titre="Aucune affectation possible" class="border-0 shadow-none">
+                    Ouvrez d’abord les classes et les matières de l’année. Vous pourrez ensuite affecter un enseignant.
+                    <x-slot:actions>
+                        @page('administration.organisation.index')
+                            <x-ui.button :href="route('administration.organisation.index')">Ouvrir l’organisation</x-ui.button>
+                        @endpage
+                    </x-slot:actions>
+                </x-ui.etat-vide>
+            @endif
         </x-ui.card>
 
         <p class="mt-3 text-[13px] text-text-muted">Un enseignant ne saisit que les notes des classes et matières qui lui sont affectées.</p>
@@ -157,4 +175,5 @@
             <x-ui.button wire:click="enregistrerRemplacement">Enregistrer le remplacement</x-ui.button>
         </div>
     @endif
+    </x-ui.onglets>
 </div>

@@ -6,19 +6,19 @@ Pour le proviseur et le personnel administratif. Le menu ne montre que les pages
 
 | Page | Ce qu'on y fait | État |
 |---|---|---|
-| Accueil, Statistiques | Voir l'avancement et les résultats de l'école | Démonstration |
-| Examens | Créer et suivre les examens | Démonstration |
-| Notes | Suivre la saisie, contrôler, valider, corriger | Démonstration |
-| Délibérations | Décider du passage de chaque élève | Démonstration |
-| Documents | Bulletins, relevés et listes | Démonstration |
-| Publications | Publier, suspendre, voir l'historique | Démonstration |
-| Élèves | Dossiers, parents, inscriptions | Démonstration |
-| Enseignants | Dossiers, affectations, remplacements | Démonstration |
-| Organisation | Classes, matières, niveaux et séries | Démonstration |
-| Années scolaires | Créer, préparer et clôturer une année | Démonstration |
-| Accès | Comptes, profils et délégations | Comptes réels ; profils et délégations en démonstration |
-| Configuration | Établissement, calcul, bulletin, notifications | Modèle du bulletin réel, le reste en démonstration |
-| Archives et audit | Anciennes années, journal, sauvegardes | Démonstration |
+| Accueil, Statistiques | Voir l'avancement et les résultats de l'école | Réel |
+| Examens | Créer et suivre les examens | Réel |
+| Notes | Suivre la saisie, contrôler, valider, corriger | Réel |
+| Délibérations | Décider du passage de chaque élève | Réel |
+| Documents | Bulletins, relevés et listes | Réel |
+| Publications | Publier, suspendre, voir l'historique | Réel |
+| Élèves | Dossiers, parents, inscriptions | Réel |
+| Enseignants | Dossiers, affectations, remplacements | Réel |
+| Organisation | Classes, matières, niveaux et séries | Réel |
+| Années scolaires | Créer, préparer et clôturer une année | Réel |
+| Accès | Comptes, profils et délégations | Réel |
+| Configuration | Établissement, calcul, bulletin, notifications | Réel |
+| Archives et audit | Anciennes années, journal, sauvegardes | Réel |
 
 ## Créer un compte
 

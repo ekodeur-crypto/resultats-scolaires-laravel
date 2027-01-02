@@ -3,10 +3,6 @@
     <x-ui.entete-page :titre="'Clôturer '.$annee->intitule" sous-titre="Vérifications avant clôture" :retour="route('administration.annees.index')" retour-libelle="Années scolaires" />
 
     <x-ui.statut />
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if ($controle === null)
         <x-ui.alert etat="info" class="mt-6">Cette année est « {{ $annee->statut->libelle() }} » : seule une année active se clôture.</x-ui.alert>
     @else

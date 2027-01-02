@@ -63,7 +63,12 @@ class ListeDeliberations extends Component
     public function voir(int $classe): void
     {
         $this->authorize('resultats.consulter');
-        $this->detail = $this->detail === $classe ? null : $classe;
+        $this->detail = $classe;
+    }
+
+    public function fermerDetail(): void
+    {
+        $this->detail = null;
     }
 
     public function render(): View

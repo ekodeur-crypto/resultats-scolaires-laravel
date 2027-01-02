@@ -32,6 +32,8 @@
 
         {{ $slot }}
 
+        <x-ui.toasts />
+
         @livewireScripts
     </body>
 </html>

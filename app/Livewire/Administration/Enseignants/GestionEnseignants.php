@@ -23,7 +23,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
-  * Enseignants, affectations et remplacements (F-ENS-001 à 004). L'onglet est dans l'adresse.
+ * Enseignants, affectations et remplacements (F-ENS-001 à 004). L'onglet est dans l'adresse.
  * Un enseignant ne saisit que les notes des classes et matières qui lui sont affectées (SEC-003).
  */
 #[Title('Enseignants')]
@@ -67,7 +67,14 @@ class GestionEnseignants extends Component
         ];
     }
 
-      public function creer(EnregistrerEnseignant $enregistrer): void
+    public function annuler(): void
+    {
+        $this->authorize('enseignants.creer');
+        $this->reset('saisie', 'formulaire');
+        $this->resetValidation();
+    }
+
+    public function creer(EnregistrerEnseignant $enregistrer): void
     {
         $this->authorize('enseignants.creer');
         $this->validate([
@@ -105,7 +112,7 @@ class GestionEnseignants extends Component
         $enseignant = Enseignant::query()->find((int) ($this->choix["{$classe}-{$matiere}"] ?? 0));
 
         if ($enseignant === null) {
-            $this->addError('general', 'Choisissez d’abord un enseignant sur cette ligne.');
+            $this->signalerErreur('Choisissez d’abord un enseignant sur cette ligne.');
 
             return;
         }
@@ -142,7 +149,7 @@ class GestionEnseignants extends Component
             'fin.after_or_equal' => 'La fin ne peut pas précéder le début.',
         ]);
 
-                $affectation = Affectation::query()->where('enseignant_id', (int) $this->absent)->findOrFail((int) $this->classeMatiere);
+        $affectation = Affectation::query()->where('enseignant_id', (int) $this->absent)->findOrFail((int) $this->classeMatiere);
 
         $this->executerOperation(fn () => $remplacement->executer(auth()->user(), $affectation, Enseignant::query()->findOrFail((int) $this->remplacant), [
             'nature' => NatureRemplacement::Temporaire->value,
@@ -180,7 +187,7 @@ class GestionEnseignants extends Component
                 ->mapWithKeys(fn (Affectation $a): array => [$a->id => $a->classeAnnuelle->libelle.' · '.$a->matiere->libelle])->all(),
             'annee' => $annee?->intitule ?? '—',
         ]);
-            }
+    }
 
     /** @return list<array<string, mixed>> */
     private function enseignants(?int $annee): array

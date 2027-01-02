@@ -39,6 +39,7 @@ class GestionArchives extends Component
     public string $periode = '30j';
 
     public string $rechercheEleve = '';
+
     #[Locked]
     public ?int $eleveId = null;
 
@@ -48,6 +49,7 @@ class GestionArchives extends Component
     public string $motDePasse = '';
 
     public string $motif = '';
+
     /** @return array<string, array{string, string}> */
     private function ongletsPossibles(): array
     {
@@ -58,11 +60,17 @@ class GestionArchives extends Component
         ];
     }
 
-        public function choisirEleve(int $id): void
+    public function choisirEleve(int $id): void
     {
         $this->authorize('archives.consulter');
         $this->eleveId = $id;
     }
+
+    public function fermerParcours(): void
+    {
+        $this->eleveId = null;
+    }
+
     public function ouvrirRestauration(string $id): void
     {
         $this->authorize('sauvegardes.restaurer');
@@ -104,10 +112,9 @@ class GestionArchives extends Component
     public function creerSauvegarde(DeclencherSauvegarde $sauvegarde): void
     {
         $this->authorize('sauvegardes.declencher');
-                $this->executerOperation(fn () => $sauvegarde->executer(auth()->user()));
+        $this->executerOperation(fn () => $sauvegarde->executer(auth()->user()));
         session()->flash('statut', 'Sauvegarde créée.');
     }
-
 
     public function verifier(int $id, VerifierSauvegarde $verification): void
     {
@@ -119,7 +126,7 @@ class GestionArchives extends Component
         });
 
         if (! $bonne) {
-            $this->addError('general', 'Cette sauvegarde est abîmée : elle ne peut pas être restaurée.');
+            $this->signalerErreur('Cette sauvegarde est abîmée : elle ne peut pas être restaurée.');
 
             return;
         }

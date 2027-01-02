@@ -200,7 +200,7 @@ export default ({ valeur = null, min = null, placeholder = '', avecHeure = true 
         const versLeHaut = placeDessous < hauteur + 8 && bouton.top > placeDessous;
 
         this.position = {
-            top: versLeHaut ? Math.max(8, bouton.top - hauteur - 4) : bouton.bottom + 4,
+            top: Math.max(8, versLeHaut ? bouton.top - hauteur - 4 : Math.min(bouton.bottom + 4, window.innerHeight - hauteur - 8)),
             left: Math.max(8, Math.min(bouton.left, window.innerWidth - largeur - 8)),
         };
     },

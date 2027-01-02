@@ -73,6 +73,7 @@ class HistoriquePublications extends Component
     public function render(): View
     {
         return view('livewire.administration.publication.historique-publications', [
+            'annee' => $this->anneeDeTravail(),
             'publications' => ResultatsPublies::historique(auth()->user())->get(),
         ]);
     }

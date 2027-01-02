@@ -1,9 +1,13 @@
 # État du projet
 
 > Mémoire de travail du projet. À relire au début de chaque session, à mettre à jour à la fin.
-> Dernière mise à jour : 24 décembre 2026.
+> Dernière mise à jour : 2 janvier 2027.
 
 ## Où on en est
+
+**2 janvier 2027 — Interface.** Les parcours utilisent les modèles réels (voir `docs/api.md` pour le détail). La recette des écrans reste à distinguer du branchement des données. L’audit UX porte sur la continuité du travail sur petit écran et au clavier.
+
+### Point d’étape du 24 décembre 2026
 
 **Lot 0 : cadrage et socle technique** (PD-001 § 5.1), en cours. Les écrans des quatre espaces et de l'accès sont codés avec des données de démonstration.
 
@@ -130,3 +134,5 @@ Une ligne par session : date, ce qui a été fait, décisions prises.
 - **2026-12-24** — Deux bulletins de l'école reçus. Décision 0017 (D25 tranchée) : calcul de l'école (notes de classe puis composition), semestres, coefficient 0, moteur de bulletin et éditeur visuel réellement branché, bulletin publié aux familles. 1 migration, 1 modèle. REC-019 conforme côté back, AUT-006 rejoué sur le bulletin ; le vrai bulletin 2020-2021 sert de cas de calcul. Vérifié sur SQLite et MariaDB, et dans un navigateur. D32 à D34 ouvertes.
 - **2026-12-24** — Revue du back de la version 1.0 : dix problèmes corrigés, chacun avec son test (anomalies 9 à 18 d'`AVANCEMENT.md`), et anciens dossiers `Progression` retirés. Guide du backend écrit (`docs/api.md`), avec un test qui vérifie qu'il cite chaque route et chaque opération. Pas d'API REST : la plateforme n'en a pas besoin aujourd'hui. Vérifié sur SQLite et MariaDB. Aucune décision nouvelle.
 - **2026-12-24** — Page `/documentation` dans la plateforme, à la demande de l'utilisateur, sans rien installer : guides par profil, étapes de l'année avec schémas, recherche, partie technique réservée au proviseur. Les textes sont dans `docs/guide/` ; chacun ne lit que les guides de ses espaces. Pas d'API REST pour l'instant : l'utilisateur a préféré cette page.
+- **2027-01-02** — Suite à l’audit UX : fermeture des panneaux et erreurs locales, clavier, contraste, périodes et première classe guidées, pagination des élèves et retour aux listes filtrées (F-ADM-002, F-ANN-003, F-PED-003, F-ELE-001, F-ENS-001). La recherche reste en session, sans nom dans l’adresse. Tests des composants et des parcours ; vérification visuelle après compilation à poursuivre.
+- **2027-01-02** — Notes : commandes persistantes, résumé avec liens vers les erreurs, effacement des erreurs après correction (F-NOT-001, F-NOT-002, REC-012). Familles : bilan et documents avant les matières (REC-020). Tests sur 40 élèves et 15 matières, sans changer les règles de calcul ou de publication.

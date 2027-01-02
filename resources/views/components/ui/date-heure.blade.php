@@ -28,7 +28,7 @@
      x-modelable="valeur"
      x-id="['date-heure']"
      @click.outside="ouvert && fermer(false)"
-     @keydown.escape.stop="ouvert && fermer()"
+     @keydown.escape="if (ouvert) { $event.stopPropagation(); fermer() }"
      {{ $attributsEnveloppe->class('relative') }}>
 
     <button type="button" x-ref="bouton"
@@ -49,7 +49,7 @@
     {{-- Panneau : calendrier + heure --}}
     <div x-show="ouvert" x-cloak :id="$id('date-heure')" role="dialog" aria-label="{{ $avecHeure ? 'Choisir la date et l’heure' : 'Choisir la date' }}"
          :style="`top: ${position.top}px; left: ${position.left}px`"
-         class="fixed z-50 w-80 rounded-lg border border-line bg-surface p-4 shadow-flotte">
+         class="fixed z-50 max-h-[calc(100dvh-1rem)] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-line bg-surface p-3 sm:p-4 shadow-flotte">
 
         {{-- En-tête : mois précédent / mois affiché / mois suivant --}}
         <div class="flex items-center justify-between">

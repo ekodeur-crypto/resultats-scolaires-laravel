@@ -4,10 +4,6 @@
 
     <x-ui.statut />
 
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if ($sansIdentite)
         @can('configuration.modifier_identite')
             <x-ui.card titre="À préparer : le nom de l’établissement" class="mt-6">
@@ -23,7 +19,10 @@
         @endcan
     @endif
 
-    <x-ui.onglets class="mt-6" :onglets="['bulletins' => 'Bulletins', 'releves' => 'Relevés de notes']" :actif="$onglet" />
+    @if ($annee === null)
+        <x-ui.sans-annee class="mt-6">Les bulletins et relevés se produisent dans une année scolaire. Créez-la d’abord.</x-ui.sans-annee>
+    @else
+    <x-ui.onglets class="mt-6" :onglets="['bulletins' => 'Bulletins', 'releves' => 'Relevés de notes']" :actif="$onglet" etiquette="Types de documents">
 
     <div class="mt-4 flex flex-wrap items-end gap-3">
         <x-ui.field pour="source" libelle="Période">
@@ -46,7 +45,7 @@
                 <th scope="col" class="px-3 py-3">Produit le</th>
                 <th scope="col" class="px-5 py-3"><span class="sr-only">Action</span></th>
             </x-slot:entete>
-            @forelse ($documents as $document)
+            @foreach ($documents as $document)
                 <tr class="border-t border-line" wire:key="document-{{ $document->id }}">
                     <th scope="row" class="px-5 py-3 text-left font-semibold">{{ $document->inscription->eleve->nomComplet() }}</th>
                     <td class="px-3 py-3">{{ $document->version }}</td>
@@ -55,9 +54,19 @@
                         <x-ui.button variante="discret" taille="sm" wire:click="telecharger({{ $document->id }})">Télécharger</x-ui.button>
                     </td>
                 </tr>
-            @empty
-                <tr class="border-t border-line"><td colspan="4" class="px-5 py-8 text-center text-text-muted">Choisissez une classe, puis générez.</td></tr>
-            @endforelse
+            @endforeach
         </x-ui.table>
+        @if (count($documents) === 0)
+            <x-ui.etat-vide icone="file-text" titre="Aucun document" class="border-0 shadow-none">
+                Choisissez la période et la classe, puis générez. Les documents partent de résultats validés.
+                <x-slot:actions>
+                    @page('administration.deliberations.index')
+                        <x-ui.button :href="route('administration.deliberations.index')">Voir les résultats</x-ui.button>
+                    @endpage
+                </x-slot:actions>
+            </x-ui.etat-vide>
+        @endif
     </x-ui.card>
+    </x-ui.onglets>
+    @endif
 </div>

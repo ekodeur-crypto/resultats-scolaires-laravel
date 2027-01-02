@@ -17,6 +17,7 @@ use Livewire\Component;
 class PreparerPublication extends Component
 {
     use SourceDeResultats;
+
     /** @var list<string> */
     public array $classesChoisies = [];
 
@@ -75,6 +76,7 @@ class PreparerPublication extends Component
         $choisies = $controles->filter(fn (ControlePublication $c): bool => in_array((string) $c->classe->id, $this->classesChoisies, true));
 
         return view('livewire.administration.publication.preparer-publication', [
+            'annee' => $this->anneeDeTravail(),
             'sources' => $this->sources(),
             'controles' => $controles,
             'annuel' => $this->sourceChoisie() instanceof AnneeScolaire,
@@ -115,7 +117,7 @@ class PreparerPublication extends Component
     private function verifier(): bool
     {
         if ($this->quand !== 'maintenant') {
-            $this->addError('general', 'La publication programmée n’est pas encore disponible.');
+            $this->signalerErreur('La publication programmée n’est pas encore disponible.');
 
             return false;
         }

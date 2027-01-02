@@ -13,7 +13,9 @@ class HistoriqueController extends Controller
     public function __invoke(): View
     {
         $eleve = Famille::eleve(auth()->user());
+
         return view('espaces.eleve.historique.index', [
+            'eleve' => $eleve,
             'inscriptions' => $eleve?->inscriptions()->with(['anneeScolaire', 'classeAnnuelle'])->latest('id')->get() ?? collect(),
             'resultats' => $eleve === null ? collect() : ResultatsPublies::lister(auth()->user(), $eleve)->groupBy('inscription_id'),
         ]);

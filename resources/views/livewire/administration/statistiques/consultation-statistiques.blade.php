@@ -5,12 +5,8 @@
     <x-ui.entete-page titre="Statistiques" :sous-titre="$statistiques['perimetre']['source'] ?? 'Aucune année'" />
 
     <x-ui.statut />
-    @error('general')
-        <x-ui.alert etat="danger" class="mt-4">{{ implode(' ', $errors->get('general')) }}</x-ui.alert>
-    @enderror
-
     @if ($statistiques === null)
-        <x-ui.etat-vide icone="clock" titre="Aucune année scolaire" class="mt-6">Créez d’abord une année scolaire.</x-ui.etat-vide>
+        <x-ui.sans-annee class="mt-6">Les statistiques apparaissent dès qu’une année scolaire existe et que des résultats sont validés.</x-ui.sans-annee>
     @else
         <div class="mt-4 flex flex-wrap items-center gap-3">
             <div>
@@ -55,18 +51,24 @@
                     <th scope="col" class="px-5 py-3">Taux de réussite</th>
                 </x-slot:entete>
 
-                @forelse ($statistiques['matieres'] as $matiere)
+                @foreach ($statistiques['matieres'] as $matiere)
                     <tr class="border-t border-line">
                         <th scope="row" class="px-5 py-3.5 text-left font-semibold">{{ $matiere['matiere'] }}</th>
                         <td class="px-3 py-3.5">{{ $virgule($matiere['moyenne']) }}</td>
                         <td class="px-5 py-3.5">{{ $matiere['taux'] === null ? '—' : $virgule($matiere['taux']).' %' }}</td>
                     </tr>
-                @empty
-                    <tr class="border-t border-line">
-                        <td colspan="3" class="px-5 py-8 text-center text-text-muted">Aucun résultat validé.</td>
-                    </tr>
-                @endforelse
+                @endforeach
             </x-ui.table>
+            @if ($statistiques['matieres'] === [])
+                <x-ui.etat-vide icone="chart" titre="Aucun résultat validé" class="border-0 shadow-none">
+                    Les statistiques apparaissent après la validation des résultats d’une classe.
+                    <x-slot:actions>
+                        @page('administration.deliberations.index')
+                            <x-ui.button :href="route('administration.deliberations.index')">Voir les résultats</x-ui.button>
+                        @endpage
+                    </x-slot:actions>
+                </x-ui.etat-vide>
+            @endif
         </x-ui.card>
 
         <p class="mt-3 text-[13px] text-text-muted">
@@ -75,6 +77,7 @@
     @endif
 
     @can('configuration.modifier_parametres')
+        @if ($statistiques !== null)
         <x-ui.card titre="Seuil de réussite et tranches" class="mt-6">
             <div class="grid items-end gap-4 sm:grid-cols-4">
                 <x-ui.field pour="stat-base" libelle="Base"><x-ui.input id="stat-base" wire:model="base" class="w-full" /></x-ui.field>
@@ -84,5 +87,6 @@
             </div>
             <p class="mt-3 text-[13px] text-text-muted">Sans seuil, aucun taux de réussite n’est affiché. Séparez les bornes par une virgule suivie d’un espace.</p>
         </x-ui.card>
+        @endif
     @endcan
 </div>

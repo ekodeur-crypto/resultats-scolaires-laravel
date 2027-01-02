@@ -86,11 +86,16 @@ class DocumentationPagesTest extends TestCase
         $this->get(route('documentation.index', ['q' => '<script>alert(1)</script>']))->assertOk()->assertDontSee('<script>alert(1)', false);
     }
 
-    public function test_les_espaces_menent_a_la_documentation(): void
+    public function test_les_menus_n_affichent_plus_la_documentation(): void
     {
-        $this->connecter('proviseur', 'parent');
+        $this->connecter('proviseur', 'enseignant', 'eleve', 'parent');
 
-        $this->get(route('administration.accueil'))->assertSee(route('documentation.index'), false);
-        $this->get(route('parent.enfants'))->assertSee(route('documentation.index'), false);
+        $this->get(route('espaces'))->assertDontSee(route('documentation.index'), false);
+        $this->get(route('administration.accueil'))->assertDontSee(route('documentation.index'), false);
+        $this->get(route('enseignant.classes.index'))->assertDontSee(route('documentation.index'), false);
+        $this->get(route('eleve.accueil'))->assertDontSee(route('documentation.index'), false);
+        $this->get(route('parent.enfants'))->assertDontSee(route('documentation.index'), false);
+
+        $this->get(route('documentation.index'))->assertRedirect(route('documentation.page', 'fonctionnement'));
     }
 }

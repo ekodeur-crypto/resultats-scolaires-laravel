@@ -2,65 +2,101 @@
 
 namespace App\Livewire\Administration\Acces;
 
-use App\Support\DonneesDemoAcces;
+use App\Actions\Administration\Profils\AppliquerDroitsProfil;
+use App\Actions\Administration\Profils\PreparerDroitsProfil;
+use App\Enums\StatutVersion;
+use App\Livewire\Concerns\AfficheMessages;
+use App\Models\ProfilAdministratif;
+use App\Support\Autorisation\MatricePermissions;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Permissions d'un profil, par action : voir / agir / déléguer (maquette « Permissions du profil »).
- * MAQUETTE : rien n'est enregistré ; seul le profil « Administrateur délégué » est maquetté.
- *
- * Tout ce qui n'est pas autorisé explicitement est refusé (SEC-001). Saisir, contrôler, valider et publier
- * sont des permissions distinctes (SEC-004). Un changement de profil ne modifie jamais silencieusement les
- * droits des utilisateurs actuels : l'application aux comptes existants est un choix explicite et audité.
- *
- * À faire au lot 1 : $this->authorize() avec une permission propre (SEC-002), Action
- * EnregistrerPermissionsProfil en transaction, journal d'audit (ancienne et nouvelle valeur, RB-AUD-002).
+ * Permissions d'un profil administratif (F-ADM-003, RB-ADM-005, SEC-001, SEC-004).
+ * Préparer n'applique rien ; appliquer change les comptes du profil.
  */
 #[Title('Permissions du profil')]
 class PermissionsProfil extends Component
 {
-    #[Locked]
-    public string $profil = '';
+    use AfficheMessages;
 
-    /** @var array<string, array{voir: bool, agir: bool, deleguer: bool}> */
+    #[Locked]
+    public int $profilId;
+
+    /** @var array<string, bool> */
     public array $permissions = [];
 
     public string $portee = 'futurs';
 
     public function mount(string $profil): void
     {
-        abort_if(DonneesDemoAcces::profil($profil) === null, 404);
+        $this->profilId = (int) $profil;
+        $fiche = $this->fiche();
+        $enVigueur = $fiche->versions()->where('statut', StatutVersion::Brouillon)->latest('numero')->first()
+            ?? $fiche->versionAppliquee;
+        $accordees = $enVigueur?->permissions()->pluck('name')->all() ?? $fiche->role->permissions()->pluck('name')->all();
 
-        $this->profil = $profil;
-        $this->permissions = DonneesDemoAcces::permissions($profil) ?? [];
+        foreach (array_keys($this->actionsPossibles()) as $permission) {
+            $this->permissions[$permission] = in_array($permission, $accordees, true);
+        }
     }
 
-    public function enregistrer(): void
+    public function enregistrer(PreparerDroitsProfil $preparer, AppliquerDroitsProfil $appliquer): void
     {
         $this->authorize('profils.modifier');
-
         $this->validate([
             'portee' => ['required', 'in:existants,futurs'],
         ], [
             'portee.in' => 'Choisissez si le changement s’applique aux utilisateurs existants.',
         ]);
 
-        // Une propriété publique vient du navigateur : on ne garde que les actions connues (SEC-003).
-        $this->permissions = array_intersect_key($this->permissions, DonneesDemoAcces::actions());
+        $choisies = array_keys(array_filter($this->permissions));
+        $choisies = array_values(array_intersect($choisies, array_keys($this->actionsPossibles())));
 
-        // TODO lot 1 : Action EnregistrerPermissionsProfil (portée choisie, transaction, audit).
-        session()->flash('statut', 'Permissions enregistrées (maquette : rien n’est enregistré).');
+        $this->executerOperation(function () use ($preparer, $appliquer, $choisies): void {
+            $version = $preparer->executer(auth()->user(), $this->fiche(), $choisies);
+
+            if ($this->portee === 'existants') {
+                $appliquer->executer(auth()->user(), $version);
+            }
+        });
+
+        session()->flash('statut', $this->portee === 'existants'
+            ? 'Permissions appliquées aux comptes de ce profil.'
+            : 'Permissions préparées. Les comptes actuels ne changent pas tant qu’elles ne sont pas appliquées.');
     }
 
     public function render(): View
     {
+        $fiche = $this->fiche();
+
         return view('livewire.administration.acces.permissions-profil', [
-            'fiche' => DonneesDemoAcces::profil($this->profil),
-            'actions' => DonneesDemoAcces::actions(),
-            'maquette' => DonneesDemoAcces::permissions($this->profil) !== null,
+            'fiche' => ['id' => $fiche->id, 'nom' => $fiche->nom, 'description' => $fiche->description],
+            'actions' => $this->actionsPossibles(),
         ]);
+    }
+
+    private function fiche(): ProfilAdministratif
+    {
+        return ProfilAdministratif::query()->with(['role', 'versionAppliquee'])->findOrFail($this->profilId);
+    }
+
+    /** @return array<string, array{libelle: string, sensible: bool}> */
+    private function actionsPossibles(): array
+    {
+        $actions = [];
+
+        foreach (MatricePermissions::descriptions() as $permission => $libelle) {
+            if (in_array(MatricePermissions::niveau($permission, 'administrateur_delegue'), ['A', 'C'], true)) {
+                $actions[$permission] = [
+                    'libelle' => $libelle,
+                    'sensible' => MatricePermissions::niveau($permission, 'administrateur_delegue') === 'C',
+                ];
+            }
+        }
+
+        return $actions;
     }
 }

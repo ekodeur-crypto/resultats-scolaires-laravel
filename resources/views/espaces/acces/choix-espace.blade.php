@@ -4,7 +4,6 @@
 --}}
 <x-layouts::acces title="Choisir votre espace">
     <x-slot:actions>
-        <a href="{{ route('documentation.index') }}" class="flex min-h-11 items-center gap-2 text-[13px] text-text-muted hover:text-text"><x-ui.icon nom="book-open" />Documentation</a>
         <x-layouts::parts.deconnexion />
     </x-slot:actions>
 

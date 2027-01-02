@@ -2,7 +2,7 @@
 
 Votre espace montre vos résultats, et seulement les vôtres.
 
-> **Version de démonstration.** Les écrans montrent encore des données d'exemple, pas vos vrais résultats.
+> Les écrans montrent vos vrais résultats, une fois publiés.
 
 ## Vos pages
 
